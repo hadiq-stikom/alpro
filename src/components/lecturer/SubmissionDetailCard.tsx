@@ -34,13 +34,13 @@ const MEETING_TITLES: Record<number, string> = {
   7: "Percabangan Majemuk & Bersarang (Nested IF / ELIF)",
   8: "Ujian Tengah Semester (UTS)",
   9: "Dasar Perulangan (FOR & WHILE Loop)",
-  10: "Perulangan Bersarang (Nested Loop) & Pola Karakter",
-  11: "Array / List 1 Dimensi & Manipulasi Deret",
-  12: "Array / Matriks Multi Dimensi",
-  13: "Subprogram: Fungsi (Function), Prosedur & Scope Variabel",
-  14: "Algoritma Pencarian (Linear & Binary Search)",
-  15: "Algoritma Pengurutan (Bubble, Selection & Insertion Sort)",
-  16: "Ujian Akhir Semester (UAS)"
+  10: "Perulangan Bersarang (Nested Loop)",
+  11: "Struktur Data Berurutan (List & Tuple)",
+  12: "Struktur Data Asosiatif (Dictionary & Set)",
+  13: "Fungsi Dasar & Top-Down Design",
+  14: "Fungsi Lanjutan (Parameter & Return Value)",
+  15: "Penanganan Galat & Teknik Debugging",
+  16: "Ujian Akhir Semester (UAS) & Proyek Terapan"
 };
 
 // Buat peta pencarian cepat untuk bank soal esai

@@ -804,6 +804,53 @@ Sisi muka (*Front Face*) menyajikan intisari konsep esensial, sedangkan sisi bal
 4. **Jembatan Pedagogis (Cliffhanger) ke Bab 11**:
    - Akhir Bab 10 ditutup dengan pengantar motivasi: data hasil iterasi multi-dimensi langsung lenyap setelah dicetak ke layar konsol. Untuk menyimpannya ke memori, mahasiswa diantarkan menuju Pertemuan 11 (Struktur Data List & Tuple).
 
+---
+
+## 43. Standar Terminologi "Berposisi Berurutan" vs "Terurut / Sorted" pada Struktur Data Sequence
+1. **Larangan Istilah Ambigu *"Disimpan Secara Terurut"***:
+   - **DILARANG KERAS** menjelaskan Array, List, atau Tuple hanya dengan ungkapan ambigu *"data disimpan secara terurut"* karena mahasiswa kerap salah paham seolah elemen di dalamnya harus urut besar-ke-kecil (*sorted*).
+2. **Terminologi Baku (*Positional / Indexed Order*)**:
+   - WAJIB menggunakan frasa **"berposisi berurutan (*positional/indexed order*)"** dan menamai sifat pilar pertamanya sebagai **`Ordered (Berposisi Tetap)`**.
+3. **Klarifikasi Pedagogis Eksplisit**:
+   - Wajib menegaskan di definisi, kartu pilar, visualisasi memori, dan rubrik penilaian bahwa yang berurutan adalah **posisi/alamat indeksnya (`0, 1, 2, ...`)**, sedangkan **nilai data di dalamnya bebas acak** (contoh: `[85, 12, 99, 40]`, tidak harus di-*sorting*).
+
+---
+
+## 44. Standar Definisi Akademis Array vs Python `list` (Rujukan Literatur, Komparasi Skalar, & Tirai Reveal)
+1. **Landasan Referensi Literatur Akademis Wajib**:
+   - Setiap definisi struktur data Array / List wajib mengutip literatur ilmu komputer terverifikasi dan membedakan Array Klasik dari Python `list` / JS `Array`:
+     * **Array Klasik (*Homogen & Kontigu*)**: Merujuk **Deitel & Deitel** (*How to Program*), **Robert W. Sebesta** (*Concepts of Programming Languages*), dan **CLRS** (*Introduction to Algorithms*, Ch. 10 §10.1) — kumpulan lokasi memori kontigu bernama sama dengan **tipe data seragam (homogen)** dan akses langsung $O(1)$ via posisi/indeks.
+     * **Python `list` & JavaScript `Array` (*Heterogen & Dinamis*)**: Merujuk **Goodrich, Tamassia, & Goldwasser** (*Data Structures and Algorithms in Python*) dan **Dokumentasi Resmi Python 3** (*Sequence Types*) — *dynamic referential array* / *mutable sequence* yang menyimpan referensi/alamat objek sehingga **boleh menyimpan tipe data campuran (heterogen)** dan ukurannya dinamis.
+2. **Komparasi 3-Arah dengan Tipe Data Sederhana (`integer` / `float`)**:
+   - **Tipe Sederhana / Skalar (`int` / `float`)**: 1 Nama Variabel = **1 Kotak Memori** (nilai lama tertimpa saat diisi nilai baru).
+   - **Array Klasik (Homogen)**: 1 Nama Variabel = Banyak Kotak Berindeks bertipe seragam, nilai bebas acak.
+   - **Python `list` / JS `Array` (Heterogen)**: 1 Nama Variabel = Banyak Kotak Referensi Berindeks bertipe campuran (`str`, `int`, `float`, `bool`).
+3. **Pola Interaktif *Split Curtain Reveal* & Keyword Pills Anti-Wrap**:
+   - Seluruh chip kata kunci di dalam paragraf definisi WAJIB menggunakan `inline-block whitespace-nowrap` dengan frasa ringkas agar border pill tidak pernah terbelah di tengah garis saat pindah baris.
+   - Saat diklik, kartu definisi membuka **animasi tirai panggung kiri-kanan (*Split Curtain Reveal*)** menuju visualisasi komparatif **1 Kotak (Skalar)** vs **Banyak Kotak Berindeks**, lengkap dengan toggle **Array (Homogen)** vs **Python List / JS Array (Heterogen)** dalam dua bahasa (Python & JavaScript).
+
+---
+
+## 45. Standar Pemisahan Operasi CRUD Baca (`Read`) vs Ubah (`Update`) Berdasarkan Arah Assignment (`=`)
+1. **Larangan Menggabungkan `Baca / Ubah` dalam Satu Baris / Contoh Tunggal**:
+   - **DILARANG KERAS** menggabungkan operasi **Baca (*Read*)** dan **Ubah (*Update*)** dalam satu baris tabel atau satu contoh sintaks yang sama (contoh terlarang: `Baca / Ubah | data[i] = val`), karena **arah *assignment* (`=`) keduanya berlawanan**.
+2. **Pemisahan Eksplisit RHS vs LHS**:
+   - **Baca Indeks `i` (*Read*)**: `val = data[i]` (Python) / `let val = data[i];` (JavaScript) — `data[i]` berada di **sisi kanan `=` (RHS)** sebagai sumber nilai yang disalin ke variabel `val`; isi koleksi tidak berubah (`O(1)`).
+   - **Ubah Indeks `i` (*Update*)**: `data[i] = val` (Python) / `data[i] = val;` (JavaScript) — `data[i]` berada di **sisi kiri `=` (LHS)** sebagai target tujuan penulisan yang menimpa isi loker ke-`i` dengan nilai `val` (`O(1)`).
+3. **Kelengkapan Tabel & Simulator CRUD**:
+   - Tabel ringkas CRUD dan simulator interaktif manipulasi List (`ListCrudStepperLab.tsx`) wajib menyediakan keempat peran **Create (`append`/`insert`), Read (`Baca [i]`), Update (`Ubah [i]`), dan Delete (`pop`/`remove`)** secara terpisah disertai penjelasan arah *assignment* LHS/RHS.
+
+---
+
+## 46. Implementasi Baku Pertemuan 11 (Struktur Data Berurutan: List 75% & Tuple 25%)
+1. **5 Sub-Materi Berstruktur Akordion Tertutup (*Collapsed by Default*)**:
+   - Diimplementasikan pada `src/components/theory/Pertemuan11.tsx` dengan seluruh state awal `useState(false)` mengikuti Standar Penyajian Halaman Teori (Aturan 19).
+2. **7 Modul Visualisasi & Laboratorium Interaktif Dwibahasa (Python & JavaScript)**:
+   - Terletak di `src/components/theory/chapter11/`: `ArrayVsScalarCurtainDefinition.tsx`, `AnimatedSequenceDefinition.tsx`, `ListCrudStepperLab.tsx`, `ListSearchRepresentationMatrix.tsx` (2 kolom responsif dengan *Linear Search* SESE `ditemukan == False`), `ListSlicingAndSearchLab.tsx`, `TupleImmutabilityVaultLab.tsx`, dan `SequenceReferenceAndPitfallLab.tsx`.
+3. **Asesmen Murni Esai AI & Misi Coding Studio**:
+   - 5 soal esai bergradasi (`m11-essay-1` s.d. `m11-essay-5` di `src/lib/essay-bank.ts`) dan 5 misi terpandu (`11.1`–`11.5` di `/workspace?chapter=11`) dengan status aktif penuh di beranda dan dasbor mahasiswa.
+
+
 
 
 

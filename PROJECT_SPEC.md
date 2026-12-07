@@ -608,8 +608,42 @@ Dokumen ini merekam seluruh kesepakatan baku pengajaran antara Dosen Pengampu da
    - Jalur interupsi `break` terhubung langsung ke `exitMergeId` dengan label `⚡ break (Keluar Loop)` dan redup visual pada loopback yang ditinggalkan.
    - Pusat sumbu vertikal diperlebar ke `centerX = 380px`.
 
+### 6.31 Standar Terminologi "Berposisi Berurutan" vs "Terurut / Sorted" pada Struktur Data Sequence
+1. **Larangan Istilah Ambigu *"Terurut"***:
+   - DILARANG menjelaskan Array, List, atau Tuple sekadar sebagai *"data disimpan secara terurut"* karena memicu kesalahpahaman seolah nilai elemen wajib diurutkan besar-ke-kecil (*sorted*).
+2. **Terminologi Baku (*Positional / Indexed Order*)**:
+   - WAJIB menggunakan frasa **"berposisi berurutan (*positional/indexed order*)"** serta menamai pilar pertama sifat Sequence sebagai **`Ordered (Berposisi Tetap)`**, sambil menegaskan bahwa yang berurutan adalah **posisi indeksnya (`0, 1, 2, ...`)** sedangkan **nilai di dalamnya bebas acak** (contoh `[85, 12, 99, 40]`).
+
+### 6.32 Standar Definisi Akademis Array vs Python `list` & Animasi *Split Curtain Reveal*
+1. **Landasan Rujukan Akademis Terverifikasi**:
+   - **Array Klasik (*Homogen & Kontigu*)**: Merujuk **Deitel & Deitel** (*How to Program*), **Robert W. Sebesta** (*Concepts of Programming Languages*), dan **CLRS** (*Introduction to Algorithms*, Ch. 10 §10.1) — lokasi memori kontigu bernama sama dengan **tipe data seragam (homogen)** dan akses $O(1)$ berbasis indeks.
+   - **Python `list` & JS `Array` (*Heterogen & Dinamis*)**: Merujuk **Goodrich, Tamassia, & Goldwasser** (*Data Structures and Algorithms in Python*) dan **Dokumentasi Resmi Python 3** (*Sequence Types*) — *dynamic referential array* / *mutable sequence* yang mampu menyimpan **tipe data campuran (heterogen)** dan bertumbuh dinamis.
+2. **Komparasi 3-Arah dengan Tipe Sederhana (`integer` / `float`)**:
+   - Membandingkan secara berdampingan: **Tipe Sederhana** (1 variabel = 1 kotak memori, tertimpa saat diisi ulang), **Array Klasik** (1 variabel = banyak kotak homogen), dan **Python `list` / JS `Array`** (1 variabel = banyak kotak referensi heterogen).
+3. **Interaksi *Split Curtain Reveal* & Anti-Wrap Keyword Pills**:
+   - Badge penekanan kata kunci memakai `inline-block whitespace-nowrap` agar border tidak terpotong di tengah baris.
+   - Klik pada kartu definisi membuka tirai kiri-kanan (*Split Curtain Reveal*) ke visualisasi interaktif **1 Kotak (Skalar)** vs **Banyak Kotak Berindeks** lengkap dengan toggle **Array (Homogen)** vs **Python List / JS Array (Heterogen)** dalam dua bahasa (Python & JavaScript).
+
+### 6.33 Standar Pemisahan Operasi CRUD Baca (`Read`) vs Ubah (`Update`) Berdasarkan Arah Assignment (`=`)
+1. **Larangan Menyatukan `Baca / Ubah` dalam Satu Baris**:
+   - DILARANG menggabungkan operasi **Baca (*Read*)** dan **Ubah (*Update*)** dalam satu baris tabel atau satu contoh sintaks yang sama (`Baca / Ubah | data[i] = val`) karena arah *assignment* (`=`) keduanya berlawanan.
+2. **Pemisahan Eksplisit RHS vs LHS**:
+   - **Baca Indeks `i` (*Read*)**: `val = data[i]` (Python) / `let val = data[i];` (JS) — `data[i]` di **sisi kanan `=` (RHS)** sebagai sumber nilai yang disalin ke `val` (`O(1)`).
+   - **Ubah Indeks `i` (*Update*)**: `data[i] = val` (Python) / `data[i] = val;` (JS) — `data[i]` di **sisi kiri `=` (LHS)** sebagai target penulisan yang menimpa isi loker ke-`i` (`O(1)`).
+3. **Kelengkapan Aksi CRUD pada Simulator**:
+   - Baik tabel ringkas maupun simulator interaktif (`ListCrudStepperLab.tsx`) wajib menyediakan tombol dan aksi terpisah untuk **Create (`append`/`insert`), Read (`Baca [i]`), Update (`Ubah [i]`), dan Delete (`pop`/`remove`)**.
+
+### 6.34 Implementasi Baku Pertemuan 11 (Struktur Data Berurutan: List 75% & Tuple 25% — 100% Selesai & Aktif)
+1. **5 Sub-Materi Berstruktur Akordion Tertutup (*Collapsed by Default*)**:
+   - `Pertemuan11.tsx` menyajikan: (1) Hakikat Struktur Data Berurutan & Indeks, (2) Operasi CRUD & Pergeseran Memori, (3) *Slicing*, *Traversal Loop*, & *Linear Search* SESE (4 Representasi), (4) Proteksi Integritas Tuple (*Immutability Vault* & *Unpacking*), (5) Jebakan Memori *Sequence* (*Aliasing vs Copy* & *Index Out of Bounds*).
+2. **7 Komponen Teori & Lab Interaktif Dwibahasa (Python & JavaScript)**:
+   - `ArrayVsScalarCurtainDefinition.tsx`, `AnimatedSequenceDefinition.tsx`, `ListCrudStepperLab.tsx`, `ListSearchRepresentationMatrix.tsx`, `ListSlicingAndSearchLab.tsx`, `TupleImmutabilityVaultLab.tsx`, dan `SequenceReferenceAndPitfallLab.tsx`.
+3. **Asesmen Esai AI & Misi Coding Studio**:
+   - 5 butir esai penalaran (`m11-essay-1` s.d. `m11-essay-5` di `src/lib/essay-bank.ts`) dan 5 misi studio (`11.1`–`11.5` di `/workspace?chapter=11`).
+4. **Integrasi Sistem**: Rute `/theory/11`, `/workspace?chapter=11`, beranda, dan dasbor mahasiswa berstatus `ready`.
+
 ---
 
-*Dokumen ini terakhir diperbarui: 24 November 2026 (Versi 3.1)*  
+*Dokumen ini terakhir diperbarui: 7 Desember 2026 (Versi 3.2)*  
 *Disusun dan disepakati oleh: Hadiq, ST, M.Kom bersama Antigravity AI*
 

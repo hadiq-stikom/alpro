@@ -713,6 +713,166 @@ export const ESSAY_BANK: EssayQuestion[] = [
          - Strategi 1 (Boolean Flag): Mendeklarasikan variabel penanda sebelum loop (misal found = False). Saat data ketemu di inner loop, set found = True lalu panggil break. Di blok outer loop, tambahkan pengecekan if found: break untuk segera memutus loop luar (25 poin).
          - Strategi 2 (Fungsi & Return): Membungkus seluruh logika pencarian nested loop ke dalam sebuah fungsi khusus. Ketika target ditemukan, panggil perintah return nilai_target (atau return True). Perintah return secara instan mengakhiri eksekusi seluruh fungsi dan keluar dari semua tingkat perulangan seketika tanpa sisa (30 poin).
     `
+  },
+  // ==========================================
+  // MINGGU 11: Struktur Data Berurutan (List & Tuple)
+  // ==========================================
+  {
+    id: 'm11-essay-1',
+    meetingId: 11,
+    text: 'Setelah mempelajari perulangan di pertemuan sebelumnya, kita menghadapi kendala bahwa hasil komputasi langsung hilang di layar konsol jika tidak disimpan dalam satu struktur data kolektif. Dalam pemrograman, kita mengenal pengalamatan indeks yang dimulai dari angka 0 (Zero-Based Indexing).\n\n(A) Mengapa penyimpanan 100 data nilai ujian jauh lebih efektif menggunakan 1 variabel List dibandingkan membuat 100 variabel tunggal terpisah (nilai_1, nilai_2, ..., nilai_100)?\n(B) Jika diberikan List Python data_suhu = [28, 31, 29, 34, 30], jelaskan alasan teknis mengapa elemen pertama diakses di indeks [0] bukan [1], lalu sebutkan nilai yang dihasilkan oleh data_suhu[2] dan data_suhu[-1]!',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Keunggulan List vs Variabel Tunggal (45 poin):
+         - Memudahkan pemrosesan otomatis dan skalabel menggunakan perulangan (for/while) lewat indeks dinamis [i] tanpa menulis ratusan baris kode berulang (25 poin).
+         - Mengorganisasi koleksi data secara berposisi berurutan (berindeks, nilai bebas acak) dan berdampingan di bawah satu nama variabel tunggal yang rapi di memori RAM (20 poin).
+      B. Konsep Zero-Based Indexing & Evaluasi Indeks (55 poin):
+         - Alasan teknis indeks 0: Indeks merepresentasikan jarak geser (offset) dari alamat awal blok memori; elemen pertama memiliki jarak geser 0 langkah dari pangkal memori (25 poin).
+         - Nilai data_suhu[2] = 29 (15 poin) dan data_suhu[-1] = 30 (elemen terakhir via indeks negatif) (15 poin).
+    `
+  },
+  {
+    id: 'm11-essay-2',
+    meetingId: 11,
+    text: 'List bersifat dinamis (mutable) sehingga mendukung operasi manipulasi CRUD: menambah elemen dengan append() vs insert(), serta menghapus elemen dengan pop() vs remove().\n\n(A) Jelaskan perbedaan cara kerja dan efisiensi memori antara append(x) dan insert(0, x)! Operasi mana yang membutuhkan pergeseran elemen (shifting) di RAM dan mengapa?\n(B) Jelaskan perbedaan mendasar cara kerja penghapusan elemen antara pop(indeks) dan remove(nilai)! Jika diberikan list antrean = ["Ani", "Budi", "Cici", "Budi"], bagaimana isi akhir list setelah antrean.remove("Budi") dijalankan satu kali?',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Perbandingan append() vs insert(0, x) & Shifting (50 poin):
+         - append(x) menambahkan data langsung di ujung kanan/akhir list secara instan O(1) tanpa menggeser elemen lama (20 poin).
+         - insert(0, x) menyisipkan data di indeks paling depan, sehingga seluruh elemen yang ada wajib digeser satu langkah ke kanan (O(n)) untuk memberi ruang (30 poin).
+      B. Perbedaan pop(indeks) vs remove(nilai) & Trace Hasil (50 poin):
+         - pop(indeks) menghapus elemen berdasarkan alamat nomor indeksnya (dan mengembalikan nilainya), sedangkan remove(nilai) mencari lalu menghapus elemen pertama yang cocok berdasarkan isi nilainya (30 poin).
+         - Trace akhir antrean.remove("Budi"): Hanya kemunculan pertama "Budi" (indeks 1) yang terhapus, sehingga hasil akhirnya adalah ["Ani", "Cici", "Budi"] (20 poin).
+    `
+  },
+  {
+    id: 'm11-essay-3',
+    meetingId: 11,
+    text: 'Seorang mahasiswa diminta merancang algoritma Pencarian Linear (Linear Search) terstruktur pada sebuah List nilai mahasiswa tanpa menggunakan pernyataan break (mengikuti prinsip Single-Entry Single-Exit / SESE).\n\n(A) Jelaskan hasil dari pemotongan slicing data = [10, 20, 30, 40, 50, 60] untuk ekspresi data[1:4] dan data[::-1]! Mengapa indeks akhir (stop) pada slicing tidak ikut diambil?\n(B) Tuliskan rancangan Pseudocode Standar 3 Blok (PROGRAM, KAMUS:, ALGORITMA:) untuk algoritma Linear Search terstruktur menggunakan perulangan WHILE dengan kondisi majemuk (indeks < panjangData and ditemukan == false) serta instruksi I/O universal input() dan output()!',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Evaluasi Slicing & Prinsip Eksklusif (35 poin):
+         - data[1:4] menghasilkan [20, 30, 40] dan data[::-1] menghasilkan [60, 50, 40, 30, 20, 10] (20 poin).
+         - Batas stop bersifat eksklusif [start, stop) sehingga jumlah elemen hasil slicing adalah tepat (stop - start) dan selaras dengan batas panjang data n (15 poin).
+      B. Pseudocode Standar CLRS 3 Blok Linear Search SESE (65 poin):
+         - Struktur 3 blok lengkap: PROGRAM (PascalCase + komentar), KAMUS: (variabel deskriptif dengan tipe list/integer/boolean), ALGORITMA: (20 poin).
+         - Logika WHILE SESE benar: inisialisasi ditemukan = false, indeks = 0, posisi = -1; kondisi while indeks < panjangData and ditemukan == false do; cabang if cocok set ditemukan = true dan posisi = indeks else indeks = indeks + 1 endif (tanpa break dan tanpa variabel 1 huruf) (30 poin).
+         - Memakai I/O universal input(...) dan output(...) serta operator = dan == baku tanpa elif/f-string/print (15 poin).
+    `
+  },
+  {
+    id: 'm11-essay-4',
+    meetingId: 11,
+    text: 'Dalam Python, selain List [...] terdapat struktur data berurutan Tuple (...) yang memiliki karakteristik khusus (immutability). Sementara di JavaScript, sifat ini dapat direplikasi menggunakan Object.freeze([...]).\n\n(A) Jelaskan 2 alasan kuat mengapa programmer tetap membutuhkan Tuple yang terkunci padahal List jauh lebih fleksibel! Berikan 2 contoh kasus data nyata yang WAJIB disimpan sebagai Tuple daripada List!\n(B) Jelaskan apa yang dimaksud dengan Tuple Unpacking dan bagaimana cara kerjanya untuk membongkar koordinat titik = (-8.21, 114.37) ke dalam dua variabel terpisah sekaligus!',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Urgensi Immutability Tuple & Contoh Nyata (60 poin):
+         - Alasan 1 (Integritas/Keamanan): Melindungi data penting agar tidak dapat diubah/ditimpa secara tidak sengaja (write-protection; memicu TypeError jika dimodifikasi) (20 poin).
+         - Alasan 2 (Efisiensi Memori): Tuple tidak memerlukan over-allocation ruang tambahan di RAM sehingga ukuran byte-nya lebih ringan daripada List (20 poin).
+         - 2 contoh kasus nyata: Koordinat GPS (latitude, longitude), kode warna RGB, tanggal lahir / NIK, atau konfigurasi konstan sistem (20 poin).
+      B. Konsep & Contoh Tuple Unpacking (40 poin):
+         - Definisi: Mekanisme membongkar seluruh elemen Tuple secara serentak ke dalam variabel-variabel terpisah dalam satu baris penugasan berdasarkan urutan posisi (20 poin).
+         - Contoh tepat: lat, lon = titik (Python) atau const [lat, lon] = titik (JS), sehingga lat = -8.21 dan lon = 114.37 (20 poin).
+    `
+  },
+  {
+    id: 'm11-essay-5',
+    meetingId: 11,
+    text: 'Perhatikan potongan kode Python dan JavaScript berikut yang sering menjebak programmer pemula:\n\n# Kasus 1 (Python)\nasli = [10, 20, 30]\nsalinan = asli\nsalinan[1] = 999\nprint(asli)\n\n# Kasus 2 (Perbandingan Batas Indeks)\ndata = [45, 72, 89]\n\n(A) Apa output print(asli) pada Kasus 1? Mengapa variabel asli ikut berubah padahal yang dimodifikasi adalah salinan[1]? Bagaimana cara membuat salinan List yang benar-benar independen di Python dan JavaScript?\n(B) Pada Kasus 2, apa yang terjadi di Python vs di JavaScript apabila kode mencoba membaca elemen data[3] (di luar batas panjang 3)? Mengapa perbedaan reaksi kedua bahasa tersebut penting diwaspadai?',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Analisis Reference Aliasing & Cara Safe Copy (55 poin):
+         - Output print(asli) adalah [10, 999, 30] (15 poin).
+         - Penjelasan Aliasing: Perintah salinan = asli tidak menggandakan isi objek list di heap RAM, melainkan hanya menyalin alamat pointer referensi yang sama, sehingga keduanya menunjuk objek fisik yang sama (20 poin).
+         - Solusi Safe Copy dwibahasa: Python memakai asli.copy() atau asli[:]; JavaScript memakai spread operator [...asli] atau asli.slice() (20 poin).
+      B. Perbandingan Index Out of Bounds Python vs JavaScript (45 poin):
+         - Python langsung menghentikan eksekusi dan melempar IndexError: list index out of range (fail-fast / aman) (20 poin).
+         - JavaScript tidak melempar error, melainkan diam-diam mengembalikan nilai undefined (silent bug yang berisiko menghasilkan NaN atau kesalahan logika lanjutan jika tidak divalidasi) (25 poin).
+    `
+  },
+  {
+    id: 'm12-essay-1',
+    meetingId: 12,
+    text: 'Bayangkan sebuah sistem akademik menyimpan 20 atribut biodata mahasiswa (NIM, nama, prodi, IPK, status beasiswa, dll.). Pada Pertemuan 11 kita menyimpannya dalam List memakai indeks [0], [1], ..., [19], sedangkan pada Pertemuan 12 kita menggunakan Dictionary.\n\n(A) Mengapa Dictionary jauh lebih aman dan mudah dipelihara (self-documenting) untuk menyimpan atribut biodata dibandingkan List berindeks angka? Jelaskan pula bagaimana mekanisme Hash memungkinkan pencarian kunci berlangsung cepat rata-rata O(1)!\n(B) Diberikan Dictionary Python mhs = {"nama": "Rani", "ipk": 3.70, "nama": "Rani Putri"}. Mengapa jumlah kunci di dalam kamus tetap 2 dan nilai apa yang tersimpan pada mhs["nama"]? Jelaskan aturan kunci unik!',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Keunggulan Semantik Key-Value & Efisiensi Hash O(1) (55 poin):
+         - Akses memakai kata kunci deskriptif ("nim", "ipk") menghindari kesalahan menebak nomor indeks posisi [0..19] jika urutan atribut berubah (30 poin).
+         - Penjelasan Hash O(1): Fungsi hash mengubah key string langsung menjadi alamat bucket memori sehingga tidak perlu menyisir elemen satu per satu seperti linear scan (25 poin).
+      B. Aturan Kunci Unik & Trace Penimpaan (45 poin):
+         - Hasil akhir: 2 kunci ("nama" dan "ipk") dan nilai mhs["nama"] adalah "Rani Putri" (20 poin).
+         - Alasan teknis: Kunci pada Dictionary bersifat unik; pendefinisian kunci yang sama menimpa nilai lama dengan nilai terbaru (25 poin).
+    `
+  },
+  {
+    id: 'm12-essay-2',
+    meetingId: 12,
+    text: 'Selain Dictionary, kita mengenal struktur data himpunan Set (25% materi) untuk menyaring data kembar dan menganalisis irisan kelompok data.\n\n(A) Diberikan daftar kehadiran dengan data ganda: hadir = ["Andi", "Budi", "Andi", "Citra", "Budi"]. Bagaimana cara membuang seluruh duplikat secara instan di Python atau JavaScript menggunakan Set? Apa yang terjadi jika programmer mencoba mengakses elemen pertama dengan sintaks set_hadir[0], dan mengapa demikian?\n(B) Diketahui himpunan kelas_a = {"Andi", "Budi", "Citra", "Dina"} dan kelas_b = {"Citra", "Dina", "Eka"}. Sebutkan anggota hasil dari operasi (1) kelas_a & kelas_b (Intersection), (2) kelas_a - kelas_b (Difference), dan (3) kelas_a | kelas_b (Union)!',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Deduplikasi Instan & Ketidakadaan Indeks pada Set (45 poin):
+         - Sintaks tepat: list(set(hadir)) di Python atau [...new Set(hadir)] di JavaScript menghasilkan ["Andi", "Budi", "Citra"] (20 poin).
+         - Penjelasan akses set_hadir[0]: Memicu TypeError: 'set' object is not subscriptable (di Python) atau undefined (di JS) karena Set tidak menyimpan elemen berdasarkan indeks posisi (25 poin).
+      B. Evaluasi Operasi Himpunan Diagram Venn (55 poin):
+         - Intersection (kelas_a & kelas_b): {"Citra", "Dina"} (20 poin).
+         - Difference (kelas_a - kelas_b): {"Andi", "Budi"} (20 poin).
+         - Union (kelas_a | kelas_b): {"Andi", "Budi", "Citra", "Dina", "Eka"} (15 poin).
+    `
+  },
+  {
+    id: 'm12-essay-3',
+    meetingId: 12,
+    text: 'Pada operasi CRUD Dictionary, mahasiswa wajib cermat membedakan arah assignment ("=") antara operasi Baca (Read) dan Tambah/Ubah (Create/Update), serta cara menghindari crash ketika kunci belum terdaftar.\n\n(A) Jelaskan perbedaan makna dan arah assignment antara kode Baris 1: nilai_ipk = profil["ipk"] dengan kode Baris 2: profil["ipk"] = 3.92!\n(B) Diberikan Dictionary Python produk = {"kode": "K01", "harga": 25000}. Bandingkan reaksi Python vs JavaScript saat mengeksekusi pembacaan langsung produk["stok"], lalu tuliskan solusi aman di Python menggunakan .get() agar program tidak crash!',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Pembedahan Arah Assignment Baca (RHS) vs Ubah (LHS) (45 poin):
+         - Baris 1 (Baca/Read): profil["ipk"] di sisi kanan "=" menjadi sumber nilai yang disalin ke variabel nilai_ipk; isi kamus tidak berubah (22 poin).
+         - Baris 2 (Ubah/Update): profil["ipk"] di sisi kiri "=" menjadi target penulisan sehingga nilai pada kunci "ipk" ditimpa menjadi 3.92 (23 poin).
+      B. Perbandingan KeyError vs undefined & Solusi .get() (55 poin):
+         - Python langsung menghentikan program dengan KeyError: 'stok', sedangkan JavaScript diam-diam mengembalikan undefined (30 poin).
+         - Solusi aman Python: produk.get("stok", 0) atau produk.get("stok", "Kosong") mengembalikan nilai default tanpa memicu crash (25 poin).
+    `
+  },
+  {
+    id: 'm12-essay-4',
+    meetingId: 12,
+    text: 'Sebagai klimaks Pertemuan 12, sebuah aplikasi menyimpan tabel data mahasiswa dalam bentuk List of Dictionaries bernama daftarMhs (panjangData = n), di mana tiap elemen kamus memiliki kunci "nim", "nama", dan "ipk".\n\nTuliskan rancangan Pseudocode Standar CLRS 3 Blok (PROGRAM, KAMUS:, ALGORITMA:) untuk algoritma Pencarian Mahasiswa berdasarkan targetNim pada daftarMhs menggunakan perulangan WHILE terstruktur (SESE — prinsip Single-Entry Single-Exit tanpa break, dengan kondisi majemuk indeks < panjangData and ditemukan == false) serta I/O universal input() dan output()!',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Struktur 3 Blok CLRS & Deklarasi Tipe (25 poin):
+         - PROGRAM (PascalCase), KAMUS: (daftarMhs : list of dict, targetNim/hasilNama : string, indeks/panjangData : integer, ditemukan : boolean), ALGORITMA: lengkap (25 poin).
+      B. Logika SESE WHILE Search pada List of Dictionaries (55 poin):
+         - Inisialisasi indeks = 0, ditemukan = false, hasilNama = "-", input(targetNim) (15 poin).
+         - Loop while indeks < panjangData and ditemukan == false do tanpa menggunakan break dan tanpa negasi ganda not ditemukan (20 poin).
+         - Akses field tepat: if daftarMhs[indeks]["nim"] == targetNim then set ditemukan = true dan hasilNama = daftarMhs[indeks]["nama"] else indeks = indeks + 1 endif (20 poin).
+      C. Kepatuhan Output & Sintaks Universal (20 poin):
+         - Seleksi akhir if ditemukan == true then output(...) else output(...) endif dengan operator = dan == baku tanpa elif/f-string/print (20 poin).
+    `
+  },
+  {
+    id: 'm12-essay-5',
+    meetingId: 12,
+    text: 'Analisislah dua kasus jebakan memori yang sering menjerat pemula saat bekerja dengan struktur data asosiatif:\n\n# Kasus 1\n# Mengapa ini gagal: peta = {[10, 20]: "Pos A"}\n# Mengapa ini berhasil: peta = {(10, 20): "Pos A"}\n\n# Kasus 2\na = {"nama": "Rani", "skill": ["Python", "SQL"]}\nb = a.copy()\nb["skill"][0] = "Rust"\n\n(A) Jelaskan secara teknis mengapa Python menolak List [10, 20] sebagai kunci Dictionary (TypeError: unhashable type), sedangkan Tuple (10, 20) diterima sah sebagai kunci!\n(B) Pada Kasus 2, apa isi akhir dari a["skill"] setelah baris b["skill"][0] = "Rust" dijalankan? Jelaskan mengapa .copy() (Shallow Copy) belum memisahkan list di dalam dictionary dan bagaimana cara mengisolasinya secara penuh di Python dan JavaScript!',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Konsep Hashable Key (List vs Tuple) (45 poin):
+         - Kunci Dictionary (dan anggota Set) wajib bersifat immutable/tetap agar nilai hash-nya tidak berubah di memori (25 poin).
+         - List bersifat mutable sehingga unhashable dan ditolak (TypeError), sedangkan Tuple bersifat immutable sehingga hashable dan sah dijadikan kunci (20 poin).
+      B. Analisis Shallow Copy vs Deep Copy (55 poin):
+         - Hasil a["skill"] ikut berubah menjadi ["Rust", "SQL"] (15 poin).
+         - Penjelasan Shallow Copy: .copy() hanya menggandakan referensi dictionary level terluar; referensi list bersarang di dalam kunci "skill" masih menunjuk objek list yang sama di RAM (20 poin).
+         - Solusi Deep Copy dwibahasa: Python memakai copy.deepcopy(a); JavaScript memakai structuredClone(a) (20 poin).
+    `
   }
 ];
 

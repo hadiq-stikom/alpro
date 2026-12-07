@@ -367,16 +367,140 @@ const missions: Mission[] = [
     pyCode: `matriks = [\n    [12, 25, 38],\n    [44, 77, 61],\n    [83, 90, 99]\n]\ntarget = 77\nbaris_total = 3\nkolom_total = 3\n\nditemukan = False\npos_i = -1\npos_j = -1\ni = 0\n\nprint(f"Mencari nilai target {target} pada matriks 3x3...")\n\nwhile i < baris_total and ditemukan == False:\n    j = 0\n    while j < kolom_total and ditemukan == False:\n        nilai = matriks[i][j]\n        print(f"Memeriksa sel ({i},{j}) = {nilai}...")\n        if nilai == target:\n            ditemukan = True\n            pos_i = i\n            pos_j = j\n        else:\n            j += 1\n    i += 1\n\nif ditemukan:\n    print(f"🎯 Nilai {target} DITEMUKAN pada baris {pos_i}, kolom {pos_j}!")\nelse:\n    print("Nilai tidak ditemukan di dalam matriks.")`,
     jsCode: `let matriks = [\n    [12, 25, 38],\n    [44, 77, 61],\n    [83, 90, 99]\n];\nlet target = 77;\nlet barisTotal = 3;\nlet kolomTotal = 3;\n\nlet ditemukan = false;\nlet posI = -1;\nlet posJ = -1;\nlet i = 0;\n\nconsole.log(\`Mencari nilai target \${target} pada matriks 3x3...\`);\n\nwhile (i < barisTotal && ditemukan === false) {\n    let j = 0;\n    while (j < kolomTotal && ditemukan === false) {\n        let nilai = matriks[i][j];\n        console.log(\`Memeriksa sel (\${i},\${j}) = \${nilai}...\`);\n        if (nilai === target) {\n            ditemukan = true;\n            posI = i;\n            posJ = j;\n        } else {\n            j++;\n        }\n    }\n    i++;\n}\n\nif (ditemukan) {\n    console.log(\`🎯 Nilai \${target} DITEMUKAN pada baris \${posI}, kolom \${posJ}!\`);\n} else {\n    console.log("Nilai tidak ditemukan di dalam matriks.");\n}`,
     theoryDesc: 'Menerapkan paradigma Single-Entry Single-Exit (SESE) pada perulangan bertingkat dengan kondisi evaluasi eksplisit (ditemukan == False) di kedua loop.'
+  },
+
+  // ── BAB 11: Struktur Data Berurutan (List & Tuple) ──────────────────────
+  {
+    id: 26,
+    chapter: 11,
+    codeNum: '11.1',
+    title: 'Misi 11.1: Manipulasi CRUD Antrean List Dinamis',
+    category: 'CRUD List (75%)',
+    description: 'Kelola antrean pelanggan: tambahkan pelanggan di akhir (append/push), sisipkan prioritas di indeks 1 (insert/splice), ubah nama pada indeks 0, dan hapus elemen dengan pop.',
+    formula: 'append(x) | insert(i, x) | list[i] = val | pop(i)',
+    pyCode: `antrean = ["Andi", "Budi", "Citra"]\nprint("Awal:", antrean)\n\nantrean.append("Dina")\nantrean.insert(1, "VIP_Eka")\nantrean[0] = "Andi_Selesai"\nkeluar = antrean.pop(2)\n\nprint("Keluar dari antrean:", keluar)\nprint("Antrean Akhir:", antrean)\nprint("Total Antrean:", len(antrean))`,
+    jsCode: `let antrean = ["Andi", "Budi", "Citra"];\nconsole.log("Awal:", antrean);\n\nantrean.push("Dina");\nantrean.splice(1, 0, "VIP_Eka");\nantrean[0] = "Andi_Selesai";\nlet keluar = antrean.splice(2, 1)[0];\n\nconsole.log("Keluar dari antrean:", keluar);\nconsole.log("Antrean Akhir:", antrean);\nconsole.log("Total Antrean:", antrean.length);`,
+    theoryDesc: 'Operasi CRUD memodifikasi objek List secara langsung di RAM. Penyisipan atau penghapusan di indeks tengah otomatis menggeser posisi indeks elemen setelahnya.'
+  },
+  {
+    id: 27,
+    chapter: 11,
+    codeNum: '11.2',
+    title: 'Misi 11.2: Slicing Sub-List & Akumulasi Nilai',
+    category: 'Slicing & Traversal (75%)',
+    description: 'Ambil potongan 3 nilai tengah menggunakan teknik slicing [1:4], lalu hitung total dan rata-rata menggunakan perulangan FOR.',
+    formula: 'sub = daftar[1:4] | for i in range(len(sub)): total += sub[i]',
+    pyCode: `daftar_nilai = [65, 80, 92, 88, 70, 95]\npotongan = daftar_nilai[1:4]\n\ntotal = 0\nfor i in range(len(potongan)):\n    total = total + potongan[i]\n\nrata_rata = total / len(potongan)\nprint("Potongan [1:4]:", potongan)\nprint("Total:", total)\nprint("Rata-rata:", rata_rata)`,
+    jsCode: `let daftarNilai = [65, 80, 92, 88, 70, 95];\nlet potongan = daftarNilai.slice(1, 4);\n\nlet total = 0;\nfor (let i = 0; i < potongan.length; i++) {\n    total = total + potongan[i];\n}\n\nlet rataRata = total / potongan.length;\nconsole.log("Potongan (1, 4):", potongan);\nconsole.log("Total:", total);\nconsole.log("Rata-rata:", rataRata);`,
+    theoryDesc: 'Slicing menciptakan salinan sub-list baru dengan batas stop eksklusif (indeks stop tidak diikutsertakan).'
+  },
+  {
+    id: 28,
+    chapter: 11,
+    codeNum: '11.3',
+    title: 'Misi 11.3: Linear Search Terstruktur (SESE While)',
+    category: 'Pencarian Linear (75%)',
+    description: 'Cari nilai target 92 pada list nilai secara terstruktur (SESE) tanpa menggunakan break, memanfaatkan bendera ditemukan == False.',
+    formula: 'while indeks < panjang and ditemukan == False:',
+    pyCode: `daftar_nilai = [75, 88, 62, 92, 80]\npanjang_data = len(daftar_nilai)\ntarget = 92\nindeks = 0\nditemukan = False\nposisi = -1\n\nwhile indeks < panjang_data and ditemukan == False:\n    if daftar_nilai[indeks] == target:\n        ditemukan = True\n        posisi = indeks\n    else:\n        indeks = indeks + 1\n\nif ditemukan == True:\n    print("Target ditemukan di indeks:", posisi)\nelse:\n    print("Target tidak ditemukan")`,
+    jsCode: `let daftarNilai = [75, 88, 62, 92, 80];\nlet panjangData = daftarNilai.length;\nlet target = 92;\nlet indeks = 0;\nlet ditemukan = false;\nlet posisi = -1;\n\nwhile (indeks < panjangData && ditemukan === false) {\n    if (daftarNilai[indeks] === target) {\n        ditemukan = true;\n        posisi = indeks;\n    } else {\n        indeks = indeks + 1;\n    }\n}\n\nif (ditemukan === true) {\n    console.log("Target ditemukan di indeks:", posisi);\n} else {\n    console.log("Target tidak ditemukan");\n}`,
+    theoryDesc: 'Algoritma Linear Search SESE berhenti seketika saat ditemukan menjadi True tanpa memutus paksa alur loop dengan break.'
+  },
+  {
+    id: 29,
+    chapter: 11,
+    codeNum: '11.4',
+    title: 'Misi 11.4: Tuple Immutability & Unpacking Koordinat',
+    category: 'Proteksi Tuple (25%)',
+    description: 'Simpan koordinat tetap dalam Tuple (Python) atau Object.freeze (JS), lalu bongkar nilainya ke variabel terpisah dengan Unpacking / Destructuring.',
+    formula: 'lat, lon = koordinat | const [lat, lon] = koordinat',
+    pyCode: `koordinat_kampus = (-8.2192, 114.3691)\nlat, lon = koordinat_kampus\n\nprint("Koordinat Tuple:", koordinat_kampus)\nprint("Latitude:", lat)\nprint("Longitude:", lon)\n\n# Swap langsung dua variabel tanpa variabel temp\nlat, lon = lon, lat\nprint("Setelah Swap ->", lat, lon)`,
+    jsCode: `"use strict";\nconst koordinatKampus = Object.freeze([-8.2192, 114.3691]);\nlet [lat, lon] = koordinatKampus;\n\nconsole.log("Koordinat Freeze:", koordinatKampus);\nconsole.log("Latitude:", lat);\nconsole.log("Longitude:", lon);\n\n// Swap langsung via Array Destructuring\n[lat, lon] = [lon, lat];\nconsole.log("Setelah Swap ->", lat, lon);`,
+    theoryDesc: 'Tuple menjaga data kritis dari mutasi tidak disengaja, sekaligus mempermudah ekstraksi multi-variabel dalam satu baris kode.'
+  },
+  {
+    id: 30,
+    chapter: 11,
+    codeNum: '11.5',
+    title: 'Misi 11.5: Safe Copy vs Jebakan Reference Aliasing',
+    category: 'Memori & Pitfall',
+    description: 'Bandingkan efek menyalin List secara langsung (alias b = a) melawan salinan independen (a.copy() / [...a]) saat elemen b diubah.',
+    formula: 'salinan_aman = asli.copy() | let salinanAman = [...asli]',
+    pyCode: `asli = [10, 20, 30]\nalias_bahaya = asli\nsalinan_aman = asli.copy()\n\nalias_bahaya[1] = 999\nsalinan_aman[2] = 777\n\nprint("Asli (terkena imbas alias!):", asli)\nprint("Alias Bahaya:", alias_bahaya)\nprint("Salinan Aman (independen):", salinan_aman)`,
+    jsCode: `let asli = [10, 20, 30];\nlet aliasBahaya = asli;\nlet salinanAman = [...asli];\n\naliasBahaya[1] = 999;\nsalinanAman[2] = 777;\n\nconsole.log("Asli (terkena imbas alias!):", asli);\nconsole.log("Alias Bahaya:", aliasBahaya);\nconsole.log("Salinan Aman (independen):", salinanAman);`,
+    theoryDesc: 'Penugasan b = a hanya menyalin alamat pointer objek di RAM. Gunakan .copy() (Python) atau spread operator [...a] (JS) agar salinan terpisah.'
+  },
+
+  // ── BAB 12: Struktur Data Asosiatif (Dictionary & Set) ─────────────────
+  {
+    id: 31,
+    chapter: 12,
+    codeNum: '12.1',
+    title: 'Misi 12.1: Deduplikasi Peserta & Irisan Himpunan (Set 25%)',
+    category: 'Himpunan Set (25%)',
+    description: 'Bersihkan daftar pendaftar duplikat menggunakan set() (Python) / new Set() (JS), lalu temukan peserta yang hadir di Kelas A sekaligus Kelas B (Intersection).',
+    formula: 'unik = list(set(daftar)) | irisan = kelas_a & kelas_b',
+    pyCode: `pendaftar_mentah = ["Andi", "Budi", "Andi", "Citra", "Budi", "Dina"]\npendaftar_unik = set(pendaftar_mentah)\n\nkelas_a = {"Andi", "Budi", "Citra", "Dina"}\nkelas_b = {"Citra", "Dina", "Eka"}\nirisan = kelas_a & kelas_b\n\nprint("Jumlah Mentah:", len(pendaftar_mentah))\nprint("Peserta Unik:", sorted(pendaftar_unik))\nprint("Hadir di Keduanya (Irisan):", sorted(irisan))`,
+    jsCode: `const pendaftarMentah = ["Andi", "Budi", "Andi", "Citra", "Budi", "Dina"];\nconst pendaftarUnik = new Set(pendaftarMentah);\n\nconst kelasA = new Set(["Andi", "Budi", "Citra", "Dina"]);\nconst kelasB = new Set(["Citra", "Dina", "Eka"]);\nconst irisan = new Set([...kelasA].filter(x => kelasB.has(x)));\n\nconsole.log("Jumlah Mentah:", pendaftarMentah.length);\nconsole.log("Peserta Unik:", [...pendaftarUnik]);\nconsole.log("Hadir di Keduanya (Irisan):", [...irisan]);`,
+    theoryDesc: 'Set secara otomatis menggugurkan elemen kembar berbasis hash dan mendukung operasi himpunan (Intersection, Union, Difference).'
+  },
+  {
+    id: 32,
+    chapter: 12,
+    codeNum: '12.2',
+    title: 'Misi 12.2: CRUD Dictionary, Arah Assignment, & Safe .get()',
+    category: 'Dictionary CRUD (75%)',
+    description: 'Kelola biodata Dictionary: pisahkan operasi Baca (val = mhs["nama"]), Baca Aman (.get / ??), serta Tambah/Ubah (mhs["ipk"] = 3.92) dan hapus kunci.',
+    formula: 'val = mhs.get(k, "N/A") | mhs[k] = val_baru',
+    pyCode: `mhs = {"nim": "1126001", "nama": "Rani", "ipk": 3.75}\n\nnama_mhs = mhs["nama"]\nalamat_aman = mhs.get("alamat", "Belum diisi")\n\nmhs["ipk"] = 3.92\nmhs["prodi"] = "Informatika"\n\nprint("Hasil Baca Nama:", nama_mhs)\nprint("Hasil Safe .get:", alamat_aman)\nprint("Kamus Terbaru:", mhs)`,
+    jsCode: `let mhs = { nim: "1126001", nama: "Rani", ipk: 3.75 };\n\nlet namaMhs = mhs["nama"];\nlet alamatAman = mhs["alamat"] ?? "Belum diisi";\n\nmhs["ipk"] = 3.92;\nmhs["prodi"] = "Informatika";\n\nconsole.log("Hasil Baca Nama:", namaMhs);\nconsole.log("Hasil Safe ??:", alamatAman);\nconsole.log("Objek Terbaru:", mhs);`,
+    theoryDesc: 'Membaca menempatkan dict[key] di kanan "=", sedangkan menambah/mengubah menempatkan dict[key] di kiri "=". Gunakan .get() / ?? agar aman jika kunci absen.'
+  },
+  {
+    id: 33,
+    chapter: 12,
+    codeNum: '12.3',
+    title: 'Misi 12.3: Kamus Penghitung Frekuensi & Traversal .items()',
+    category: 'Frekuensi & Iterasi',
+    description: 'Hitung jumlah kemunculan predikat nilai dalam sebuah list menggunakan kamus akumulator frekuensi dan tampilkan setiap pasangan key-value.',
+    formula: 'freq[k] = freq.get(k, 0) + 1 | for k, v in freq.items():',
+    pyCode: `predikat_kelas = ["A", "B", "A", "C", "B", "A", "AB"]\nfrekuensi = {}\n\nfor huruf in predikat_kelas:\n    frekuensi[huruf] = frekuensi.get(huruf, 0) + 1\n\nprint("=== REKAP FREKUENSI PREDIKAT ===")\nfor kunci, jumlah in frekuensi.items():\n    print("Predikat", kunci, "->", jumlah, "mahasiswa")`,
+    jsCode: `const predikatKelas = ["A", "B", "A", "C", "B", "A", "AB"];\nlet frekuensi = {};\n\nfor (const huruf of predikatKelas) {\n    frekuensi[huruf] = (frekuensi[huruf] ?? 0) + 1;\n}\n\nconsole.log("=== REKAP FREKUENSI PREDIKAT ===");\nfor (const [kunci, jumlah] of Object.entries(frekuensi)) {\n    console.log("Predikat", kunci, "->", jumlah, "mahasiswa");\n}`,
+    theoryDesc: 'Pola counter kamus freq.get(k, 0) + 1 adalah salah satu pola paling sering dipakai dalam analisis data, teks, dan log.'
+  },
+  {
+    id: 34,
+    chapter: 12,
+    codeNum: '12.4',
+    title: 'Misi 12.4: Mini-Database List of Dictionaries (Filter IPK)',
+    category: 'List of Dictionaries',
+    description: 'Telusuri daftar rekaman mahasiswa berbentuk List of Dictionaries, saring mahasiswa dengan ipk >= 3.5 menggunakan FOR + IF, dan hitung totalnya.',
+    formula: 'for i in range(len(data)): if data[i]["ipk"] >= 3.5:',
+    pyCode: `daftar_mhs = [\n    {"nim": "1126001", "nama": "Rani", "ipk": 3.85},\n    {"nim": "1126002", "nama": "Bagas", "ipk": 3.25},\n    {"nim": "1126003", "nama": "Sinta", "ipk": 3.72},\n    {"nim": "1126004", "nama": "Doni", "ipk": 3.40}\n]\njumlah_lolos = 0\n\nfor i in range(len(daftar_mhs)):\n    if daftar_mhs[i]["ipk"] >= 3.5:\n        jumlah_lolos = jumlah_lolos + 1\n        print("Cumlaude:", daftar_mhs[i]["nama"], "| IPK:", daftar_mhs[i]["ipk"])\n\nprint("Total Lolos Filter =", jumlah_lolos)`,
+    jsCode: `const daftarMhs = [\n    { nim: "1126001", nama: "Rani", ipk: 3.85 },\n    { nim: "1126002", nama: "Bagas", ipk: 3.25 },\n    { nim: "1126003", nama: "Sinta", ipk: 3.72 },\n    { nim: "1126004", nama: "Doni", ipk: 3.40 }\n];\nlet jumlahLolos = 0;\n\nfor (let i = 0; i < daftarMhs.length; i++) {\n    if (daftarMhs[i]["ipk"] >= 3.5) {\n        jumlahLolos = jumlahLolos + 1;\n        console.log("Cumlaude:", daftarMhs[i]["nama"], "| IPK:", daftarMhs[i]["ipk"]);\n    }\n}\n\nconsole.log("Total Lolos Filter =", jumlahLolos);`,
+    theoryDesc: 'List of Dictionaries memadukan daftar baris (indeks [i]) dengan kolom berlabel kunci (["ipk"]) sehingga menyerupai tabel database JSON.'
+  },
+  {
+    id: 35,
+    chapter: 12,
+    codeNum: '12.5',
+    title: 'Misi 12.5: Pencarian Rekor via Key pada List of Dictionaries (SESE)',
+    category: 'Search SESE Record',
+    description: 'Cari mahasiswa dengan NIM "1126003" di dalam tabel List of Dictionaries menggunakan algoritma WHILE terstruktur (SESE) tanpa pernyataan break.',
+    formula: 'while i < n and ditemukan == False: if data[i]["nim"] == target:',
+    pyCode: `daftar_mhs = [\n    {"nim": "1126001", "nama": "Rani", "ipk": 3.85},\n    {"nim": "1126002", "nama": "Bagas", "ipk": 3.25},\n    {"nim": "1126003", "nama": "Sinta", "ipk": 3.72},\n    {"nim": "1126004", "nama": "Doni", "ipk": 3.40}\n]\ntarget_nim = "1126003"\ni = 0\nditemukan = False\nhasil_nama = "-"\n\nwhile i < len(daftar_mhs) and ditemukan == False:\n    if daftar_mhs[i]["nim"] == target_nim:\n        ditemukan = True\n        hasil_nama = daftar_mhs[i]["nama"]\n    else:\n        i = i + 1\n\nif ditemukan == True:\n    print("Mahasiswa ditemukan:", hasil_nama)\nelse:\n    print("NIM tidak ditemukan")`,
+    jsCode: `const daftarMhs = [\n    { nim: "1126001", nama: "Rani", ipk: 3.85 },\n    { nim: "1126002", nama: "Bagas", ipk: 3.25 },\n    { nim: "1126003", nama: "Sinta", ipk: 3.72 },\n    { nim: "1126004", nama: "Doni", ipk: 3.40 }\n];\nlet targetNim = "1126003";\nlet i = 0;\nlet ditemukan = false;\nlet hasilNama = "-";\n\nwhile (i < daftarMhs.length && ditemukan === false) {\n    if (daftarMhs[i]["nim"] === targetNim) {\n        ditemukan = true;\n        hasilNama = daftarMhs[i]["nama"];\n    } else {\n        i = i + 1;\n    }\n}\n\nif (ditemukan === true) {\n    console.log("Mahasiswa ditemukan:", hasilNama);\n} else {\n    console.log("NIM tidak ditemukan");\n}`,
+    theoryDesc: 'Menggabungkan teknik Linear Search SESE (Bab 11) dengan pengalamatan kunci Dictionary untuk mencari record database secara bersih.'
   }
 ];
 
 function WorkspaceContent() {
   const searchParams = useSearchParams();
   const chapterParam = searchParams.get('chapter');
-  const initialChapter: 5 | 6 | 7 | 9 | 10 = chapterParam === '10' ? 10 : chapterParam === '9' ? 9 : chapterParam === '7' ? 7 : chapterParam === '6' ? 6 : 5;
-  const initialMissionId = initialChapter === 10 ? 21 : initialChapter === 9 ? 16 : initialChapter === 7 ? 11 : initialChapter === 6 ? 6 : 1;
+  const initialChapter: 5 | 6 | 7 | 9 | 10 | 11 | 12 = chapterParam === '12' ? 12 : chapterParam === '11' ? 11 : chapterParam === '10' ? 10 : chapterParam === '9' ? 9 : chapterParam === '7' ? 7 : chapterParam === '6' ? 6 : 5;
+  const initialMissionId = initialChapter === 12 ? 31 : initialChapter === 11 ? 26 : initialChapter === 10 ? 21 : initialChapter === 9 ? 16 : initialChapter === 7 ? 11 : initialChapter === 6 ? 6 : 1;
 
-  const [selectedChapter, setSelectedChapter] = useState<5 | 6 | 7 | 9 | 10>(initialChapter);
+  const [selectedChapter, setSelectedChapter] = useState<5 | 6 | 7 | 9 | 10 | 11 | 12>(initialChapter);
   const [selectedMissionId, setSelectedMissionId] = useState(initialMissionId);
   const [activeTab, setActiveTab] = useState<'task' | 'theory'>('task');
   const [normalTab, setNormalTab] = useState<'flowchart' | 'pseudocode' | 'narrative'>('flowchart');
@@ -453,7 +577,7 @@ function WorkspaceContent() {
   const setCode = language === 'python' ? setPythonCode : setJsCode;
 
   // Handle Chapter Switch
-  const handleSwitchChapter = (ch: 5 | 6 | 7 | 9 | 10) => {
+  const handleSwitchChapter = (ch: 5 | 6 | 7 | 9 | 10 | 11 | 12) => {
     setSelectedChapter(ch);
     const chapterMissions = missions.filter(m => m.chapter === ch);
     if (chapterMissions.length > 0) {
@@ -503,11 +627,22 @@ function WorkspaceContent() {
   };
 
   const inferType = (val: any): string => {
+    if (Array.isArray(val)) return 'list';
+    if (val instanceof Set) return 'set';
+    if (typeof val === 'object' && val !== null) return 'dict';
     if (typeof val === 'number') {
       return Number.isInteger(val) ? 'integer' : 'float';
     }
     if (typeof val === 'boolean') return 'boolean';
-    if (typeof val === 'string') return 'string';
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (trimmed.startsWith('[') && trimmed.endsWith(']')) return 'list';
+      if (trimmed.startsWith('(') && trimmed.endsWith(')')) return 'tuple';
+      if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+        return trimmed.includes(':') ? 'dict' : 'set';
+      }
+      return 'string';
+    }
     return 'float';
   };
 
@@ -1205,7 +1340,7 @@ function WorkspaceContent() {
           <span className="text-slate-700">|</span>
           <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
-            Pertemuan {selectedChapter}: {selectedChapter === 5 ? 'Operator & Ekspresi' : selectedChapter === 6 ? 'Percabangan Statemen Tunggal & Ganda' : selectedChapter === 7 ? 'Percabangan Majemuk & Bersarang' : selectedChapter === 9 ? 'Dasar Perulangan (FOR & WHILE Loop)' : 'Perulangan Bersarang (Nested Loop)'} Studio
+            Pertemuan {selectedChapter}: {selectedChapter === 5 ? 'Operator & Ekspresi' : selectedChapter === 6 ? 'Percabangan Statemen Tunggal & Ganda' : selectedChapter === 7 ? 'Percabangan Majemuk & Bersarang' : selectedChapter === 9 ? 'Dasar Perulangan (FOR & WHILE Loop)' : selectedChapter === 10 ? 'Perulangan Bersarang (Nested Loop)' : selectedChapter === 11 ? 'Struktur Data Berurutan (List & Tuple)' : 'Struktur Data Asosiatif (Dictionary & Set)'} Studio
           </span>
         </div>
 
@@ -1253,6 +1388,22 @@ function WorkspaceContent() {
             >
               <span>🪐</span> Bab 10
             </button>
+            <button
+              onClick={() => handleSwitchChapter(11)}
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                selectedChapter === 11 ? 'bg-cyan-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <span>📦</span> Bab 11
+            </button>
+            <button
+              onClick={() => handleSwitchChapter(12)}
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                selectedChapter === 12 ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <span>🗂️</span> Bab 12
+            </button>
           </div>
 
           {/* Mission Selector Tabs for Active Chapter */}
@@ -1273,7 +1424,11 @@ function WorkspaceContent() {
                         ? 'bg-orange-600 text-white shadow-md'
                         : selectedChapter === 9
                         ? 'bg-emerald-600 text-white shadow-md'
-                        : 'bg-purple-600 text-white shadow-md'
+                        : selectedChapter === 10
+                        ? 'bg-purple-600 text-white shadow-md'
+                        : selectedChapter === 11
+                        ? 'bg-cyan-600 text-white shadow-md'
+                        : 'bg-indigo-600 text-white shadow-md'
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -1311,7 +1466,11 @@ function WorkspaceContent() {
                       ? 'bg-orange-500/20 text-orange-300 border-orange-500/40'
                       : selectedChapter === 9
                       ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                      : 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+                      : selectedChapter === 10
+                      ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+                      : selectedChapter === 11
+                      ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                      : 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
                   }`}>
                     {currentMission.category}
                   </span>

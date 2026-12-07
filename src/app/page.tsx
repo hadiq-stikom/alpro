@@ -206,8 +206,8 @@ const chaptersData: {
         title: "Struktur Data Berurutan (List & Tuple)",
         subtitle: "Urutan terindeks, mutabilitas dinamis (75%), dan proteksi immutabilitas tuple (25%).",
         type: "code",
-        labs: ["List Conveyor Belt Stepper", "Linear Search vs Index Lookup", "List vs Tuple Immutability Vault"],
-        status: "upcoming",
+        labs: ["Dynamic List CRUD Stepper", "Slicing & Linear Search SESE", "Tuple Immutability Vault", "Aliasing & Index Guard"],
+        status: "ready",
         description: "Mengelola koleksi data sekuensial dengan manipulasi CRUD list dan integritas tuple.",
         badgeColor: "bg-sky-50 dark:bg-sky-950/70 text-sky-950 dark:text-sky-100 border-sky-300 dark:border-sky-700/80"
       },
@@ -217,8 +217,8 @@ const chaptersData: {
         title: "Struktur Data Asosiatif (Dictionary & Set)",
         subtitle: "Pasangan Key-Value (75%), himpunan unik Set (25%), dan tabel List of Dictionaries.",
         type: "code",
-        labs: ["Venn Diagram Set Deduplicator", "JSON & Dict Tree Inspector", "Student Record Mini-Database"],
-        status: "upcoming",
+        labs: ["Dict vs List Curtain & Hash RAM", "Set Venn Deduplicator", "Dict CRUD & Safe .get() Lab", "Mini-DB List of Dicts & SESE Search"],
+        status: "ready",
         description: "Memodelkan data dunia nyata berbasis label semantik dan tabel rekaman data mini-database.",
         badgeColor: "bg-indigo-50 dark:bg-indigo-950/70 text-indigo-950 dark:text-indigo-100 border-indigo-300 dark:border-indigo-700/80"
       }
@@ -673,29 +673,37 @@ export default function Home() {
                 <div className="space-y-1.5 relative z-10">
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-bold text-foreground/90 tracking-normal">Paruh 2 (Pasca-UTS)</span>
-                    <span className="text-muted-foreground/80 font-medium text-[11px]">Semester Lanjutan</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px] flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      M09–11 Aktif
+                    </span>
                   </div>
 
                   <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 sm:gap-2">
-                    {[9, 10, 11, 12, 13, 14, 15].map((num) => (
-                      <Link
-                        key={num}
-                        href={`/theory/${num}`}
-                        onMouseEnter={() => setHoveredWeek(num)}
-                        className={`h-11 sm:h-12 rounded-xl border text-center transition-all duration-200 flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
-                          activePreviewWeek === num
-                            ? 'bg-primary text-primary-foreground border-primary shadow-md scale-105 z-10'
-                            : 'bg-card/60 hover:bg-card border-border/50 text-foreground hover:border-primary/50 hover:-translate-y-0.5'
-                        }`}
-                      >
-                        <span className="font-extrabold text-sm sm:text-base tracking-tight leading-none">
-                          {num < 10 ? `0${num}` : num}
-                        </span>
-                        <span className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                          activePreviewWeek === num ? 'bg-white' : 'bg-slate-300 dark:bg-slate-700'
-                        }`} />
-                      </Link>
-                    ))}
+                    {[9, 10, 11, 12, 13, 14, 15].map((num) => {
+                      const isWeekReady = [9, 10, 11].includes(num);
+                      return (
+                        <Link
+                          key={num}
+                          href={`/theory/${num}`}
+                          onMouseEnter={() => setHoveredWeek(num)}
+                          className={`h-11 sm:h-12 rounded-xl border text-center transition-all duration-200 flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+                            activePreviewWeek === num
+                              ? 'bg-primary text-primary-foreground border-primary shadow-md scale-105 z-10'
+                              : isWeekReady
+                              ? 'bg-card/90 hover:bg-card border-border/80 text-foreground hover:border-emerald-500/60 hover:-translate-y-0.5'
+                              : 'bg-card/60 hover:bg-card border-border/50 text-foreground hover:border-primary/50 hover:-translate-y-0.5'
+                          }`}
+                        >
+                          <span className="font-extrabold text-sm sm:text-base tracking-tight leading-none">
+                            {num < 10 ? `0${num}` : num}
+                          </span>
+                          <span className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                            activePreviewWeek === num ? 'bg-white' : isWeekReady ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'
+                          }`} />
+                        </Link>
+                      );
+                    })}
 
                     {/* Week 16: UAS Special Button */}
                     <Link

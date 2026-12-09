@@ -68,6 +68,76 @@ export interface PraktikumModule {
   kesimpulanPrompts: string[];
 }
 
+export const PRAKTIKUM_DATA_VERSION = 2;
+
+const LEGACY_TEST_INPUTS = new Set<string>([
+  "a = 100; type(a)",
+  "b = 100.5; type(b)",
+  "hasil = 10 / 4",
+  "hasil = 10 // 4",
+  "x = '50'; y = '25'; z = x + y",
+  "x = int('50'); y = int('25'); z = x + y",
+  "hasil = 100 / 0",
+  "0.1 + 0.2",
+  "p = 10; l = 5; luas = p * l",
+  "luas = p * l; p = 10; l = 5",
+  "a = 10; b = 20; hasil = a + b / 2",
+  "a = 10; b = 20; hasil = (a + b) / 2",
+  "a = 5; b = 9; a = b; b = a",
+  "a = 5; b = 9; a, b = b, a",
+  "s = 1000; s = s + 500; s = s - 200",
+  "skor = 85; if skor >= 70: Lulus; else: Remedial",
+  "skor = 55; if skor >= 70: Lulus; else: Remedial",
+  "skor = 80.0; uji (skor > 80) vs (skor >= 80)",
+  "skor = 95; if skor > 60: C; elif skor > 80: A",
+  "p = 0; if p != 0 and (100 / p) > 2: OK; else: Crash Guard",
+  "hasil = True or (100 / 0 == 0)",
+  "usia = 16; berat = 50; if usia >= 17: if berat >= 45: OK",
+  "total = 0; for i in range(1, 11): total += i",
+  "for i in range(10, 2, 1): print(i)",
+  "while harga != -1: (input: 25000, 15000, 10000, -1)",
+  "while i <= 5 and count < 2000: count += 1 (tanpa i += 1)",
+  "while angka <= 1000 and ditemukan == False: (target angka 7)",
+  "Single loop N = 100.000 iterasi",
+  "Nested loop dua tingkat N = 1.000 (1.000.000 iterasi)",
+  "def luas(r): return 3.14159 * r * r; luas(7)",
+  "def f(): kunci = 'XYZ'; f(); print(kunci)",
+  "x = 100; def f(): x = 0; f(); print(x)",
+  "def s(): print('Hai'); res = s(); print(type(res))",
+  "def add(x, l=[]): l.append(x); return l; add('A'); add('B')",
+  "def add(x, l=None): if l is None: l=[]; l.append(x); return l",
+  "lst = []; sys.getsizeof(lst); lst.append(10)",
+  "Append elemen ke-2, ke-3, ke-4",
+  "data = ['A', 'B', 'C']; data[3]",
+  "a = [10, 20]; b = a; b[0] = 999; print(a[0])",
+  "a = [10, 20]; b = a.copy(); b[0] = 999; print(a[0])",
+  "N = 50.000; komparasi data[49999] vs (49999 in data)",
+  "mhs = {'nim': '1126102268', 'ipk': 3.50}; mhs['nim']",
+  "mhs = {'ipk': 3.50}; mhs['ipk'] = 3.85; mhs['ipk']",
+  "d = {[1, 2]: 'koordinat'}",
+  "mhs = {'nama': 'Ahmad'}; mhs['beasiswa']",
+  "mhs.get('beasiswa', 'Tidak Menerima')",
+  "Insert 'semester', update 'nama', pop 'prodi'",
+  "Pencarian elemen ke-99.999 pada List vs Dictionary",
+]);
+
+/**
+ * Memperbarui kolom testInput versi lama pada draf pengamatan agar selalu valid dijalankan di Workbench.
+ */
+export function upgradeLegacyObservations(
+  savedRows: ObservationRow[],
+  defaultRows: ObservationRow[]
+): ObservationRow[] {
+  return savedRows.map((row) => {
+    const def = defaultRows.find((d) => d.no === row.no);
+    if (!def) return row;
+    if (LEGACY_TEST_INPUTS.has((row.testInput || "").trim())) {
+      return { ...row, testInput: def.testInput };
+    }
+    return row;
+  });
+}
+
 export const PRAKTIKUM_MODULES: PraktikumModule[] = [
   {
     id: 1,
@@ -325,7 +395,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 1: Pengukuran Tipe Data & Alokasi Byte Memori",
         instruction: "Periksa tipe data dan alokasi byte memori dari variabel integer, float, string, dan boolean menggunakan fungsi type() dan penelusuran memori.",
-        codeSnippet: "a = 100; type(a)",
+        codeSnippet: "# Uji tipe data integer, float, string, dan boolean\na = 100\nb = 100.5\nc = 'Alpro'\nd = True\nprint(type(a), a)\nprint(type(b), b)\nprint(type(c), c)\nprint(type(d), d)",
         scenarioRef: "Skenario #1 & #2"
       },
       {
@@ -333,7 +403,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 2: Pembagian Pecahan (/) vs Truncation (//)",
         instruction: "Lakukan operasi pembagian 10 / 4 (float division) dan 10 // 4 (integer division). Catat perbedaan hasil dan tipe data kembaliannya pada tabel pengamatan.",
-        codeSnippet: "10 // 4",
+        codeSnippet: "# Bandingkan pembagian pecahan (/) dan pembagian bulat (//)\nhasil_float = 10 / 4\nhasil_int = 10 // 4\nprint('10 / 4 =', hasil_float, type(hasil_float))\nprint('10 // 4 =', hasil_int, type(hasil_int))",
         scenarioRef: "Skenario #3 & #4"
       },
       {
@@ -341,7 +411,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 3: Masukan Teks & Explicit Type Casting",
         instruction: "Simulasikan masukan teks '75' dan '25'. Lakukan operasi penjumlahan sebelum di-casting ('75' + '25') dan setelah di-casting (int('75') + int('25')). Amati hasilnya.",
-        codeSnippet: "'75' + '25'",
+        codeSnippet: "# Bandingkan penjumlahan string vs setelah type casting int()\nteks_1 = '75'\nteks_2 = '25'\nprint('Tanpa casting:', teks_1 + teks_2)\nprint('Dengan int():', int(teks_1) + int(teks_2))",
         scenarioRef: "Skenario #5 & #6"
       },
       {
@@ -349,7 +419,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 4: Penanganan Pembagian dengan Nol (Hardware Trap)",
         instruction: "Jalankan operasi pembagian dengan nilai penyebut 0. Amati pesan respons error yang dihasilkan oleh sistem.",
-        codeSnippet: "100 / 0",
+        codeSnippet: "# Uji pembagian dengan nol (memicu ZeroDivisionError)\n# Blok try/except dipakai agar pesan error tampil tanpa menghentikan skrip\ntry:\n    hasil = 100 / 0\n    print(hasil)\nexcept ZeroDivisionError as err:\n    print('Terjadi ZeroDivisionError -', err)",
         scenarioRef: "Skenario #7"
       },
       {
@@ -357,7 +427,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 5: Batasan Presisi IEEE 754 & Floating-Point Artifact",
         instruction: "Uji nilai desimal presisi tinggi (misal: 0.1 + 0.2). Amati apakah hasilnya tepat 0.3 atau terdapat fenomena floating-point artifact (misal: 0.30000000000000004).",
-        codeSnippet: "0.1 + 0.2",
+        codeSnippet: "# Uji presisi bilangan desimal biner IEEE 754\nhasil = 0.1 + 0.2\nprint('Hasil 0.1 + 0.2 =', hasil)\nprint('Apakah == 0.3?', hasil == 0.3)",
         scenarioRef: "Skenario #8"
       },
       {
@@ -379,7 +449,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 1,
         scenario: "Pengukuran Alokasi & Tipe Data Integer",
-        testInput: "a = 100; type(a)",
+        testInput: "# Uji tipe data integer\na = 100\nprint(type(a), a)",
         expectedTheory: "Tipe int, bilangan bulat diskrit",
         actualOutput: "<class 'int'>, 100",
         measuredMetric: "28 byte (Python int object)",
@@ -388,7 +458,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 2,
         scenario: "Pengukuran Alokasi & Tipe Data Float",
-        testInput: "b = 100.5; type(b)",
+        testInput: "# Uji tipe data float\nb = 100.5\nprint(type(b), b)",
         expectedTheory: "Tipe float, bilangan pecahan presisi",
         actualOutput: "<class 'float'>, 100.5",
         measuredMetric: "24 byte (IEEE 754 double)",
@@ -397,7 +467,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 3,
         scenario: "Uji Pembagian Pecahan (Float Division)",
-        testInput: "hasil = 10 / 4",
+        testInput: "# Pembagian / selalu menghasilkan float\nhasil = 10 / 4\nprint(hasil, type(hasil))",
         expectedTheory: "Menghasilkan 2.5 bertipe float",
         actualOutput: "2.5 (tipe float)",
         measuredMetric: "Presisi desimal dipertahankan",
@@ -406,7 +476,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 4,
         scenario: "Uji Pemotongan Desimal (Integer Truncation)",
-        testInput: "hasil = 10 // 4",
+        testInput: "# Pembagian // membuang angka desimal\nhasil = 10 // 4\nprint(hasil, type(hasil))",
         expectedTheory: "Pecahan dibuang, menghasilkan 2",
         actualOutput: "2 (tipe int)",
         measuredMetric: "0.5 desimal terpotong (hilang)",
@@ -415,7 +485,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 5,
         scenario: "Masukan String Tanpa Type Casting",
-        testInput: "x = '50'; y = '25'; z = x + y",
+        testInput: "# Operator + pada string menggabungkan teks\nx = '50'\ny = '25'\nz = x + y\nprint(z, type(z))",
         expectedTheory: "Terjadi penggabungan teks '5025'",
         actualOutput: "'5025' (tipe str)",
         measuredMetric: "Operasi string concatenation",
@@ -424,7 +494,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 6,
         scenario: "Masukan dengan Explicit Type Casting",
-        testInput: "x = int('50'); y = int('25'); z = x + y",
+        testInput: "# Konversi ke int() sebelum penjumlahan numerik\nx = int('50')\ny = int('25')\nz = x + y\nprint(z, type(z))",
         expectedTheory: "Penjumlahan aritmatika bernilai 75",
         actualOutput: "75 (tipe int)",
         measuredMetric: "Operasi aritmetika numerik",
@@ -433,7 +503,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 7,
         scenario: "Uji Kasus Ekstrem: Pembagian dengan Nol",
-        testInput: "hasil = 100 / 0",
+        testInput: "# Pembagian dengan 0 memicu ZeroDivisionError\ntry:\n    hasil = 100 / 0\n    print(hasil)\nexcept ZeroDivisionError as err:\n    print('ZeroDivisionError tertangkap -', err)",
         expectedTheory: "Sistem menolak / memicu exception",
         actualOutput: "ZeroDivisionError: division by zero",
         measuredMetric: "Program berhenti (Crash / Interrupted)",
@@ -442,7 +512,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 8,
         scenario: "Uji Presisi Floating Point (IEEE 754)",
-        testInput: "0.1 + 0.2",
+        testInput: "# Uji ketelitian biner IEEE 754\nhasil = 0.1 + 0.2\nprint(hasil)",
         expectedTheory: "Bernilai 0.3",
         actualOutput: "0.30000000000000004",
         measuredMetric: "Penyimpangan biner IEEE 754",
@@ -683,7 +753,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 1: Siklus I-P-O Normal Luas Persegi Panjang",
         instruction: "Eksekusi alur sekuensial teratur: inisialisasi masukan, kalkulasi luas, dan cetak hasil ke layar.",
-        codeSnippet: "p = 10; l = 5; luas = p * l; print(luas)",
+        codeSnippet: "# Siklus Input - Proses - Output berurutan\np = 10\nl = 5\nluas = p * l\nprint(luas)",
         scenarioRef: "Skenario #1"
       },
       {
@@ -691,7 +761,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 2: Pelanggaran Ketergantungan Data (Data Dependency Violation)",
         instruction: "Panggil rumus kalkulasi sebelum variabel diinisialisasi. Amati respons penghentian eksekusi NameError oleh interpreter.",
-        codeSnippet: "luas = p * l; p = 10; l = 5",
+        codeSnippet: "# Pelanggaran urutan: p dan l dipakai sebelum dideklarasikan\n# Blok try/except menangkap NameError agar pesan tampil rapi\ntry:\n    luas = p * l\n    p = 10\n    l = 5\nexcept NameError as err:\n    print('Terjadi NameError -', err)",
         scenarioRef: "Skenario #2"
       },
       {
@@ -699,7 +769,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 3: Ambiguitas Operator Precedence (Formula Rata-Rata)",
         instruction: "Uji nilai a=10 dan b=20 dengan rumus a + b / 2 dan bandingkan terhadap formula kurung (a + b) / 2.",
-        codeSnippet: "a = 10; b = 20; print(a + b / 2); print((a + b) / 2)",
+        codeSnippet: "# Bandingkan prioritas operator tanpa kurung vs dengan kurung\na = 10\nb = 20\nprint('Tanpa kurung:', a + b / 2)\nprint('Dengan kurung:', (a + b) / 2)",
         scenarioRef: "Skenario #3 & #4"
       },
       {
@@ -707,7 +777,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 4: Penukaran Nilai Destruktif vs Atomic Swapping",
         instruction: "Buktikan kerusakan data pada algoritma swap naif (a = b; b = a) dan bandingkan dengan atomic tuple unpack (a, b = b, a).",
-        codeSnippet: "a, b = 5, 9; a, b = b, a; print(a, b)",
+        codeSnippet: "# Penukaran nilai menggunakan tuple unpacking\na = 5\nb = 9\na, b = b, a\nprint(a, b)",
         scenarioRef: "Skenario #5 & #6"
       },
       {
@@ -715,7 +785,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 5: Tracing Transisi State Akumulatif di RAM",
         instruction: "Lakukan mutasi state in-place pada variabel saldo dan catat perubahan nilainya baris-demi-baris.",
-        codeSnippet: "saldo = 1000; saldo += 500; saldo -= 200; print(saldo)",
+        codeSnippet: "# Tracing mutasi nilai variabel baris demi baris\nsaldo = 1000\nsaldo += 500\nsaldo -= 200\nprint(saldo)",
         scenarioRef: "Skenario #7"
       },
       {
@@ -737,7 +807,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 1,
         scenario: "Siklus I-P-O Normal (Luas Persegi Panjang)",
-        testInput: "p = 10; l = 5; luas = p * l",
+        testInput: "# Siklus I-P-O normal\np = 10\nl = 5\nluas = p * l\nprint(luas)",
         expectedTheory: "Eksekusi sekuensial lancar, luas = 50",
         actualOutput: "50",
         measuredMetric: "State luas teralokasi di RAM (int: 50)",
@@ -746,7 +816,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 2,
         scenario: "Pelanggaran Urutan: Baca Sebelum Deklarasi",
-        testInput: "luas = p * l; p = 10; l = 5",
+        testInput: "# Baca variabel sebelum deklarasi memicu NameError\ntry:\n    luas = p * l\n    p = 10\n    l = 5\nexcept NameError as err:\n    print('NameError tertangkap -', err)",
         expectedTheory: "Gagal eksekusi (NameError variabel belum ada)",
         actualOutput: "NameError: name 'p' is not defined",
         measuredMetric: "Program berhenti seketika di baris 1",
@@ -755,7 +825,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 3,
         scenario: "Formula Rata-rata Tanpa Tanda Kurung",
-        testInput: "a = 10; b = 20; hasil = a + b / 2",
+        testInput: "# Pembagian b / 2 dihitung lebih dulu sebelum penjumlahan\na = 10\nb = 20\nhasil = a + b / 2\nprint(hasil)",
         expectedTheory: "Evaluasi prioritas pembagian (10 + 10 = 20.0)",
         actualOutput: "20.0 (Bukan rata-rata 15.0!)",
         measuredMetric: "Penyimpangan logika akibat PEMDAS",
@@ -764,7 +834,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 4,
         scenario: "Formula Rata-rata Dengan Tanda Kurung Eksplisit",
-        testInput: "a = 10; b = 20; hasil = (a + b) / 2",
+        testInput: "# Tanda kurung memaksa penjumlahan dihitung lebih dulu\na = 10\nb = 20\nhasil = (a + b) / 2\nprint(hasil)",
         expectedTheory: "Sub-ekspresi kurung dihitung dulu (30 / 2 = 15.0)",
         actualOutput: "15.0",
         measuredMetric: "Presisi formula matematika terjaga",
@@ -773,7 +843,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 5,
         scenario: "Penukaran Nilai Naif (Destructive Overwrite)",
-        testInput: "a = 5; b = 9; a = b; b = a",
+        testInput: "# Penukaran naif menimpa nilai awal a\na = 5\nb = 9\na = b\nb = a\nprint('a =', a, 'b =', b)",
         expectedTheory: "Nilai awal a hilang, kedua variabel bernilai 9",
         actualOutput: "a = 9, b = 9 (Data a musnah)",
         measuredMetric: "Kegagalan penukaran state RAM",
@@ -782,7 +852,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 6,
         scenario: "Penukaran Nilai Atomic (Pythonic Tuple Swap)",
-        testInput: "a = 5; b = 9; a, b = b, a",
+        testInput: "# Atomic tuple swap menukar nilai tanpa kehilangan data\na = 5\nb = 9\na, b = b, a\nprint('a =', a, 'b =', b)",
         expectedTheory: "Nilai bertukar sempurna (a = 9, b = 5)",
         actualOutput: "a = 9, b = 5",
         measuredMetric: "Atomic unpacking tanpa temporary variable",
@@ -791,7 +861,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 7,
         scenario: "Tracing Transisi State Akumulator In-Place",
-        testInput: "s = 1000; s = s + 500; s = s - 200",
+        testInput: "# Mutasi nilai variabel s secara bertahap\ns = 1000\ns = s + 500\ns = s - 200\nprint(s)",
         expectedTheory: "Nilai s bertransisi: 1000 -> 1500 -> 1300",
         actualOutput: "1300",
         measuredMetric: "2 kali mutasi state di alamat s",
@@ -1033,7 +1103,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 1 & 2: Happy Path & Jalur Alternatif ELSE",
         instruction: "Uji nilai 85 dan 55 pada struktur IF-ELSE penentuan kelulusan. Amati perpindahan jalur taken vs bypassed.",
-        codeSnippet: "skor = 85\nif skor >= 70: print('Lulus')\nelse: print('Remedial')",
+        codeSnippet: "# Uji percabangan if-else\nskor = 85\nif skor >= 70:\n    print('Lulus')\nelse:\n    print('Remedial')",
         scenarioRef: "Skenario #1 & #2"
       },
       {
@@ -1041,7 +1111,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 3: Analisis Nilai Ambang Batas (Boundary Value)",
         instruction: "Bandingkan operator ketat (>) vs inklusif (>=) pada nilai batas tepat 80.0.",
-        codeSnippet: "skor = 80.0\nprint('Ketat:', skor > 80)\nprint('Inklusif:', skor >= 80)",
+        codeSnippet: "# Uji operator ketat (>) vs inklusif (>=) pada nilai batas 80.0\nskor = 80.0\nprint('Ketat:', skor > 80)\nprint('Inklusif:', skor >= 80)",
         scenarioRef: "Skenario #3"
       },
       {
@@ -1049,7 +1119,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 4: Investigasi Jebakan Dead Code pada Urutan Terbalik",
         instruction: "Jalankan urutan kondisi terbalik (kondisi umum di atas kondisi spesifik) pada skor 95. Amati penangkapan salah pada Grade C.",
-        codeSnippet: "skor = 95\nif skor > 60: grade = 'C'\nelif skor > 80: grade = 'A'\nprint(grade)",
+        codeSnippet: "# Urutan terbalik menyebabkan elif skor > 80 tidak pernah disentuh\nskor = 95\nif skor > 60:\n    grade = 'C'\nelif skor > 80:\n    grade = 'A'\nprint(grade)",
         scenarioRef: "Skenario #4"
       },
       {
@@ -1057,7 +1127,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 5: Pembuktian Guard Clause Short-Circuit AND",
         instruction: "Uji kondisi ekspresi majemuk dengan pembagi nol. Buktikan tidak terjadi ZeroDivisionError karena sisi kanan diabaikan.",
-        codeSnippet: "pembagi = 0\nif pembagi != 0 and (100 / pembagi) > 2: print('Lolos')\nelse: print('Aman dari Crash')",
+        codeSnippet: "# Short-circuit AND mengabaikan (100 / pembagi) saat sisi kiri False\npembagi = 0\nif pembagi != 0 and (100 / pembagi) > 2:\n    print('Lolos')\nelse:\n    print('Aman dari Crash')",
         scenarioRef: "Skenario #5"
       },
       {
@@ -1065,7 +1135,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 6: Pembuktian Short-Circuit OR",
         instruction: "Uji ekspresi True or (100 / 0 == 0) untuk membuktikan evaluasi berhenti seketika di operan pertama.",
-        codeSnippet: "status = True or (100 / 0 == 0)\nprint('Hasil:', status)",
+        codeSnippet: "# Short-circuit OR langsung berhenti karena sisi kiri sudah True\nstatus = True or (100 / 0 == 0)\nprint('Hasil:', status)",
         scenarioRef: "Skenario #6"
       },
       {
@@ -1087,7 +1157,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 1,
         scenario: "Happy Path: Nilai di Atas Ambang Kelulusan",
-        testInput: "skor = 85; if skor >= 70: Lulus; else: Remedial",
+        testInput: "# Uji jalur benar (skor >= 70)\nskor = 85\nif skor >= 70:\n    print('Lulus')\nelse:\n    print('Remedial')",
         expectedTheory: "Cabang True dieksekusi, cetak 'Lulus'",
         actualOutput: "Lulus",
         measuredMetric: "Jalur True aktif, jalur ELSE di-bypass",
@@ -1096,7 +1166,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 2,
         scenario: "Jalur Alternatif: Nilai di Bawah Ambang",
-        testInput: "skor = 55; if skor >= 70: Lulus; else: Remedial",
+        testInput: "# Uji jalur alternatif (masuk ke blok else)\nskor = 55\nif skor >= 70:\n    print('Lulus')\nelse:\n    print('Remedial')",
         expectedTheory: "Cabang False dialihkan ke ELSE, cetak 'Remedial'",
         actualOutput: "Remedial",
         measuredMetric: "Jalur True di-bypass, jalur ELSE aktif",
@@ -1105,7 +1175,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 3,
         scenario: "Boundary Testing Tepat di Titik Ambang (80.0)",
-        testInput: "skor = 80.0; uji (skor > 80) vs (skor >= 80)",
+        testInput: "# Bandingkan operator (>) vs (>=) pada nilai 80.0\nskor = 80.0\nprint('Ketat:', skor > 80)\nprint('Inklusif:', skor >= 80)",
         expectedTheory: "Operator > menghasilkan False, operator >= menghasilkan True",
         actualOutput: "Ketat: False | Inklusif: True",
         measuredMetric: "Pembuktian off-by-one boundary sensitivity",
@@ -1114,7 +1184,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 4,
         scenario: "Uji Urutan Terbalik (Dead Code Bug)",
-        testInput: "skor = 95; if skor > 60: C; elif skor > 80: A",
+        testInput: "# Kondisi umum di atas membuat cabang elif menjadi Dead Code\nskor = 95\nif skor > 60:\n    grade = 'C'\nelif skor > 80:\n    grade = 'A'\nprint(grade)",
         expectedTheory: "Salah tangkap: berhenti di grade C, blok A terlewati",
         actualOutput: "C (Seharusnya Grade A!)",
         measuredMetric: "Blok elif skor > 80 menjadi Dead Code",
@@ -1123,7 +1193,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 5,
         scenario: "Short-Circuit AND Sebagai Crash Guard",
-        testInput: "p = 0; if p != 0 and (100 / p) > 2: OK; else: Crash Guard",
+        testInput: "# Karena p != 0 bernilai False, (100 / p) dilewati\np = 0\nif p != 0 and (100 / p) > 2:\n    print('OK')\nelse:\n    print('Aman dari Crash')",
         expectedTheory: "p != 0 bernilai False, sisi kanan diabaikan (bebas crash)",
         actualOutput: "Aman dari Crash",
         measuredMetric: "ZeroDivisionError dicegah oleh lazy evaluation",
@@ -1132,7 +1202,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 6,
         scenario: "Short-Circuit OR Mengabaikan Operan Kanan",
-        testInput: "hasil = True or (100 / 0 == 0)",
+        testInput: "# Karena sisi kiri sudah True, operasi 100 / 0 tidak dijalankan\nhasil = True or (100 / 0 == 0)\nprint('Hasil:', hasil)",
         expectedTheory: "Sisi kiri True, ekspresi kanan diabaikan",
         actualOutput: "Hasil: True",
         measuredMetric: "Eksekusi berhasil tanpa interupsi hardware",
@@ -1141,7 +1211,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 7,
         scenario: "Nested Selection Skrining Donor Darah",
-        testInput: "usia = 16; berat = 50; if usia >= 17: if berat >= 45: OK",
+        testInput: "# Seleksi bersarang gagal di syarat luar (usia < 17)\nusia = 16\nberat = 50\nif usia >= 17:\n    if berat >= 45:\n        print('OK, Boleh Donor')\n    else:\n        print('Berat belum mencukupi')\nelse:\n    print('Usia belum mencukupi')",
         expectedTheory: "Gagal di seleksi luar (usia), seleksi dalam tidak disentuh",
         actualOutput: "Usia belum mencukupi",
         measuredMetric: "1 level evaluasi (efisiensi pruning)",
@@ -1192,8 +1262,8 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         "Definite (FOR) vs Indefinite (WHILE)",
         "Termination Condition & Invariant",
         "Infinite Loop & Timeout Guard",
-        "Interupsi Alur (break & continue)",
-        "Pythonic Loop else: Construct",
+        "Terminasi Terstruktur (SESE)",
+        "Flag Boolean (ditemukan == False)",
         "Skalabilitas O(N) vs O(N^2)"
       ],
       points: [
@@ -1201,10 +1271,10 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
           title: "1. Taksonomi Perulangan: Definite Loop (FOR) vs Indefinite Loop (WHILE)",
           category: "Struktur Iterasi",
           relatedScenarios: "Skenario Uji #1 & #2",
-          keyTerms: ["Definite Iteration", "Indefinite Iteration", "range(start, stop, step)", "Koleksi Terurut"],
+          keyTerms: ["Definite Iteration", "Indefinite Iteration", "range(start, stop, step)", "Exclusive Stop"],
           syntaxExample: "for i in range(1, 6):\n    print(i)  # Iterasi terhitung 5 langkah pasti",
           leadSentence: "Perulangan FOR digunakan saat batas jumlah iterasi telah diketahui pasti di awal (Definite), sedangkan WHILE digunakan saat perulangan bergantung pada kondisi dinamis runtime (Indefinite).",
-          desc: "Sains komputasi membedakan iterasi menjadi dua kategori utama. Perulangan Terhitung (Definite Iteration) diwakili oleh struktur for yang mengiterasi deret angka terhitung melalui generator seperti range(start, stop, step) atau elemen koleksi data. Sebaliknya, Perulangan Terkondisi (Indefinite Iteration) diwakili oleh struktur while yang terus mengeksekusi blok selama kondisi Boolean bernilai True. Pemilihan struktur yang tepat mencegah kekeliruan arsitektur alur program.",
+          desc: "Sains komputasi membedakan iterasi menjadi dua kategori utama. Perulangan Terhitung (Definite Iteration) diwakili oleh struktur for yang mengiterasi deret angka terhitung melalui generator seperti range(start, stop, step). Sebaliknya, Perulangan Terkondisi (Indefinite Iteration) diwakili oleh struktur while yang terus mengeksekusi blok selama kondisi Boolean bernilai True. Pemilihan struktur yang tepat mencegah kekeliruan arsitektur alur program.",
           keyPoints: [
             {
               label: "Definite Iteration (FOR)",
@@ -1234,9 +1304,9 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
           category: "Logika Kondisi",
           relatedScenarios: "Skenario Uji #3",
           keyTerms: ["Sentinel Value", "Loop Invariant", "Pembaruan Kontrol", "Akumulator"],
-          syntaxExample: "while input_data != 'SELESAI':\n    input_data = input('Ketik SELESAI:')",
-          leadSentence: "Nilai Sentinel adalah nilai tanda khusus yang memicu terminasi perulangan tak tentu (WHILE) saat pengguna atau sensor mengisyaratkan akhir aliran data.",
-          desc: "Pada sistem interaktif seperti mesin kasir atau pembacaan sensor IoT, perulangan tidak dapat dihitung dengan range() karena programmer tidak tahu berapa banyak barang yang dibeli pelanggan. Sistem mengandalkan Nilai Sentinel (misalnya angka -1 atau string 'SELESAI') sebagai sinyal terminasi. Agar perulangan berakhir secara sah, badan loop wajib memperbarui variabel kontrol di setiap putaran sehingga mendekati nilai sentinel.",
+          syntaxExample: "harga = int(input('Harga (-1 selesai): '))\nwhile harga != -1:\n    total += harga\n    harga = int(input('Harga (-1 selesai): '))",
+          leadSentence: "Nilai Sentinel adalah nilai tanda khusus yang memicu terminasi perulangan tak tentu (WHILE) saat pengguna mengisyaratkan akhir aliran data input().",
+          desc: "Pada sistem interaktif seperti mesin kasir atau pembacaan sensor IoT, perulangan tidak dapat dihitung dengan range() karena programmer tidak tahu berapa banyak barang yang dibeli pelanggan. Sistem mengandalkan Nilai Sentinel (misalnya angka -1 atau string 'SELESAI') sebagai sinyal terminasi melalui pemanggilan input() bertahap tanpa memerlukan struktur array. Agar perulangan berakhir secara sah, badan loop wajib memperbarui variabel kontrol di setiap putaran sehingga mendekati nilai sentinel.",
           keyPoints: [
             {
               label: "Nilai Sentinel",
@@ -1255,7 +1325,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
             },
             {
               label: "Pola Pembacaan Kasir",
-              detail: "Membaca data masukan berulang kali sampai pelanggan memasukkan kode bayar akhir.",
+              detail: "Membaca angka masukan satu per satu lewat input() sampai pelanggan memasukkan kode -1.",
               badge: "Real-World Pattern"
             }
           ],
@@ -1282,8 +1352,8 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
             },
             {
               label: "Circuit Breaker / Timeout",
-              detail: "Mekanisme pengaman darurat yang memaksa perulangan berhenti jika melampaui ambang batas aman.",
-              code: "if loop_count > MAX: break"
+              detail: "Mekanisme pengaman terstruktur pada kondisi while yang memaksa berhenti jika melampaui ambang batas aman iterasi.",
+              code: "while i <= 5 and count < 2000:"
             },
             {
               label: "Defensive Programming",
@@ -1291,46 +1361,46 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
               badge: "Safety Cap"
             }
           ],
-          labInsight: "Di laboratorium ini, simulator dilengkapi Circuit Breaker otomatis yang memotong eksekusi jika perulangan melebihi 2.000 iterasi untuk melindungi browser mahasiswa dari crash."
+          labInsight: "Di laboratorium ini, pola Circuit Breaker diterapkan secara terstruktur langsung pada kondisi header while (tanpa memutus paksa alur loop) agar perulangan berhenti aman di batas 2.000 iterasi."
         },
         {
-          title: "4. Pengendali Aliran: break, continue, dan Fitur Unik Loop else:",
-          category: "Interupsi Alur",
+          title: "4. Kontrol Berhenti Terstruktur (SESE) dengan Penanda Boolean (Flag)",
+          category: "Pemrograman Terstruktur",
           relatedScenarios: "Skenario Uji #5",
-          keyTerms: ["break", "continue", "loop else:", "Early Exit"],
-          syntaxExample: "for x in data:\n    if x == target: break\nelse: print('Tidak Ditemukan')",
-          leadSentence: "Pernyataan break menghentikan perulangan seketika, continue melompati sisa iterasi saat ini, dan blok else: dieksekusi jika perulangan selesai alami tanpa terkena break.",
-          desc: "Sains komputasi menyediakan instrumen interupsi terarah di dalam loop. Pernyataan break melompat keluar dari perulangan secara dini (early exit), sangat efisien untuk algoritma pencarian (Linear Search) begitu target ditemukan. Pernyataan continue melompati sisa baris pada iterasi aktif dan langsung melanjutkan ke putaran berikutnya. Fitur unik pada bahasa modern (seperti Python) adalah konstruksi loop else:, yang hanya dieksekusi jika perulangan selesai secara tuntas tanpa pernah tersentuh oleh pernyataan break.",
+          keyTerms: ["Single-Entry Single-Exit (SESE)", "Flag Boolean", "ditemukan == False", "Terminasi Terkendali"],
+          syntaxExample: "angka = 1\nditemukan = False\nwhile angka <= 1000 and ditemukan == False:\n    if angka == 7:\n        ditemukan = True\n    else:\n        angka += 1",
+          leadSentence: "Sesuai kaidah pemrograman terstruktur (Single-Entry Single-Exit), penghentian perulangan lebih awal saat kondisi terpenuhi dilakukan secara bersih melalui variabel penanda (flag) pada kondisi while.",
+          desc: "Paradigma pemrograman terstruktur (Structured Programming / SESE) mensyaratkan setiap blok kontrol memiliki tepat satu pintu masuk dan satu pintu keluar tunggal yang dapat diprediksi di baris header while. Dengan kondisi majemuk while angka <= 1000 and ditemukan == False:, perulangan tetap dapat berhenti seketika pada langkah ke-7 begitu nilai ditemukan diubah menjadi True—menghemat ratusan iterasi sia-sia dengan alur logika yang bersih dan mudah dilacak di RAM.",
           keyPoints: [
             {
-              label: "Pernyataan break",
-              detail: "Menghentikan seluruh perulangan seketika dan melompat ke baris pertama setelah blok loop.",
-              code: "break"
+              label: "Single-Entry Single-Exit",
+              detail: "Setiap blok perulangan memiliki satu pintu masuk dan satu pintu keluar resmi di header while.",
+              badge: "SESE Principle"
             },
             {
-              label: "Pernyataan continue",
-              detail: "Mengabaikan sisa instruksi di bawahnya hanya untuk putaran saat ini, lalu lanjut ke iterasi berikutnya.",
-              code: "continue"
+              label: "Flag Eksplisit ditemukan == False",
+              detail: "Notasi pembandingan eksplisit yang bebas jebakan negasi ganda serta selaras 1:1 dengan nilai RAM.",
+              code: "ditemukan == False"
             },
             {
-              label: "Konstruksi loop else:",
-              detail: "Hanya berjalan jika loop tuntas normal (berguna untuk konfirmasi 'Data tidak ditemukan').",
-              code: "for...else:"
+              label: "Terminasi Dini Bersih",
+              detail: "Begitu target cocok, ubah ditemukan = True sehingga kondisi while bernilai False pada evaluasi berikutnya.",
+              code: "ditemukan = True"
             },
             {
               label: "Efisiensi Siklus Pencarian",
-              detail: "Menggunakan break saat target ditemukan di elemen ke-3 dari 1.000.000 data menghemat 999.997 iterasi sia-sia.",
-              badge: "O(1) Best Case"
+              detail: "Berhenti tepat pada angka ke-7 dari rentang 1 s.d. 1.000 menghemat 993 iterasi komputasi sia-sia.",
+              badge: "Early Termination"
             }
           ],
-          labInsight: "Konstruksi loop else: mengeliminasi kebutuhan variabel flag boolean tambahan (seperti ditemukan = False), menghasilkan kode yang lebih elegan dan bebas bug."
+          labInsight: "Penulisan eksplisit ditemukan == False menghindari jebakan kognitif negasi ganda dan menjaga struktur loop tetap rapi sebelum mempelajari manipulasi Array/List di modul lanjutan."
         },
         {
           title: "5. Kompleksitas Waktu Empiris: Single Loop O(N) vs Nested Loop O(N²)",
           category: "Analisis Algoritma",
           relatedScenarios: "Skenario Uji #6 & #7",
           keyTerms: ["Kompleksitas Waktu", "Big-O Notation", "Single Loop O(N)", "Nested Loop O(N^2)"],
-          syntaxExample: "for i in range(N):\n    for j in range(N):\n        operasi()  # N * N total eksekusi!",
+          syntaxExample: "hitung = 0\nfor i in range(N):\n    for j in range(N):\n        hitung += 1  # N * N total eksekusi!",
           leadSentence: "Waktu eksekusi single loop tumbuh secara linear O(N), sedangkan perulangan bersarang (nested loop) tumbuh kuadratik O(N^2), memicu ledakan waktu komputasi saat N membesar.",
           desc: "Skalabilitas algoritma diukur dari bagaimana waktu eksekusi bertambah terhadap kenaikan volume data masukan (N). Perulangan tunggal memiliki kompleksitas linier O(N): jika N naik 10 kali lipat, waktu eksekusi bertambah 10 kali lipat. Namun pada perulangan bersarang (Nested Loop dua tingkat), untuk setiap putaran loop luar, loop dalam berputar sebanyak N kali, menghasilkan total operasi N * N = N^2. Untuk N = 1.000, single loop mengeksekusi 1.000 langkah, sedangkan nested loop mengeksekusi 1.000.000 langkah komputasi.",
           keyPoints: [
@@ -1363,10 +1433,10 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       "Buka instrumen editor uji coba di layar praktikum atau gunakan interpreter Python.",
       "Lakukan Uji Kasus 1: Jalankan perulangan FOR akumulator penjumlahan deret bilangan 1 sampai 10 (range(1, 11)). Catat hasil akhir 55.",
       "Lakukan Uji Kasus 2: Uji kasus batas 0 iterasi dengan memanggil range(10, 2, 1). Buktikan blok loop dilewati 0 kali tanpa error.",
-      "Lakukan Uji Kasus 3: Jalankan simulasi kasir WHILE dengan nilai sentinel angka -1. Hitung total belanja hingga kasir memasukkan -1.",
-      "Lakukan Uji Kasus 4: Simulasikan jebakan Infinite Loop yang dihentikan oleh Circuit Breaker (maksimal 2.000 iterasi). Catat peringatan sistem.",
-      "Lakukan Uji Kasus 5: Uji efisiensi Linear Search dengan perintah break pada target yang berada di awal deret vs pencarian tuntas tanpa break.",
-      "Lakukan Uji Kasus 6: Ukur waktu eksekusi Single Loop O(N) pada N = 10.000 elemen dan bandingkan terhadap Nested Loop O(N^2) pada N = 1.000.",
+      "Lakukan Uji Kasus 3: Jalankan simulasi kasir WHILE dengan nilai sentinel angka -1 menggunakan input() berulang (tanpa array). Masukkan contoh harga bertahap lalu -1.",
+      "Lakukan Uji Kasus 4: Simulasikan jebakan Infinite Loop yang dihentikan secara terstruktur oleh Circuit Breaker pada syarat kondisi WHILE (maksimal 2.000 iterasi).",
+      "Lakukan Uji Kasus 5: Uji efisiensi penghentian dini SESE menggunakan flag boolean (ditemukan == False) untuk menemukan angka 7 pada rentang 1 s.d. 1.000.",
+      "Lakukan Uji Kasus 6: Ukur waktu eksekusi Single Loop O(N) pada N = 100.000 langkah menggunakan FOR vs Nested Loop O(N^2) pada N = 1.000.",
       "Catat seluruh hasil pengamatan aktual ke dalam Tabel Pengamatan Bagian C.",
       "Susun uraian analisis mendalam pada Bagian D dan rumuskan kesimpulan akhir pada Bagian E."
     ],
@@ -1383,47 +1453,47 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 1: Akumulator Deret FOR (range 1 s.d. 10)",
         instruction: "Eksekusi akumulator penjumlahan nilai 1 sampai 10 menggunakan range(1, 11) dan amati transisi state total.",
-        codeSnippet: "total = 0\nfor i in range(1, 11): total += i\nprint(total)",
+        codeSnippet: "# Akumulator penjumlahan 1 sampai 10 dengan for\ntotal = 0\nfor i in range(1, 11):\n    total += i\nprint(total)",
         scenarioRef: "Skenario #1"
       },
       {
         no: 3,
         phase: "Eksperimen",
-        title: "Uji Kasus 2: Kasus Batas Batas Awal Melampaui Batas Akhir (0 Iterasi)",
+        title: "Uji Kasus 2: Kasus Batas Awal Melampaui Batas Akhir (0 Iterasi)",
         instruction: "Uji ekspresi range(10, 2, 1) dengan step positif. Buktikan program tidak crash dan langsung melewati badan loop.",
-        codeSnippet: "hitung = 0\nfor i in range(10, 2, 1): hitung += 1\nprint('Iterasi:', hitung)",
+        codeSnippet: "# Batas awal 10 sudah melampaui batas akhir 2 sehingga 0 iterasi\nhitung = 0\nfor i in range(10, 2, 1):\n    hitung += 1\nprint('Iterasi:', hitung)",
         scenarioRef: "Skenario #2"
       },
       {
         no: 4,
         phase: "Eksperimen",
-        title: "Uji Kasus 3: Perulangan WHILE Berbasis Nilai Sentinel Kasir",
-        instruction: "Simulasikan masukan belanja berulang kali sampai sentinel -1 diinputkan.",
-        codeSnippet: "total = 0; items = [25000, 15000, 10000, -1]; idx = 0\nwhile items[idx] != -1: total += items[idx]; idx += 1\nprint('Total:', total)",
+        title: "Uji Kasus 3: Perulangan WHILE Berbasis Nilai Sentinel input()",
+        instruction: "Simulasikan kasir interaktif menggunakan int(input(...)) tanpa array. Coba masukkan bertahap 25000, 15000, 10000, lalu -1 untuk berhenti.",
+        codeSnippet: "# Kasir while berbasis nilai sentinel -1\n# Kosongkan atau tekan Batal jika ingin langsung selesai\ntotal = 0\nteks = input('Masukkan harga barang (-1 untuk selesai): ')\nif teks.strip() == '':\n    harga = -1\nelse:\n    harga = int(teks)\nwhile harga != -1:\n    total += harga\n    teks = input('Masukkan harga berikutnya (-1 selesai): ')\n    if teks.strip() == '':\n        harga = -1\n    else:\n        harga = int(teks)\nprint('Total:', total)",
         scenarioRef: "Skenario #3"
       },
       {
         no: 5,
         phase: "Eksperimen",
-        title: "Uji Kasus 4: Investigasi Infinite Loop & Circuit Breaker Safeguard",
-        instruction: "Jalankan perulangan while tanpa increment pencacah. Buktikan penghentian otomatis oleh Circuit Breaker pada batas 2.000 iterasi.",
-        codeSnippet: "i = 1; count = 0\nwhile i <= 5:\n    count += 1\n    if count >= 2000: print('Circuit Breaker Aktif!'); break",
+        title: "Uji Kasus 4: Investigasi Infinite Loop & Circuit Breaker SESE",
+        instruction: "Jalankan perulangan while tanpa increment pencacah i. Buktikan penghentian aman melalui syarat guard count < 2000 di kondisi while.",
+        codeSnippet: "# Simulasi tanpa i += 1 ditahan aman oleh guard count < 2000\ni = 1\ncount = 0\nwhile i <= 5 and count < 2000:\n    count += 1\nif count >= 2000:\n    print('Circuit Breaker Aktif! (Diputus di iterasi:', count, ')')",
         scenarioRef: "Skenario #4"
       },
       {
         no: 6,
         phase: "Eksperimen",
-        title: "Uji Kasus 5: Early Exit dengan break pada Linear Search",
-        instruction: "Cari angka 7 pada deret 1 s.d. 1.000. Buktikan loop berhenti di langkah ke-7 dan menghemat 993 iterasi berikutnya.",
-        codeSnippet: "langkah = 0\nfor x in range(1, 1001):\n    langkah += 1\n    if x == 7: break\nprint('Ditemukan dalam langkah:', langkah)",
+        title: "Uji Kasus 5: Terminasi Dini SESE dengan Flag (ditemukan == False)",
+        instruction: "Cari angka 7 pada rentang 1 s.d. 1.000 menggunakan perulangan WHILE bertanda (flag). Buktikan loop berhenti bersih di langkah ke-7 dan menghemat 993 iterasi.",
+        codeSnippet: "# Pencarian SESE dengan flag ditemukan == False (tanpa break)\nangka = 1\nlangkah = 0\nditemukan = False\nwhile angka <= 1000 and ditemukan == False:\n    langkah += 1\n    if angka == 7:\n        ditemukan = True\n    else:\n        angka += 1\nprint('Ditemukan angka', angka, 'dalam langkah:', langkah)",
         scenarioRef: "Skenario #5"
       },
       {
         no: 7,
         phase: "Eksperimen",
         title: "Uji Kasus 6: Benchmarking Skalabilitas O(N) vs O(N²)",
-        instruction: "Bandingkan waktu eksekusi Single Loop O(N) pada N=100.000 vs Nested Loop O(N^2) pada N=1.000.",
-        codeSnippet: "import time\nt0 = time.time(); s = sum(range(100000)); t_single = time.time() - t0\nt0 = time.time(); c = sum(1 for i in range(1000) for j in range(1000)); t_nested = time.time() - t0\nprint(f'Single O(N): {t_single*1000:.2f}ms | Nested O(N^2): {t_nested*1000:.2f}ms')",
+        instruction: "Bandingkan waktu eksekusi Single Loop O(N) pada N=100.000 vs Nested Loop O(N^2) pada N=1.000 menggunakan perulangan FOR eksplisit.",
+        codeSnippet: "# Perbandingan waktu Single Loop O(N) vs Nested Loop O(N^2)\nimport time\nt0 = time.time()\ntotal_n = 0\nfor i in range(100000):\n    total_n += i\nt_single = (time.time() - t0) * 1000\nt0 = time.time()\ntotal_n2 = 0\nfor i in range(1000):\n    for j in range(1000):\n        total_n2 += 1\nt_nested = (time.time() - t0) * 1000\nprint(f'Single O(N): {t_single:.2f}ms | Nested O(N^2): {t_nested:.2f}ms')",
         scenarioRef: "Skenario #6 & #7"
       },
       {
@@ -1445,7 +1515,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 1,
         scenario: "Akumulator FOR Range Terhitung (1 s.d. 10)",
-        testInput: "total = 0; for i in range(1, 11): total += i",
+        testInput: "# Akumulator penjumlahan 1 sampai 10\ntotal = 0\nfor i in range(1, 11):\n    total += i\nprint(total)",
         expectedTheory: "Berjalan tepat 10 iterasi, menghasilkan total = 55",
         actualOutput: "55",
         measuredMetric: "10 langkah terhitung (Definite Iteration)",
@@ -1454,7 +1524,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 2,
         scenario: "Kasus Batas Awal Melampaui Batas Akhir",
-        testInput: "for i in range(10, 2, 1): print(i)",
+        testInput: "# Kondisi range(10, 2, 1) dilewati 0 kali\nhitung = 0\nfor i in range(10, 2, 1):\n    hitung += 1\n    print(i)\nprint('Iterasi:', hitung)",
         expectedTheory: "Kondisi awal False, badan loop dilewati 0 kali",
         actualOutput: "Tidak ada output (Iterasi: 0)",
         measuredMetric: "0 iterasi tanpa exception error",
@@ -1462,35 +1532,35 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       },
       {
         no: 3,
-        scenario: "Perulangan WHILE dengan Nilai Sentinel Kasir (-1)",
-        testInput: "items = [25000, 15000, 10000, -1]; akumulasi belanja",
-        expectedTheory: "Berhenti saat elemen bernilai -1 terbaca",
+        scenario: "Perulangan WHILE dengan Nilai Sentinel input() (-1)",
+        testInput: "# Contoh input uji: 25000, 15000, 10000, lalu -1\ntotal = 0\nteks = input('Masukkan harga (-1 untuk selesai): ')\nif teks.strip() == '':\n    harga = -1\nelse:\n    harga = int(teks)\nwhile harga != -1:\n    total += harga\n    teks = input('Harga berikutnya (-1 selesai): ')\n    if teks.strip() == '':\n        harga = -1\n    else:\n        harga = int(teks)\nprint('Total:', total)",
+        expectedTheory: "Berhenti saat sentinel -1 dimasukkan lewat input()",
         actualOutput: "Total: 50000",
         measuredMetric: "3 iterasi proses + 1 iterasi sentinel exit",
         validationStatus: "Sesuai"
       },
       {
         no: 4,
-        scenario: "Deteksi Infinite Loop & Safety Circuit Breaker",
-        testInput: "i = 1; while i <= 5: count += 1 (tanpa i += 1)",
-        expectedTheory: "Loop tidak berhenti, diputus paksa di limit aman",
-        actualOutput: "Circuit Breaker Aktif! (Diputus pada iterasi 2000)",
-        measuredMetric: "Proteksi hang sistem dari starvation",
+        scenario: "Deteksi Infinite Loop & Circuit Breaker SESE",
+        testInput: "# Tanpa i += 1, loop ditahan oleh guard count < 2000\ni = 1\ncount = 0\nwhile i <= 5 and count < 2000:\n    count += 1\nprint('Circuit Breaker Aktif! (Diputus di iterasi:', count, ')')",
+        expectedTheory: "Loop tidak berhenti secara alami, ditahan syarat guard count < 2000",
+        actualOutput: "Circuit Breaker Aktif! (Diputus di iterasi: 2000 )",
+        measuredMetric: "Proteksi hang sistem SESE di batas 2.000 iterasi",
         validationStatus: "Sesuai"
       },
       {
         no: 5,
-        scenario: "Optimasi Early Exit Menggunakan break",
-        testInput: "Cari angka 7 pada deret 1 s.d. 1.000 dengan break",
-        expectedTheory: "Loop langsung berhenti di angka 7 (hemat 993 langkah)",
-        actualOutput: "Ditemukan dalam langkah: 7",
-        measuredMetric: "Efisiensi 99.3% siklus instruksi dihemat",
+        scenario: "Terminasi Dini SESE dengan Flag (ditemukan == False)",
+        testInput: "# Mencari target angka 7 tanpa memakai break\nangka = 1\nlangkah = 0\nditemukan = False\nwhile angka <= 1000 and ditemukan == False:\n    langkah += 1\n    if angka == 7:\n        ditemukan = True\n    else:\n        angka += 1\nprint('Ditemukan angka', angka, 'dalam langkah:', langkah)",
+        expectedTheory: "Loop berhenti bersih di langkah ke-7 saat ditemukan = True",
+        actualOutput: "Ditemukan angka 7 dalam langkah: 7",
+        measuredMetric: "Efisiensi 99.3% iterasi dihemat (SESE tanpa break)",
         validationStatus: "Sesuai"
       },
       {
         no: 6,
         scenario: "Komparasi Waktu Skalabilitas: Single Loop O(N)",
-        testInput: "Single loop N = 100.000 iterasi",
+        testInput: "# Single loop N = 100.000 iterasi\nimport time\nt0 = time.time()\ntotal_n = 0\nfor i in range(100000):\n    total_n += i\ndurasi = (time.time() - t0) * 1000\nprint(f'Single O(N): {durasi:.2f} ms')",
         expectedTheory: "Waktu eksekusi sangat cepat (< 15 ms)",
         actualOutput: "Single O(N): ~4.20 ms",
         measuredMetric: "Pertumbuhan linear O(N)",
@@ -1499,7 +1569,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 7,
         scenario: "Komparasi Waktu Skalabilitas: Nested Loop O(N²)",
-        testInput: "Nested loop dua tingkat N = 1.000 (1.000.000 iterasi)",
+        testInput: "# Nested loop dua tingkat N = 1.000 (1.000.000 iterasi)\nimport time\nt0 = time.time()\ntotal_n2 = 0\nfor i in range(1000):\n    for j in range(1000):\n        total_n2 += 1\ndurasi = (time.time() - t0) * 1000\nprint(f'Nested O(N^2): {durasi:.2f} ms')",
         expectedTheory: "Waktu eksekusi melonjak tajam dibanding single loop",
         actualOutput: "Nested O(N^2): ~48.50 ms",
         measuredMetric: "Pertumbuhan kuadratik O(N^2) (1 juta operasi)",
@@ -1508,7 +1578,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
     ],
     analisisPrompts: [
       "Berdasarkan pengujian skenario 1 dan 2, jelaskan cara kerja generator range(start, stop, step) dan mengapa parameter stop bersifat eksklusif! Mengapa sifat ini sering menjadi sumber off-by-one error pada pemula?",
-      "Jelaskan secara mendalam mengapa ketiadaan mutasi variabel kontrol pada skenario 4 memicu Infinite Loop, dan apa dampak fisiknya terhadap pemakaian daya serta suhu CPU pada server produksi!",
+      "Jelaskan secara mendalam mengapa ketiadaan mutasi variabel kontrol pada skenario 4 memicu Infinite Loop, dan bagaimana mekanisme penghentian SESE menggunakan kondisi flag boolean pada skenario 5 (ditemukan == False) menghemat iterasi secara terstruktur!",
       "Analisis perbandingan waktu eksekusi antara skenario 6 dan 7! Mengapa Nested Loop dengan N yang jauh lebih kecil (1.000) membutuhkan waktu eksekusi lebih dari 10 kali lipat dibanding Single Loop dengan N = 100.000?"
     ],
     kesimpulanPrompts: [
@@ -1741,7 +1811,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 1: Kontrak I/O Pure Function Luas Lingkaran",
         instruction: "Definisikan fungsi murni dengan parameter r dan kembalikan nilai float luas lingkaran via return.",
-        codeSnippet: "def luas_lingkaran(r):\n    return 3.14159 * r * r\nprint(luas_lingkaran(7))",
+        codeSnippet: "# Pure function mengembalikan nilai dengan return\ndef luas_lingkaran(r):\n    return 3.14159 * r * r\nprint(luas_lingkaran(7))",
         scenarioRef: "Skenario #1"
       },
       {
@@ -1749,7 +1819,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 2: Pembuktian Isolasi Ruang Lingkup (Scope Isolation)",
         instruction: "Deklarasikan variabel rahasia di dalam fungsi, lalu panggil variabel tersebut dari luar fungsi.",
-        codeSnippet: "def buat_token():\n    kunci_rahasia = 'XYZ-999'\n    return True\nbuat_token()\nprint(kunci_rahasia)",
+        codeSnippet: "# Variabel lokal di dalam fungsi tidak dapat diakses dari luar\ndef buat_token():\n    kunci_rahasia = 'XYZ-999'\n    return True\nbuat_token()\n# Blok try/except menangkap NameError agar tampil rapi\ntry:\n    print(kunci_rahasia)\nexcept NameError as err:\n    print('Terjadi NameError -', err)",
         scenarioRef: "Skenario #2"
       },
       {
@@ -1757,7 +1827,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 3: Uji Variable Shadowing (Proteksi Nilai Global)",
         instruction: "Uji apakah assignment variabel lokal dengan nama yang sama mampu mengubah nilai variabel global di luar.",
-        codeSnippet: "skor_global = 100\ndef mutasi_lokal():\n    skor_global = 0\nmutasi_lokal()\nprint('Skor Global Tetap:', skor_global)",
+        codeSnippet: "# Variabel lokal skor_global tidak menimpa variabel global\nskor_global = 100\ndef mutasi_lokal():\n    skor_global = 0\n    return skor_global\nmutasi_lokal()\nprint('Skor Global Tetap:', skor_global)",
         scenarioRef: "Skenario #3"
       },
       {
@@ -1765,7 +1835,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 4: Investigasi NoneType Trap pada Fungsi Void",
         instruction: "Tangkap hasil pemanggilan fungsi yang hanya memanggil print() tanpa return, lalu coba operasikan dengan angka.",
-        codeSnippet: "def prosedur_salam(nama):\n    print('Halo', nama)\nhasil = prosedur_salam('Budi')\nprint('Hasil Tangkapan:', hasil)\n# hasil + 5  -> Memicu TypeError!",
+        codeSnippet: "# Prosedur tanpa return otomatis mengembalikan None\ndef prosedur_salam(nama):\n    print('Halo', nama)\nhasil = prosedur_salam('Budi')\nprint('Hasil Tangkapan:', hasil)\nprint('Tipe data hasil:', type(hasil))\n# Jika mencoba (hasil + 5) akan gagal karena bertipe NoneType",
         scenarioRef: "Skenario #4"
       },
       {
@@ -1773,7 +1843,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 5: Investigasi Jebakan Mutable Default Argument",
         instruction: "Panggil fungsi dengan argumen bawaan list [] sebanyak 3 kali tanpa memberikan parameter kedua. Amati akumulasi data bocor.",
-        codeSnippet: "def daftar_hadir(nama, log=[]):\n    log.append(nama)\n    return log\nprint(daftar_hadir('Andi'))\nprint(daftar_hadir('Budi'))\nprint(daftar_hadir('Citra'))",
+        codeSnippet: "# Argumen default berupa list [] ikut tersimpan antar pemanggilan\ndef daftar_hadir(nama, log=[]):\n    log.append(nama)\n    return log\nprint(daftar_hadir('Andi'))\nprint(daftar_hadir('Budi'))\nprint(daftar_hadir('Citra'))",
         scenarioRef: "Skenario #5"
       },
       {
@@ -1781,7 +1851,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 6: Perbaikan Idiomatik Safe Default Argument (None Guard)",
         instruction: "Terapkan pola None Guard untuk memastikan list baru selalu dialokasikan bersih di setiap invokasi.",
-        codeSnippet: "def daftar_hadir_aman(nama, log=None):\n    if log is None: log = []\n    log.append(nama)\n    return log\nprint(daftar_hadir_aman('Andi'))\nprint(daftar_hadir_aman('Budi'))",
+        codeSnippet: "# Pola None Guard membuat list baru tiap kali fungsi dipanggil\ndef daftar_hadir_aman(nama, log=None):\n    if log is None:\n        log = []\n    log.append(nama)\n    return log\nprint(daftar_hadir_aman('Andi'))\nprint(daftar_hadir_aman('Budi'))",
         scenarioRef: "Skenario #6"
       },
       {
@@ -1803,7 +1873,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 1,
         scenario: "Evaluasi Pure Function Luas Lingkaran (r = 7)",
-        testInput: "def luas(r): return 3.14159 * r * r; luas(7)",
+        testInput: "# Evaluasi fungsi murni luas lingkaran\ndef luas(r):\n    return 3.14159 * r * r\nprint(luas(7))",
         expectedTheory: "Kembalian float deterministik bernilai ~153.9379",
         actualOutput: "153.93791",
         measuredMetric: "Pure function (Referential Transparency)",
@@ -1812,7 +1882,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 2,
         scenario: "Percobaan Akses Variabel Lokal dari Scope Global",
-        testInput: "def f(): kunci = 'XYZ'; f(); print(kunci)",
+        testInput: "# Variabel lokal kunci tidak bisa dibaca dari luar fungsi\ndef buat_kode():\n    kunci = 'XYZ'\n    return True\nbuat_kode()\ntry:\n    print(kunci)\nexcept NameError as err:\n    print('NameError tertangkap -', err)",
         expectedTheory: "NameError karena kunci hancur saat stack frame di-pop",
         actualOutput: "NameError: name 'kunci' is not defined",
         measuredMetric: "Isolasi memori lokal 100% terjaga",
@@ -1821,7 +1891,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 3,
         scenario: "Uji Variable Shadowing Terhadap State Global",
-        testInput: "x = 100; def f(): x = 0; f(); print(x)",
+        testInput: "# Variabel lokal x terpisah dari variabel global x\nx = 100\ndef ubah():\n    x = 0\n    return x\nubah()\nprint(x)",
         expectedTheory: "Nilai global x tetap 100, tidak terkontaminasi",
         actualOutput: "100",
         measuredMetric: "Proteksi state global tanpa side effect",
@@ -1830,7 +1900,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 4,
         scenario: "Penangkapan Hasil Fungsi Void (Tanpa return)",
-        testInput: "def s(): print('Hai'); res = s(); print(type(res))",
+        testInput: "# Fungsi tanpa return otomatis mengembalikan None\ndef sapa():\n    print('Hai')\nres = sapa()\nprint(type(res))",
         expectedTheory: "Menghasilkan objek None bertipe <class 'NoneType'>",
         actualOutput: "Hai \n <class 'NoneType'>",
         measuredMetric: "Implicit return None terbukti",
@@ -1839,7 +1909,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 5,
         scenario: "Jebakan Akumulasi Mutable Default Argument",
-        testInput: "def add(x, l=[]): l.append(x); return l; add('A'); add('B')",
+        testInput: "# List bawaan terus bertambah saat fungsi dipanggil berulang\ndef tambah(x, daftar=[]):\n    daftar.append(x)\n    return daftar\nprint(tambah('A'))\nprint(tambah('B'))",
         expectedTheory: "List di-share antar pemanggilan, nilai terakumulasi",
         actualOutput: "['A', 'B'] (Bocor! Seharusnya cuma ['B'])",
         measuredMetric: "Pencemaran shared memory reference",
@@ -1848,7 +1918,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 6,
         scenario: "Pola Idiomatik Safe Default Argument (None Guard)",
-        testInput: "def add(x, l=None): if l is None: l=[]; l.append(x); return l",
+        testInput: "# Pola None Guard mengalokasikan list baru tiap pemanggilan\ndef tambah_aman(x, daftar=None):\n    if daftar is None:\n        daftar = []\n    daftar.append(x)\n    return daftar\nprint(tambah_aman('A'))\nprint(tambah_aman('B'))",
         expectedTheory: "List baru dialokasikan per pemanggilan",
         actualOutput: "['B']",
         measuredMetric: "Isolasi memori kembali bersih",
@@ -2090,7 +2160,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 1: Pengukuran Pertumbuhan Byte Memori (sys.getsizeof)",
         instruction: "Tambahkan elemen angka berturut-turut ke dalam list dan catat ukuran byte memori fisiknya.",
-        codeSnippet: "import sys\nlst = []\nfor i in range(5):\n    print(f'Len: {len(lst)}, Size: {sys.getsizeof(lst)} bytes')\n    lst.append(i)",
+        codeSnippet: "# Mengukur ukuran memori objek list saat elemen bertambah\nimport sys\nlst = []\nfor i in range(5):\n    print(f'Len: {len(lst)}, Size: {sys.getsizeof(lst)} bytes')\n    lst.append(i)",
         scenarioRef: "Skenario #1 & #2"
       },
       {
@@ -2098,7 +2168,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 2: Validasi Batas Indeks & Penanganan IndexError",
         instruction: "Akses elemen ujung depan data[0], ujung belakang data[-1], dan uji akses batas terlarang data[len(data)].",
-        codeSnippet: "huruf = ['A', 'B', 'C']\nprint('Depan:', huruf[0])\nprint('Belakang:', huruf[-1])\n# huruf[3] -> IndexError!",
+        codeSnippet: "# Uji batas indeks depan, belakang, dan di luar rentang\nhuruf = ['A', 'B', 'C']\nprint('Depan:', huruf[0])\nprint('Belakang:', huruf[-1])\n# Indeks ke-3 berada di luar rentang [0..2]\ntry:\n    print(huruf[3])\nexcept IndexError as err:\n    print('Terjadi IndexError -', err)",
         scenarioRef: "Skenario #3"
       },
       {
@@ -2106,7 +2176,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 3: Investigasi Bahaya Pointer Aliasing Bug",
         instruction: "Tugaskan b = a, mutasikan elemen b[0], dan amati kehancuran data asli pada list a akibat alamat memori yang sama.",
-        codeSnippet: "a = [10, 20, 30]\nb = a\nb[0] = 999\nprint('Nilai a ikut rusak:', a)\nprint('id sama:', id(a) == id(b))",
+        codeSnippet: "# Pointer aliasing: b menunjuk ke alamat memori yang sama dengan a\na = [10, 20, 30]\nb = a\nb[0] = 999\nprint('Nilai a ikut rusak:', a)\nprint('id sama:', id(a) == id(b))",
         scenarioRef: "Skenario #4"
       },
       {
@@ -2114,7 +2184,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 4: Kloning Mandiri Menggunakan .copy()",
         instruction: "Gunakan kloning mandiri b = a.copy() untuk memastikan kedua list memiliki loker memori terpisah.",
-        codeSnippet: "a = [10, 20, 30]\nb = a.copy()\nb[0] = 999\nprint('Nilai a aman:', a)\nprint('Nilai b terpisah:', b)\nprint('id berbeda:', id(a) != id(b))",
+        codeSnippet: "# Kloning dengan .copy() membuat salinan list terpisah\na = [10, 20, 30]\nb = a.copy()\nb[0] = 999\nprint('Nilai a aman:', a)\nprint('Nilai b terpisah:', b)\nprint('id berbeda:', id(a) != id(b))",
         scenarioRef: "Skenario #5"
       },
       {
@@ -2122,7 +2192,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 5: Benchmarking Akses Indeks O(1) vs Pencarian O(N)",
         instruction: "Bandingkan kecepatan akses instan via indeks data[49999] vs pencarian nilai 49999 in data pada deret 50.000 elemen.",
-        codeSnippet: "import time\ndata = list(range(50000))\nt0 = time.time(); x = data[49999]; t_akses = time.time() - t0\nt0 = time.time(); ada = 49999 in data; t_search = time.time() - t0\nprint(f'Akses O(1): {t_akses*1000:.4f}ms | Search O(N): {t_search*1000:.4f}ms')",
+        codeSnippet: "# Bandingkan waktu akses indeks O(1) vs pencarian nilai O(N)\nimport time\ndata = list(range(50000))\nt0 = time.time()\nx = data[49999]\nt_akses = time.time() - t0\nt0 = time.time()\nada = 49999 in data\nt_search = time.time() - t0\nprint(f'Akses O(1): {t_akses*1000:.4f}ms | Search O(N): {t_search*1000:.4f}ms')",
         scenarioRef: "Skenario #6"
       },
       {
@@ -2144,7 +2214,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 1,
         scenario: "Pengukuran Memori List Kosong vs Terisi 1 Elemen",
-        testInput: "lst = []; sys.getsizeof(lst); lst.append(10)",
+        testInput: "# Ukur ukuran byte list kosong vs berisi 1 elemen\nimport sys\nlst = []\nprint('Len 0:', sys.getsizeof(lst), 'byte')\nlst.append(10)\nprint('Len 1:', sys.getsizeof(lst), 'byte')",
         expectedTheory: "List kosong ~56 byte, bertambah saat diisi elemen",
         actualOutput: "Len 0: 56 byte | Len 1: 88 byte",
         measuredMetric: "Over-allocation cadangan 32 byte pertama",
@@ -2153,7 +2223,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 2,
         scenario: "Pola Lonjakan Kapasitas Over-allocation Buffer",
-        testInput: "Append elemen ke-2, ke-3, ke-4",
+        testInput: "# Append elemen ke-1 s.d. ke-4 untuk melihat kapasitas buffer\nimport sys\nlst = []\nfor angka in [10, 20, 30, 40]:\n    lst.append(angka)\n    print(f'Len {len(lst)}: {sys.getsizeof(lst)} byte')",
         expectedTheory: "Ukuran byte tidak naik tiap baris karena buffer ada",
         actualOutput: "Len 2, 3, 4: Tetap 88 byte!",
         measuredMetric: "Amortized constant time allocation",
@@ -2162,7 +2232,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 3,
         scenario: "Pengujian Batas Indeks dan Pelanggaran IndexError",
-        testInput: "data = ['A', 'B', 'C']; data[3]",
+        testInput: "# Mengakses indeks ke-3 memicu IndexError\ndata = ['A', 'B', 'C']\ntry:\n    print(data[3])\nexcept IndexError as err:\n    print('IndexError tertangkap -', err)",
         expectedTheory: "IndexError karena rentang sah hanya [0 s.d. 2]",
         actualOutput: "IndexError: list index out of range",
         measuredMetric: "Memory safety boundary interupsi",
@@ -2171,7 +2241,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 4,
         scenario: "Eksperimen Pointer Aliasing Bug (b = a)",
-        testInput: "a = [10, 20]; b = a; b[0] = 999; print(a[0])",
+        testInput: "# b = a menyalin referensi alamat memori\na = [10, 20]\nb = a\nb[0] = 999\nprint('a[0] =', a[0], '(Shared Pointer)')",
         expectedTheory: "Nilai a ikut terdistorsi menjadi 999 (id sama)",
         actualOutput: "a[0] = 999 (Shared Pointer)",
         measuredMetric: "Korupsi data akibat mutabilitas referensi",
@@ -2180,7 +2250,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 5,
         scenario: "Perbaikan Kloning Mandiri (b = a.copy())",
-        testInput: "a = [10, 20]; b = a.copy(); b[0] = 999; print(a[0])",
+        testInput: "# a.copy() membuat objek list baru di RAM\na = [10, 20]\nb = a.copy()\nb[0] = 999\nprint('a[0] =', a[0], '| b[0] =', b[0])",
         expectedTheory: "Nilai a tetap 10, b teralokasi di blok RAM baru",
         actualOutput: "a[0] = 10 (Aman!), b[0] = 999",
         measuredMetric: "Alokasi objek baru independen (id beda)",
@@ -2189,7 +2259,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 6,
         scenario: "Benchmarking Akses Indeks O(1) vs Linear Search O(N)",
-        testInput: "N = 50.000; komparasi data[49999] vs (49999 in data)",
+        testInput: "# Komparasi data[49999] vs (49999 in data) pada N = 50.000\nimport time\ndata = list(range(50000))\nt0 = time.time()\nx = data[49999]\nt_akses = (time.time() - t0) * 1000\nt0 = time.time()\nada = 49999 in data\nt_search = (time.time() - t0) * 1000\nprint(f'Akses: {t_akses:.4f}ms | Search: {t_search:.4f}ms')",
         expectedTheory: "Akses indeks instan, pencarian butuh telusur 50.000 data",
         actualOutput: "Akses: ~0.0010ms | Search: ~1.2500ms",
         measuredMetric: "Kecepatan akses indeks 1.000x lebih cepat",
@@ -2432,7 +2502,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 1 & 2: Pemetaan Kunci Semantik & Penimpaan Kunci Duplikat",
         instruction: "Buat dictionary mahasiswa dan uji penimpaan kunci identik pada atribut 'ipk'.",
-        codeSnippet: "mhs = {'nim': '1126102268', 'nama': 'Ahmad', 'ipk': 3.50}\nmhs['ipk'] = 3.85\nprint(mhs)",
+        codeSnippet: "# Pemetaan kunci-nilai dan penimpaan nilai kunci yang sama\nmhs = {'nim': '1126102268', 'nama': 'Ahmad', 'ipk': 3.50}\nmhs['ipk'] = 3.85\nprint(mhs)",
         scenarioRef: "Skenario #1 & #2"
       },
       {
@@ -2440,7 +2510,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 3: Pembuktian Aturan Hashability (Penolakan List Sebagai Kunci)",
         instruction: "Coba deklarasikan dictionary dengan kunci bertipe mutable list. Amati kemunculan TypeError.",
-        codeSnippet: "try:\n    d = {[1, 2]: 'Koordinat'}\nexcept TypeError as e:\n    print('Ditolak:', e)",
+        codeSnippet: "# List bersifat mutable sehingga ditolak sebagai kunci dictionary\ntry:\n    d = {[1, 2]: 'Koordinat'}\nexcept TypeError as e:\n    print('Ditolak:', e)",
         scenarioRef: "Skenario #3"
       },
       {
@@ -2448,7 +2518,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 4: Investigasi Crash Fatal KeyError",
         instruction: "Akses kunci yang tidak terdaftar menggunakan kurung siku mhs['beasiswa']. Amati terminasi crash akibat KeyError.",
-        codeSnippet: "mhs = {'nama': 'Ahmad'}\ntry:\n    print(mhs['beasiswa'])\nexcept KeyError as e:\n    print('Crash Tertangkap:', e)",
+        codeSnippet: "# Mengakses kunci belum ada dengan [] memicu KeyError\nmhs = {'nama': 'Ahmad'}\ntry:\n    print(mhs['beasiswa'])\nexcept KeyError as e:\n    print('Crash Tertangkap:', e)",
         scenarioRef: "Skenario #4"
       },
       {
@@ -2456,7 +2526,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 5: Penerapan Metode Defensif .get() dengan Fallback",
         instruction: "Ambil data kunci yang sama menggunakan metode .get() dengan nilai cadangan 'Tidak Menerima'.",
-        codeSnippet: "mhs = {'nama': 'Ahmad'}\nstatus = mhs.get('beasiswa', 'Tidak Menerima')\nprint('Akses Aman:', status)",
+        codeSnippet: "# Akses aman memakai .get() dengan nilai cadangan\nmhs = {'nama': 'Ahmad'}\nstatus = mhs.get('beasiswa', 'Tidak Menerima')\nprint('Akses Aman:', status)",
         scenarioRef: "Skenario #5"
       },
       {
@@ -2464,7 +2534,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 6: Manipulasi CRUD Dinamis di Memori RAM",
         instruction: "Lakukan siklus CRUD lengkap: tambahkan 'semester', perbarui 'ipk', dan hapus 'prodi' menggunakan .pop().",
-        codeSnippet: "mhs = {'nama': 'Ahmad', 'prodi': 'TI'}\nmhs['semester'] = 2\nmhs['nama'] = 'Ahmad U.'\nprodi_lama = mhs.pop('prodi')\nprint('State Akhir:', mhs)",
+        codeSnippet: "# Operasi tambah, ubah, dan hapus (.pop) pada dictionary\nmhs = {'nama': 'Ahmad', 'prodi': 'TI'}\nmhs['semester'] = 2\nmhs['nama'] = 'Ahmad U.'\nprodi_lama = mhs.pop('prodi')\nprint('Dihapus:', prodi_lama)\nprint('State Akhir:', mhs)",
         scenarioRef: "Skenario #6"
       },
       {
@@ -2472,7 +2542,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
         phase: "Eksperimen",
         title: "Uji Kasus 7: Benchmarking Kecepatan Hash O(1) vs List O(N) (100.000 Data)",
         instruction: "Bandingkan kecepatan pencarian target kunci pada 100.000 entri Dictionary vs pencarian elemen pada List 100.000.",
-        codeSnippet: "import time\nN = 100000\ndata_list = list(range(N))\ndata_dict = {i: True for i in range(N)}\ntarget = N - 1\nt0 = time.time(); ada_l = target in data_list; t_list = time.time() - t0\nt0 = time.time(); ada_d = target in data_dict; t_dict = time.time() - t0\nprint(f'List O(N): {t_list*1000:.3f}ms | Dict O(1): {t_dict*1000:.4f}ms | Speedup: {t_list/max(t_dict, 1e-9):.1f}x')",
+        codeSnippet: "# Bandingkan kecepatan pencarian List O(N) vs Dictionary O(1)\nimport time\nN = 100000\ndata_list = list(range(N))\ndata_dict = {i: True for i in range(N)}\ntarget = N - 1\nt0 = time.time()\nada_l = target in data_list\nt_list = time.time() - t0\nt0 = time.time()\nada_d = target in data_dict\nt_dict = time.time() - t0\nprint(f'List O(N): {t_list*1000:.3f}ms | Dict O(1): {t_dict*1000:.4f}ms | Speedup: {t_list/max(t_dict, 1e-9):.1f}x')",
         scenarioRef: "Skenario #7"
       },
       {
@@ -2494,7 +2564,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 1,
         scenario: "Akses Semantik Pasangan Kunci-Nilai",
-        testInput: "mhs = {'nim': '1126102268', 'ipk': 3.50}; mhs['nim']",
+        testInput: "# Akses nilai langsung melalui label kunci string\nmhs = {'nim': '1126102268', 'ipk': 3.50}\nprint(mhs['nim'])",
         expectedTheory: "Akses langsung via label string, mengembalikan '1126102268'",
         actualOutput: "'1126102268'",
         measuredMetric: "Akses semantik O(1) via hash table",
@@ -2503,7 +2573,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 2,
         scenario: "Uji Aturan Keunikan Kunci (Penimpaan Nilai)",
-        testInput: "mhs = {'ipk': 3.50}; mhs['ipk'] = 3.85; mhs['ipk']",
+        testInput: "# Kunci yang sama akan menimpa nilai lama\nmhs = {'ipk': 3.50}\nmhs['ipk'] = 3.85\nprint(mhs['ipk'])",
         expectedTheory: "Nilai lama 3.50 ditimpa nilai baru 3.85 di RAM",
         actualOutput: "3.85 (Nilai 3.50 terhapus permanen)",
         measuredMetric: "In-place mutation slot hash yang sama",
@@ -2512,7 +2582,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 3,
         scenario: "Uji Hashability Kunci (List Sebagai Kunci)",
-        testInput: "d = {[1, 2]: 'koordinat'}",
+        testInput: "# List tidak hashable sehingga ditolak menjadi kunci\ntry:\n    d = {[1, 2]: 'koordinat'}\nexcept TypeError as err:\n    print('TypeError tertangkap -', err)",
         expectedTheory: "Gagal eksekusi (List mutable, tidak memiliki hash tetap)",
         actualOutput: "TypeError: unhashable type: 'list'",
         measuredMetric: "Penegakan aturan immutability kunci",
@@ -2521,7 +2591,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 4,
         scenario: "Akses Kunci Tidak Terdaftar via Subscript []",
-        testInput: "mhs = {'nama': 'Ahmad'}; mhs['beasiswa']",
+        testInput: "# Mengakses kunci asing dengan [] memicu KeyError\nmhs = {'nama': 'Ahmad'}\ntry:\n    print(mhs['beasiswa'])\nexcept KeyError as err:\n    print('KeyError tertangkap -', err)",
         expectedTheory: "Memicu exception KeyError dan menghentikan program",
         actualOutput: "KeyError: 'beasiswa'",
         measuredMetric: "Interupsi runtime fatal terbukti",
@@ -2530,7 +2600,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 5,
         scenario: "Metode Akses Defensif via .get() dengan Fallback",
-        testInput: "mhs.get('beasiswa', 'Tidak Menerima')",
+        testInput: "# Metode .get() mengembalikan nilai cadangan jika kunci tidak ada\nmhs = {'nama': 'Ahmad'}\nhasil = mhs.get('beasiswa', 'Tidak Menerima')\nprint(hasil)",
         expectedTheory: "Aman tanpa crash, mengembalikan 'Tidak Menerima'",
         actualOutput: "'Tidak Menerima'",
         measuredMetric: "Ketahanan sistem (Defensive Guard)",
@@ -2539,7 +2609,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 6,
         scenario: "Siklus CRUD Lengkap pada Dictionary di RAM",
-        testInput: "Insert 'semester', update 'nama', pop 'prodi'",
+        testInput: "# Tambah 'semester', ubah 'nama', dan hapus 'prodi'\nmhs = {'nama': 'Ahmad', 'prodi': 'TI'}\nmhs['semester'] = 2\nmhs['nama'] = 'Ahmad U.'\nmhs.pop('prodi')\nprint(mhs)",
         expectedTheory: "Operasi mutasi berhasil tanpa memindahkan objek",
         actualOutput: "{'nama': 'Ahmad U.', 'semester': 2}",
         measuredMetric: "State transisi asosiatif di RAM bersih",
@@ -2548,7 +2618,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 7,
         scenario: "Benchmarking Pencarian: Dict O(1) vs List O(N) (100.000)",
-        testInput: "Pencarian elemen ke-99.999 pada List vs Dictionary",
+        testInput: "# Pencarian elemen ke-99.999 pada List vs Dictionary\nimport time\nN = 100000\ndata_list = list(range(N))\ndata_dict = {i: True for i in range(N)}\ntarget = N - 1\nt0 = time.time()\nada_list = target in data_list\nt_list = (time.time() - t0) * 1000\nt0 = time.time()\nada_dict = target in data_dict\nt_dict = (time.time() - t0) * 1000\nprint(f'List: {t_list:.3f}ms | Dict: {t_dict:.4f}ms')",
         expectedTheory: "Dict ribuan kali lebih cepat daripada List",
         actualOutput: "List: ~2.450ms | Dict: ~0.0012ms (Percepatan ~2000x!)",
         measuredMetric: "Pembuktian empiris kedigdayaan Hash Table O(1)",

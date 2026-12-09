@@ -41,7 +41,7 @@ interface PraktikumWorkbenchProps {
   ) => void;
   totalRows?: number;
   selectedRowNo?: number;
-  externalCodeTrigger?: { code: string; timestamp: number } | null;
+  externalCodeTrigger?: { code: string; targetRow?: number; timestamp: number } | null;
 }
 
 export default function PraktikumWorkbench({
@@ -89,22 +89,31 @@ export default function PraktikumWorkbench({
   const currentCode = language === "python" ? pythonCode : jsCode;
   const setCurrentCode = language === "python" ? setPythonCode : setJsCode;
 
-  // Tangani trigger kode eksternal dari tombol "Uji di Simulator" pada langkah kerja
+  // Tangani trigger kode eksternal dari tombol "Uji di Workbench" pada langkah kerja maupun tabel
   useEffect(() => {
     if (externalCodeTrigger && externalCodeTrigger.code) {
-      if (language === "python") {
-        setPythonCode(externalCodeTrigger.code);
-      } else {
-        setJsCode(externalCodeTrigger.code);
-      }
+      setLanguage("python");
+      setPythonCode(externalCodeTrigger.code);
+      setOutput([]);
+      setExecutionTime(null);
+
       // Deteksi nomor langkah yang bersesuaian
       const matched = codeSteps.find((s) => s.codeSnippet === externalCodeTrigger.code);
       if (matched) {
         setActiveScenarioNo(matched.no);
-        // Otomatis arahkan target baris tabel jika cocok
-        if (matched.no >= 2 && matched.no <= totalRows + 1) {
-          setTargetRowNo(matched.no - 1);
-        }
+      } else {
+        setActiveScenarioNo(null);
+      }
+
+      // Sinkronkan baris tabel tujuan
+      if (
+        externalCodeTrigger.targetRow &&
+        externalCodeTrigger.targetRow >= 1 &&
+        externalCodeTrigger.targetRow <= totalRows
+      ) {
+        setTargetRowNo(externalCodeTrigger.targetRow);
+      } else if (matched && matched.no >= 2 && matched.no <= totalRows + 1) {
+        setTargetRowNo(matched.no - 1);
       }
     }
   }, [externalCodeTrigger]);
@@ -137,12 +146,11 @@ export default function PraktikumWorkbench({
   // Muat Skenario Uji Tertentu
   const handleLoadScenario = (step: ProsedurStepItem) => {
     if (!step.codeSnippet) return;
+    setLanguage("python");
     setActiveScenarioNo(step.no);
-    if (language === "python") {
-      setPythonCode(step.codeSnippet);
-    } else {
-      setJsCode(step.codeSnippet);
-    }
+    setPythonCode(step.codeSnippet);
+    setOutput([]);
+    setExecutionTime(null);
     // Arahkan nomor target baris tabel
     if (step.no >= 2 && step.no <= totalRows + 1) {
       setTargetRowNo(step.no - 1);

@@ -698,7 +698,7 @@ export default function LecturerPraktikumPage() {
                         <tr key={rIdx} className="hover:bg-secondary/20">
                           <td className="p-2.5 text-center font-mono font-bold text-cyan-500">{row.no}</td>
                           <td className="p-2.5 font-medium text-foreground">{row.scenario}</td>
-                          <td className="p-2.5 font-mono text-emerald-600 dark:text-emerald-400 font-semibold">{row.testInput}</td>
+                          <td className="p-2.5 font-mono text-emerald-600 dark:text-emerald-400 font-semibold whitespace-pre-wrap">{row.testInput}</td>
                           <td className="p-2.5 font-mono font-bold text-foreground">{row.actualOutput}</td>
                           <td className="p-2.5 font-mono text-slate-600 dark:text-slate-300">{row.measuredMetric}</td>
                           <td className="p-2.5 text-center font-bold text-emerald-500">{row.validationStatus}</td>

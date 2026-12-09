@@ -873,6 +873,81 @@ export const ESSAY_BANK: EssayQuestion[] = [
          - Penjelasan Shallow Copy: .copy() hanya menggandakan referensi dictionary level terluar; referensi list bersarang di dalam kunci "skill" masih menunjuk objek list yang sama di RAM (20 poin).
          - Solusi Deep Copy dwibahasa: Python memakai copy.deepcopy(a); JavaScript memakai structuredClone(a) (20 poin).
     `
+  },
+  {
+    id: 'm13-essay-1',
+    meetingId: 13,
+    text: 'Pada Pertemuan 13, kita mempelajari pengantar sub-program (prosedur/fungsi dasar tanpa parameter dan tanpa return value) serta metodologi Top-Down Stepwise Refinement yang dipopulerkan oleh Niklaus Wirth.\n\n(A) Jelaskan apa yang dimaksud dengan pendekatan Top-Down Design (Divide & Conquer) saat merancang sebuah aplikasi seperti Sistem Kasir Mini! Mengapa memecah program besar menjadi sub-prosedur kecil (seperti tampil_header(), tampil_menu(), cetak_footer()) jauh lebih baik daripada menumpuk semua baris kode secara monolitik?\n(B) Jelaskan arti Prinsip DRY (Don\'t Repeat Yourself) dan berikan 1 contoh konkret dampak buruk jika sebuah potongan kode pencetak header disalin berulang (copy-paste) di 5 bagian program tanpa dijadikan prosedur!',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Konsep Top-Down Design & Keunggulan Modularitas (55 poin):
+         - Penjelasan Top-Down / Stepwise Refinement: Memecah persoalan makro dari gambaran umum bertahap menuju sub-tugas kecil yang mandiri dan spesifik tanggung jawabnya (30 poin).
+         - Keunggulan modular: Kode jauh lebih mudah dibaca, diuji/debug secara terisolasi per modul, dan mudah dikerjakan bersama dalam tim (25 poin).
+      B. Prinsip DRY & Risiko Duplikasi Copy-Paste (45 poin):
+         - Definisi DRY: Setiap logika cukup didefinisikan sekali dalam satu prosedur (Single Source of Truth) dan dipanggil ulang tanpa menulis ulang baris kode (20 poin).
+         - Dampak buruk copy-paste: Jika format header berubah atau ada bug, programmer harus menyunting 5 lokasi sekaligus dan berisiko tinggi menimbulkan inkonsistensi bila ada salinan yang terlewat (25 poin).
+    `
+  },
+  {
+    id: 'm13-essay-2',
+    meetingId: 13,
+    text: 'Seorang mahasiswa menulis skrip Python sebagai berikut:\n\ndef cetak_salam():\n    print("Selamat Belajar Algoritma!")\n\n(A) Mengapa ketika program tersebut dijalankan apa adanya (tanpa baris pemanggilan di bawahnya), layar konsol tidak menampilkan tulisan apa pun? Jelaskan perbedaan antara fase Definisi Prosedur dan fase Pemanggilan Prosedur!\n(B) Apa perbedaan hasil eksekusi antara menulis cetak_salam (tanpa tanda kurung) dengan cetak_salam() (dengan tanda kurung), serta mengapa memanggil cetak_salam() di baris ke-1 sebelum blok def memicu NameError di Python?',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Perbedaan Fase Definisi vs Pemanggilan (45 poin):
+         - Fase definisi (def / function) hanya mendaftarkan/menyimpan "resep" instruksi sub-program ke dalam memori RAM tanpa mengeksekusinya langsung (25 poin).
+         - Instruksi di dalam tubuh prosedur baru dijalankan oleh CPU pada saat prosedur tersebut dipanggil secara eksplisit (20 poin).
+      B. Efek Tanda Kurung () & Urutan Deklarasi Python (55 poin):
+         - Tanpa kurung (cetak_salam): Tidak mengeksekusi isi prosedur, melainkan hanya merujuk alamat objek fungsinya di memori; dengan kurung (cetak_salam()): Memerintahkan mesin melompat masuk mengeksekusi prosedur (30 poin).
+         - Urutan deklarasi Python: Interpreter Python membaca skrip secara berurutan dari atas ke bawah; memanggil sebelum baris def membuat nama prosedur belum terdaftar di memori sehingga melempar NameError (berbeda dengan hoisting di JS) (25 poin).
+    `
+  },
+  {
+    id: 'm13-essay-3',
+    meetingId: 13,
+    text: 'Perhatikan alur eksekusi modular Call-and-Return (tanpa parameter dan tanpa return value) pada kode Python berikut:\n\ndef cetak_garis():\n    print("===")\n\ndef tampil_kartu():\n    cetak_garis()\n    print("NIM: 1126001")\n    cetak_garis()\n\nprint("Mulai")\ntampil_kartu()\nprint("Selesai")\n\n(A) Tuliskan secara berurutan hasil output lengkap yang tercetak di layar konsol dari atas ke bawah!\n(B) Jelaskan langkah demi langkah bagaimana mekanisme Call-and-Return (dan penyimpanan Return Address pada Call Stack) bekerja sejak baris tampil_kartu() dipanggil hingga program akhirnya mencetak "Selesai"!',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Prediksi Urutan Output Konsol (40 poin):
+         - Output persis 5 baris berurutan: "Mulai", "===", "NIM: 1126001", "===", "Selesai" (40 poin).
+      B. Trace Alur Call-and-Return & Return Address (60 poin):
+         - Saat main memanggil tampil_kartu(), alamat kembali (baris print("Selesai")) dicatat di Call Stack lalu eksekusi melompat ke tampil_kartu() (20 poin).
+         - Di dalam tampil_kartu(), cetak_garis() dipanggil -> mencetak "===" -> kembali ke baris print("NIM: 1126001") -> memanggil cetak_garis() lagi -> mencetak "===" (25 poin).
+         - Setelah tampil_kartu() tuntas, kendali otomatis kembali (Return) tepat ke baris print("Selesai") di program utama (15 poin).
+    `
+  },
+  {
+    id: 'm13-essay-4',
+    meetingId: 13,
+    text: 'Dalam dokumentasi algoritma standar ANSI/ISO dan CLRS pada Pertemuan 13 (prosedur murni tanpa parameter dan tanpa return value):\n\n(A) Bagaimana ciri khas visual simbol Flowchart ANSI/ISO "Predefined Process" yang digunakan saat program utama memanggil sebuah prosedur? Mengapa simbol ini dibedakan dari kotak persegi panjang proses biasa?\n(B) Rancanglah Pseudocode Standar CLRS 3 Blok (PROGRAM, KAMUS:, ALGORITMA:) beserta deklarasi prosedur (procedure ... endprocedure) untuk sebuah program portal sederhana: program utama meminta input kodePilihan; jika kodePilihan == 1 panggil prosedur tampilJadwal(), selain itu panggil prosedur tampilPengumuman() (keduanya tanpa parameter, tanpa return, dan menampilkan pesan menggunakan I/O universal output()).',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Simbol ANSI/ISO Predefined Process (30 poin):
+         - Bentuk visual: Persegi panjang yang memiliki dua garis vertikal sejajar di sisi dalam kiri dan kanannya (15 poin).
+         - Alasan pembeda: Menandakan bahwa langkah tersebut bukan instruksi tunggal biasa, melainkan pemanggilan sub-program/prosedur terpisah yang memiliki rincian alurnya sendiri (15 poin).
+      B. Pseudocode CLRS 3 Blok & Deklarasi Prosedur (70 poin):
+         - Struktur utama lengkap: PROGRAM (PascalCase), KAMUS: (kodePilihan : integer), ALGORITMA: berisi input(kodePilihan) serta blok if kodePilihan == 1 then tampilJadwal() else tampilPengumuman() endif (35 poin).
+         - Deklarasi 2 prosedur valid: procedure tampilJadwal() ... output(...) endprocedure dan procedure tampilPengumuman() ... output(...) endprocedure TANPA parameter dan TANPA return (20 poin).
+         - Kepatuhan sintaks universal: memakai =, ==, output(...), input(...), tanpa elif/f-string/print (15 poin).
+    `
+  },
+  {
+    id: 'm13-essay-5',
+    meetingId: 13,
+    text: 'Seorang mahasiswa membuat aplikasi pencetak garis pemisah menggunakan prosedur dasar tanpa parameter:\n\ndef garis_30():\n    print("=" * 30)\n\ndef hitung_luas_persegi():\n    sisi = 5\n    luas = sisi * sisi\n    print("Luas =", luas)\n\n(A) Jelaskan 2 keterbatasan nyata yang muncul apabila seluruh fungsi di dalam aplikasi besar terus-menerus dibuat tanpa parameter dan tanpa return value seperti dua prosedur di atas!\n(B) Jika mahasiswa tersebut juga menulis dua definisi prosedur bernama sama (def tampil(): ... lalu di bawahnya def tampil(): ...), apa akibatnya saat tampil() dipanggil?',
+    timeLimit: 300,
+    rubric: `
+      Kriteria Penilaian (0-100):
+      A. Analisis 2 Keterbatasan Tanpa Parameter & Tanpa Return (65 poin):
+         - Keterbatasan 1 (Kaku tanpa parameter): Prosedur tidak fleksibel menerima nilai dinamis dari pemanggil (misal garis_30() tidak bisa membuat garis panjang 10 atau 50, dan hitung_luas hanya menghitung sisi = 5 secara hardcode) (35 poin).
+         - Keterbatasan 2 (Buntu tanpa return): Hasil komputasi di dalam prosedur hanya tercetak ke layar dan tidak dapat dikirim kembali ke program utama untuk dipakai dalam rumus lanjutan (persiapan konsep Parameter & Return di Bab 14) (30 poin).
+      B. Konflik Penamaan Prosedur Ganda (35 poin):
+         - Definisi prosedur kedua yang memiliki nama identik akan menimpa (overwrite) definisi pertama di memori, sehingga saat dipanggil hanya versi terbaru/terakhir yang dijalankan (35 poin).
+    `
   }
 ];
 

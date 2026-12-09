@@ -475,7 +475,7 @@ export default function Pertemuan12() {
                   Pada <strong>Pertemuan 12</strong> ini, Anda telah mampu menyimpan data kompleks ke dalam tabel <em>List of Dictionaries</em>. Namun bayangkan jika di 10 bagian program kita harus menuliskan ulang blok perulangan cetak tabel, filter IPK, dan tampilan menu header berulang-ulang—kode menjadi raksasa monolitik dan sulit dirawat!
                 </p>
                 <p className="text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                  Untuk membungkus blok logika berulang menjadi sub-program yang rapi (*Don&apos;t Repeat Yourself* / <em>Top-Down Design</em>), kita akan membedahnya pada materi selanjutnya: <strong className="text-purple-700 dark:text-purple-400">Pertemuan 13: Fungsi Dasar &amp; Top-Down Design (Procedure &amp; Call-and-Return)</strong>!
+                  Untuk membungkus blok logika berulang menjadi sub-program yang rapi (<em>Don&apos;t Repeat Yourself</em> / <em>Top-Down Design</em>), kita akan membedahnya pada materi selanjutnya: <strong className="text-purple-700 dark:text-purple-400">Pertemuan 13: Fungsi Dasar &amp; Top-Down Design (Procedure &amp; Call-and-Return)</strong>!
                 </p>
                 <div className="pt-2 flex items-center justify-between text-xs font-semibold text-purple-700 dark:text-purple-300">
                   <span>Kompetensi Bab 12 Selesai: Dictionary, Set, &amp; List of Dictionaries</span>

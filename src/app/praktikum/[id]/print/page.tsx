@@ -573,7 +573,7 @@ export default function PraktikumPrintPage({
                 <tr key={idx} className="border-b border-black print-avoid-break">
                   <td className="border border-black p-1.5 text-center font-bold">{row.no}</td>
                   <td className="border border-black p-1.5 font-medium leading-tight">{row.scenario}</td>
-                  <td className="border border-black p-1.5 font-mono font-bold leading-tight">{row.testInput}</td>
+                  <td className="border border-black p-1.5 font-mono font-bold leading-tight whitespace-pre-wrap">{row.testInput}</td>
                   <td className="border border-black p-1.5 leading-tight">{row.expectedTheory}</td>
                   <td className="border border-black p-1.5 font-bold leading-tight">{row.actualOutput}</td>
                   <td className="border border-black p-1.5 leading-tight">{row.measuredMetric}</td>

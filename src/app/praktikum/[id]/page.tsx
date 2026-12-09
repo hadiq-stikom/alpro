@@ -35,7 +35,12 @@ import {
   Filter,
   Cpu
 } from "lucide-react";
-import { PRAKTIKUM_MODULES, ObservationRow } from "@/lib/praktikum-data";
+import {
+  PRAKTIKUM_MODULES,
+  PRAKTIKUM_DATA_VERSION,
+  ObservationRow,
+  upgradeLegacyObservations,
+} from "@/lib/praktikum-data";
 import { useAuth } from "@/context/AuthContext";
 import PraktikumWorkbench from "@/components/praktikum/PraktikumWorkbench";
 import PraktikumWarmupCard from "@/components/praktikum/PraktikumWarmupCard";
@@ -76,7 +81,7 @@ function renderHighlightedText(text: string) {
   if (!text) return null;
 
   // Regex pattern komprehensif untuk seluruh Modul Praktikum 1 s.d. 7
-  const regex = /(pointer ke alamat memori fisik RAM|pointer \(referensi alamat\)|Random Access Memory \(RAM\)|alokasi byte memori fisik|mantissa 52-bit|integer truncation|String Concatenation|Explicit Type Casting|Float Division|Floor Division|float division|integer division|hardware trap|defensive pre-condition check|defensive pre-condition|Data Dependency|Read-After-Write|Boundary Value Analysis|Boundary Value Coverage|Off-by-One|Dead Code|Short-Circuit Evaluation|Short-Circuit|Loop Invariant|Infinite Loop|Circuit Breaker|Single Responsibility|Scope Isolation|Call Stack|Stack Frame|Pure Function|Variable Shadowing|Mutable Default Argument|Dynamic Array|Over-allocation Buffer|Zero-Based Indexing|Aliasing Bug|Pointer Aliasing|Hash Table|Key-Value Pairs|Key Uniqueness|Hashability|Defensive Coding|Defensive Access|Amortized O\(1\)|Linear Search|Binary Search|ZeroDivisionError|IndexError|KeyError|NameError|TypeError|IEEE 754|PyObject|Program Counter|PEMDAS|sys\.getsizeof\(\)|type\(\)|input\(\)|int\(\)|float\(\)|math\.isclose\(\)|round\(\)|range\(\)|append\(\)|insert\(\)|\.copy\(\)|\.get\(\)|\.pop\(\)|hash\(\)|id\(\)|28 byte|24 byte|56 byte|88 byte|120 byte|52-bit|64-bit|100\.000|50\.000|10\.000|0\.30000000000000004|0\.1 \+ 0\.2|10 \/\/ 4|10 \/ 4|'75' \+ '25'|int\('75'\) \+ int\('25'\)|'50' \+ '25'|'5025'|x \/ 0|a, b = b, a|O\(1\)|O\(N\)|O\(N\^2\)|O\(N²\)|O\(log N\)|break|continue|return|NoneType|None|True|False|==|!=|\/\/|Tipe Data|ALU|Tabel Pengamatan Bagian C|Bagian D|Bagian E)/g;
+  const regex = /(pointer ke alamat memori fisik RAM|pointer \(referensi alamat\)|Random Access Memory \(RAM\)|alokasi byte memori fisik|mantissa 52-bit|integer truncation|String Concatenation|Explicit Type Casting|Float Division|Floor Division|float division|integer division|hardware trap|defensive pre-condition check|defensive pre-condition|Data Dependency|Read-After-Write|Boundary Value Analysis|Boundary Value Coverage|Off-by-One|Dead Code|Short-Circuit Evaluation|Short-Circuit|Single-Entry Single-Exit|Loop Invariant|Infinite Loop|Circuit Breaker|Single Responsibility|Scope Isolation|Call Stack|Stack Frame|Pure Function|Variable Shadowing|Mutable Default Argument|Dynamic Array|Over-allocation Buffer|Zero-Based Indexing|Aliasing Bug|Pointer Aliasing|Hash Table|Key-Value Pairs|Key Uniqueness|Hashability|Defensive Coding|Defensive Access|Amortized O\(1\)|Linear Search|Binary Search|ZeroDivisionError|IndexError|KeyError|NameError|TypeError|IEEE 754|PyObject|Program Counter|PEMDAS|ditemukan == False|ditemukan = True|sys\.getsizeof\(\)|type\(\)|input\(\)|int\(\)|float\(\)|math\.isclose\(\)|round\(\)|range\(\)|append\(\)|insert\(\)|\.copy\(\)|\.get\(\)|\.pop\(\)|hash\(\)|id\(\)|28 byte|24 byte|56 byte|88 byte|120 byte|52-bit|64-bit|100\.000|50\.000|10\.000|0\.30000000000000004|0\.1 \+ 0\.2|10 \/\/ 4|10 \/ 4|'75' \+ '25'|int\('75'\) \+ int\('25'\)|'50' \+ '25'|'5025'|x \/ 0|a, b = b, a|O\(1\)|O\(N\)|O\(N\^2\)|O\(N²\)|O\(log N\)|break|continue|return|NoneType|None|True|False|==|!=|\/\/|Tipe Data|ALU|Tabel Pengamatan Bagian C|Bagian D|Bagian E)/g;
 
   const parts = text.split(regex);
   return parts.map((part, i) => {
@@ -137,6 +142,8 @@ function renderHighlightedText(text: string) {
       part === "O(N^2)" ||
       part === "O(N²)" ||
       part === "O(log N)" ||
+      part === "ditemukan == False" ||
+      part === "ditemukan = True" ||
       part === "break" ||
       part === "continue" ||
       part === "return" ||
@@ -204,6 +211,7 @@ function renderHighlightedText(text: string) {
       part === "Dead Code" ||
       part === "Short-Circuit Evaluation" ||
       part === "Short-Circuit" ||
+      part === "Single-Entry Single-Exit" ||
       part === "Loop Invariant" ||
       part === "Infinite Loop" ||
       part === "Circuit Breaker" ||
@@ -440,6 +448,7 @@ export default function PraktikumWorksheetPage({
   // State Terintegrasi Lab Workbench
   const [workbenchCodeTrigger, setWorkbenchCodeTrigger] = useState<{
     code: string;
+    targetRow?: number;
     timestamp: number;
   } | null>(null);
   const [activeTargetRow, setActiveTargetRow] = useState<number>(1);
@@ -495,7 +504,12 @@ export default function PraktikumWorksheetPage({
           (!kesimpulanText || kesimpulanText.trim().length === 0);
 
         if (!hasInitializedDraft.current || isCurrentEmpty) {
-          setObservations(parsed.observations || moduleData.defaultObservations);
+          const loadedObs = parsed.observations || moduleData.defaultObservations;
+          const hydratedObs =
+            !parsed.dataVersion || parsed.dataVersion < PRAKTIKUM_DATA_VERSION
+              ? upgradeLegacyObservations(loadedObs, moduleData.defaultObservations)
+              : loadedObs;
+          setObservations(hydratedObs);
           setAnalisisAnswers(parsed.analisisAnswers || Array(moduleData.analisisPrompts.length).fill(""));
           setKesimpulanText(parsed.kesimpulanText || "");
           if (parsed.aiEvaluation) setAiEvaluation(parsed.aiEvaluation);
@@ -568,6 +582,10 @@ export default function PraktikumWorksheetPage({
 
             // Pulihkan hasil pengamatan Tabel C: jika official selalu gunakan DB; jika draft utamakan data lokal hanya jika lokal sudah diedit
             if (remoteHasObs) {
+              const upgradedRemoteObs =
+                isOfficial || !moduleData?.defaultObservations
+                  ? sub.observations
+                  : upgradeLegacyObservations(sub.observations, moduleData.defaultObservations);
               setObservations((prev) => {
                 if (isOfficial) return sub.observations;
                 const hasLocalData =
@@ -577,7 +595,7 @@ export default function PraktikumWorksheetPage({
                       (row.actualOutput && row.actualOutput.trim().length > 0) ||
                       (row.validationStatus && row.validationStatus !== "Belum Diuji")
                   );
-                return hasLocalData ? prev : sub.observations;
+                return hasLocalData ? prev : upgradedRemoteObs;
               });
             }
 
@@ -698,6 +716,7 @@ export default function PraktikumWorksheetPage({
       const currentTelemetry = getAdaptiveTelemetry();
       const payload = {
         moduleId,
+        dataVersion: PRAKTIKUM_DATA_VERSION,
         studentName: studentName || profile?.full_name || "",
         studentNim: studentNim || profile?.nim || "",
         studentClass: studentClass || "TI-SP1",
@@ -750,6 +769,7 @@ export default function PraktikumWorksheetPage({
 
     const payload = {
       moduleId,
+      dataVersion: PRAKTIKUM_DATA_VERSION,
       studentName: studentName || profile?.full_name || "",
       studentNim: studentNim || profile?.nim || "",
       studentClass: studentClass || "TI-SP1",
@@ -819,6 +839,7 @@ export default function PraktikumWorksheetPage({
 
     const payload = {
       moduleId,
+      dataVersion: PRAKTIKUM_DATA_VERSION,
       studentName: studentName || profile?.full_name || "",
       studentNim: studentNim || profile?.nim || "",
       studentClass: studentClass || "TI-SP1",
@@ -1146,7 +1167,7 @@ export default function PraktikumWorksheetPage({
 
   // Fungsi pengiriman sintaks cepat langsung ke Workbench
   const handleSendToWorkbench = (code: string, rowTarget?: number) => {
-    setWorkbenchCodeTrigger({ code, timestamp: Date.now() });
+    setWorkbenchCodeTrigger({ code, targetRow: rowTarget, timestamp: Date.now() });
     if (rowTarget) {
       setActiveTargetRow(rowTarget);
     }
@@ -2000,6 +2021,7 @@ export default function PraktikumWorksheetPage({
 
         {/* Integrated Lab Workbench (Dual Engine: Python Pyodide WASM & JavaScript) */}
         <PraktikumWorkbench
+          key={moduleId}
           moduleId={moduleId}
           moduleTitle={moduleData.title}
           prosedurSteps={moduleData.prosedurSteps}
@@ -2062,7 +2084,7 @@ export default function PraktikumWorksheetPage({
                     </td>
                     <td className="p-2 align-top">
                       <textarea
-                        rows={2}
+                        rows={Math.min(6, Math.max(2, (row.testInput || "").split("\n").length))}
                         value={row.testInput}
                         onChange={(e) => handleObservationChange(idx, "testInput", e.target.value)}
                         onPaste={handlePreventPaste}

@@ -491,16 +491,78 @@ const missions: Mission[] = [
     pyCode: `daftar_mhs = [\n    {"nim": "1126001", "nama": "Rani", "ipk": 3.85},\n    {"nim": "1126002", "nama": "Bagas", "ipk": 3.25},\n    {"nim": "1126003", "nama": "Sinta", "ipk": 3.72},\n    {"nim": "1126004", "nama": "Doni", "ipk": 3.40}\n]\ntarget_nim = "1126003"\ni = 0\nditemukan = False\nhasil_nama = "-"\n\nwhile i < len(daftar_mhs) and ditemukan == False:\n    if daftar_mhs[i]["nim"] == target_nim:\n        ditemukan = True\n        hasil_nama = daftar_mhs[i]["nama"]\n    else:\n        i = i + 1\n\nif ditemukan == True:\n    print("Mahasiswa ditemukan:", hasil_nama)\nelse:\n    print("NIM tidak ditemukan")`,
     jsCode: `const daftarMhs = [\n    { nim: "1126001", nama: "Rani", ipk: 3.85 },\n    { nim: "1126002", nama: "Bagas", ipk: 3.25 },\n    { nim: "1126003", nama: "Sinta", ipk: 3.72 },\n    { nim: "1126004", nama: "Doni", ipk: 3.40 }\n];\nlet targetNim = "1126003";\nlet i = 0;\nlet ditemukan = false;\nlet hasilNama = "-";\n\nwhile (i < daftarMhs.length && ditemukan === false) {\n    if (daftarMhs[i]["nim"] === targetNim) {\n        ditemukan = true;\n        hasilNama = daftarMhs[i]["nama"];\n    } else {\n        i = i + 1;\n    }\n}\n\nif (ditemukan === true) {\n    console.log("Mahasiswa ditemukan:", hasilNama);\n} else {\n    console.log("NIM tidak ditemukan");\n}`,
     theoryDesc: 'Menggabungkan teknik Linear Search SESE (Bab 11) dengan pengalamatan kunci Dictionary untuk mencari record database secara bersih.'
+  },
+
+  // ── BAB 13: Fungsi Dasar & Top-Down Design (Tanpa Parameter & Tanpa Return) ─
+  {
+    id: 36,
+    chapter: 13,
+    codeNum: '13.1',
+    title: 'Misi 13.1: Prosedur Header & Prinsip DRY (Tanpa Parameter/Return)',
+    category: 'Prinsip DRY',
+    description: 'Buat satu prosedur tampil_header() tanpa parameter dan tanpa return value, lalu panggil 2 kali pada bagian pembuka dan penutup laporan agar tidak menulis kode berulang.',
+    formula: 'def tampil_header(): ... | tampil_header()',
+    pyCode: `def tampil_header():\n    print("================================")\n    print("   LAPORAN AKADEMIK INFORMATIKA ")\n    print("================================")\n\n# Pemanggilan berulang (DRY)\ntampil_header()\nprint("Status Mahasiswa: AKTIF")\ntampil_header()`,
+    jsCode: `function tampilHeader() {\n    console.log("================================");\n    console.log("   LAPORAN AKADEMIK INFORMATIKA ");\n    console.log("================================");\n}\n\n// Pemanggilan berulang (DRY)\ntampilHeader();\nconsole.log("Status Mahasiswa: AKTIF");\ntampilHeader();`,
+    theoryDesc: 'Pada Pertemuan 13, fungsi dasar berfungsi sebagai prosedur murni tanpa parameter dan tanpa return untuk menerapkan prinsip DRY (Don\'t Repeat Yourself).'
+  },
+  {
+    id: 37,
+    chapter: 13,
+    codeNum: '13.2',
+    title: 'Misi 13.2: Dekomposisi Top-Down Portal Kampus',
+    category: 'Top-Down Design',
+    description: 'Pecah tampilan Portal Kampus menjadi tiga sub-prosedur terpisah: tampil_banner(), tampil_menu(), dan cetak_footer() tanpa parameter & tanpa return.',
+    formula: 'tampil_banner(); tampil_menu(); cetak_footer()',
+    pyCode: `def tampil_banner():\n    print("=== PORTAL MAHASISWA TI ===")\n\ndef tampil_menu():\n    print("1. Lihat Jadwal Kuliah")\n    print("2. Cek Nilai UTS/UAS")\n    print("3. Unduh Kartu Ujian")\n\ndef cetak_footer():\n    print("--- Universitas Bakti Karya ---")\n\ntampil_banner()\ntampil_menu()\ncetak_footer()`,
+    jsCode: `function tampilBanner() {\n    console.log("=== PORTAL MAHASISWA TI ===");\n}\n\nfunction tampilMenu() {\n    console.log("1. Lihat Jadwal Kuliah");\n    console.log("2. Cek Nilai UTS/UAS");\n    console.log("3. Unduh Kartu Ujian");\n}\n\nfunction cetakFooter() {\n    console.log("--- Universitas Bakti Karya ---");\n}\n\ntampilBanner();\ntampilMenu();\ncetakFooter();`,
+    theoryDesc: 'Desain Top-Down membagi program besar menjadi modul-modul kecil yang fokus mengerjakan satu tugas spesifik.'
+  },
+  {
+    id: 38,
+    chapter: 13,
+    codeNum: '13.3',
+    title: 'Misi 13.3: Alur Call-and-Return Berantai Antar Prosedur',
+    category: 'Call-and-Return',
+    description: 'Panggil prosedur cetak_garis() dari dalam prosedur tampil_kartu() untuk mengamati alur lompat berantai dan kembali ke program utama.',
+    formula: 'main -> tampil_kartu() -> cetak_garis() -> kembali',
+    pyCode: `def cetak_garis():\n    print("----------------------------")\n\ndef tampil_kartu():\n    cetak_garis()\n    print("NIM  : 1126001")\n    print("Nama : Rani Putri")\n    cetak_garis()\n\nprint("Memulai pencetakan kartu...")\ntampil_kartu()\nprint("Kartu selesai dicetak.")`,
+    jsCode: `function cetakGaris() {\n    console.log("----------------------------");\n}\n\nfunction tampilKartu() {\n    cetakGaris();\n    console.log("NIM  : 1126001");\n    console.log("Nama : Rani Putri");\n    cetakGaris();\n}\n\nconsole.log("Memulai pencetakan kartu...");\ntampilKartu();\nconsole.log("Kartu selesai dicetak.");`,
+    theoryDesc: 'Setiap pemanggilan prosedur menyimpan Return Address di Call Stack agar kendali program selalu kembali tepat ke baris setelah pemanggilan.'
+  },
+  {
+    id: 39,
+    chapter: 13,
+    codeNum: '13.4',
+    title: 'Misi 13.4: Seleksi Cabang IF-ELSE Memanggil Prosedur',
+    category: 'Predefined Process',
+    description: 'Gunakan percabangan IF-ELSE untuk memanggil prosedur tampil_sukses() apabila kode_aksi == 1, selain itu panggil tampil_peringatan().',
+    formula: 'if kode_aksi == 1: tampil_sukses() else: tampil_peringatan()',
+    pyCode: `def tampil_sukses():\n    print("[OK] Berkas pendaftaran lengkap.")\n\ndef tampil_peringatan():\n    print("[PERINGATAN] Harap lengkapi berkas!")\n\nkode_aksi = 1\nif kode_aksi == 1:\n    tampil_sukses()\nelse:\n    tampil_peringatan()`,
+    jsCode: `function tampilSukses() {\n    console.log("[OK] Berkas pendaftaran lengkap.");\n}\n\nfunction tampilPeringatan() {\n    console.log("[PERINGATAN] Harap lengkapi berkas!");\n}\n\nlet kodeAksi = 1;\nif (kodeAksi === 1) {\n    tampilSukses();\n} else {\n    tampilPeringatan();\n}`,
+    theoryDesc: 'Di dalam Flowchart ANSI/ISO, pemanggilan tampilSukses() dan tampilPeringatan() di tiap cabang digambarkan memakai simbol Predefined Process.'
+  },
+  {
+    id: 40,
+    chapter: 13,
+    codeNum: '13.5',
+    title: 'Misi 13.5: Pemanggilan Prosedur di Dalam Perulangan FOR',
+    category: 'Modular Loop',
+    description: 'Kombinasikan perulangan FOR dengan pemanggilan prosedur cetak_stempel_lulus() sebanyak 3 kali tanpa menulis ulang perintah print.',
+    formula: 'for i in range(3): cetak_stempel_lulus()',
+    pyCode: `def cetak_stempel_lulus():\n    print("[✓ TERVERIFIKASI LULUS]")\n\nfor i in range(3):\n    print("Putaran ke-", i + 1)\n    cetak_stempel_lulus()`,
+    jsCode: `function cetakStempelLulus() {\n    console.log("[✓ TERVERIFIKASI LULUS]");\n}\n\nfor (let i = 0; i < 3; i++) {\n    console.log("Putaran ke-", i + 1);\n    cetakStempelLulus();\n}`,
+    theoryDesc: 'Prosedur dapat dipanggil secara berulang di dalam struktur loop maupun percabangan untuk menjaga blok perulangan tetap ringkas dan terbaca.'
   }
 ];
 
 function WorkspaceContent() {
   const searchParams = useSearchParams();
   const chapterParam = searchParams.get('chapter');
-  const initialChapter: 5 | 6 | 7 | 9 | 10 | 11 | 12 = chapterParam === '12' ? 12 : chapterParam === '11' ? 11 : chapterParam === '10' ? 10 : chapterParam === '9' ? 9 : chapterParam === '7' ? 7 : chapterParam === '6' ? 6 : 5;
-  const initialMissionId = initialChapter === 12 ? 31 : initialChapter === 11 ? 26 : initialChapter === 10 ? 21 : initialChapter === 9 ? 16 : initialChapter === 7 ? 11 : initialChapter === 6 ? 6 : 1;
+  const initialChapter: 5 | 6 | 7 | 9 | 10 | 11 | 12 | 13 = chapterParam === '13' ? 13 : chapterParam === '12' ? 12 : chapterParam === '11' ? 11 : chapterParam === '10' ? 10 : chapterParam === '9' ? 9 : chapterParam === '7' ? 7 : chapterParam === '6' ? 6 : 5;
+  const initialMissionId = initialChapter === 13 ? 36 : initialChapter === 12 ? 31 : initialChapter === 11 ? 26 : initialChapter === 10 ? 21 : initialChapter === 9 ? 16 : initialChapter === 7 ? 11 : initialChapter === 6 ? 6 : 1;
 
-  const [selectedChapter, setSelectedChapter] = useState<5 | 6 | 7 | 9 | 10 | 11 | 12>(initialChapter);
+  const [selectedChapter, setSelectedChapter] = useState<5 | 6 | 7 | 9 | 10 | 11 | 12 | 13>(initialChapter);
   const [selectedMissionId, setSelectedMissionId] = useState(initialMissionId);
   const [activeTab, setActiveTab] = useState<'task' | 'theory'>('task');
   const [normalTab, setNormalTab] = useState<'flowchart' | 'pseudocode' | 'narrative'>('flowchart');
@@ -577,7 +639,7 @@ function WorkspaceContent() {
   const setCode = language === 'python' ? setPythonCode : setJsCode;
 
   // Handle Chapter Switch
-  const handleSwitchChapter = (ch: 5 | 6 | 7 | 9 | 10 | 11 | 12) => {
+  const handleSwitchChapter = (ch: 5 | 6 | 7 | 9 | 10 | 11 | 12 | 13) => {
     setSelectedChapter(ch);
     const chapterMissions = missions.filter(m => m.chapter === ch);
     if (chapterMissions.length > 0) {
@@ -702,7 +764,7 @@ function WorkspaceContent() {
           {(() => {
             const lines = code.split('\n');
             const items: {
-              type: 'if' | 'else_if' | 'else' | 'endif' | 'for' | 'endfor' | 'while' | 'endwhile' | 'break' | 'input' | 'output' | 'assign' | 'other';
+              type: 'if' | 'else_if' | 'else' | 'endif' | 'for' | 'endfor' | 'while' | 'endwhile' | 'procedure' | 'endprocedure' | 'call' | 'break' | 'input' | 'output' | 'assign' | 'other';
               text: string;
               level: number;
               lineIdx?: number;
@@ -713,7 +775,7 @@ function WorkspaceContent() {
               left?: string;
               right?: string;
             }[] = [];
-            const blockStack: { kind: 'if' | 'for' | 'while'; baseIndent: number; level: number; lineIdx: number; stepKey: string }[] = [];
+            const blockStack: { kind: 'if' | 'for' | 'while' | 'procedure'; baseIndent: number; level: number; lineIdx: number; stepKey: string }[] = [];
 
             for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
               const rawLineText = lines[lineIdx];
@@ -727,7 +789,7 @@ function WorkspaceContent() {
                 if (rawLine === '}') {
                   if (blockStack.length > 0) {
                     const top = blockStack.pop()!;
-                    const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : 'endif';
+                    const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : top.kind === 'procedure' ? 'endprocedure' : 'endif';
                     items.push({
                       type: endText as any,
                       text: endText,
@@ -749,7 +811,7 @@ function WorkspaceContent() {
                   // Pop any inner nested blocks that were deeper than this elif/else
                   while (blockStack.length > 0 && blockStack[blockStack.length - 1].baseIndent > indent) {
                     const top = blockStack.pop()!;
-                    const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : 'endif';
+                    const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : top.kind === 'procedure' ? 'endprocedure' : 'endif';
                     items.push({
                       type: endText as any,
                       text: endText,
@@ -762,7 +824,7 @@ function WorkspaceContent() {
                   // Normal statement with smaller indent -> close blocks
                   while (blockStack.length > 0 && blockStack[blockStack.length - 1].baseIndent >= indent) {
                     const top = blockStack.pop()!;
-                    const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : 'endif';
+                    const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : top.kind === 'procedure' ? 'endprocedure' : 'endif';
                     items.push({
                       type: endText as any,
                       text: endText,
@@ -777,6 +839,25 @@ function WorkspaceContent() {
               const currentLevel = blockStack.length > 0 ? blockStack[blockStack.length - 1].level + 1 : 0;
               const stepKey = `line-${lineIdx}`;
               const normalizedLine = rawLine.replace(/^(let|const|var)\s+/, '').replace(/;/g, '').trim();
+
+              // 0. PROCEDURE definition (def / function)
+              if (rawLine.startsWith('def ') || rawLine.startsWith('function ')) {
+                const procSig = rawLine
+                  .replace(/^(def|function)\s+/, '')
+                  .replace(/:\s*$/, '')
+                  .replace(/\{\s*$/, '')
+                  .trim();
+                const myLevel = blockStack.length;
+                blockStack.push({ kind: 'procedure', baseIndent: indent !== -1 ? indent : 0, level: myLevel, lineIdx, stepKey });
+                items.push({
+                  type: 'procedure',
+                  text: `procedure ${procSig}`,
+                  level: myLevel,
+                  lineIdx,
+                  stepKey
+                });
+                continue;
+              }
 
               // 1. IF statement
               if (rawLine.startsWith('if ') || rawLine.startsWith('if(')) {
@@ -950,6 +1031,18 @@ function WorkspaceContent() {
                 continue;
               }
 
+              // 8b. Standalone Procedure Call
+              if (/^[a-zA-Z_][a-zA-Z0-9_]*\(\)$/.test(normalizedLine)) {
+                items.push({
+                  type: 'call',
+                  text: normalizedLine,
+                  level: currentLevel,
+                  lineIdx,
+                  stepKey
+                });
+                continue;
+              }
+
               // 9. Assignment
               if (normalizedLine.includes('=')) {
                 const parts = normalizedLine.split('=');
@@ -1017,8 +1110,10 @@ function WorkspaceContent() {
                     {item.text}
                   </span>
                 );
-              } else if (item.type === 'endfor' || item.type === 'endwhile') {
+              } else if (item.type === 'endfor' || item.type === 'endwhile' || item.type === 'endprocedure' || item.type === 'procedure') {
                 content = <span className="text-blue-600 dark:text-blue-400 font-bold">{item.text}</span>;
+              } else if (item.type === 'call') {
+                content = <span className="text-indigo-600 dark:text-indigo-400 font-bold">{item.text}</span>;
               } else if (item.type === 'break') {
                 content = <span className="text-rose-600 dark:text-rose-400 font-bold">break</span>;
               } else if (item.type === 'input') {
@@ -1076,7 +1171,7 @@ function WorkspaceContent() {
   const renderNaratif = (isCompact = false) => {
     let stepCounter = 0;
     const lines = code.split('\n');
-    let currentBlock: { type: 'if' | 'else' | 'for' | 'while'; baseIndent: number } | null = null;
+    let currentBlock: { type: 'if' | 'else' | 'for' | 'while' | 'procedure'; baseIndent: number } | null = null;
 
     const innerContent = (
       <div className="space-y-2 text-xs md:text-sm text-slate-700 dark:text-slate-300 font-mono">
@@ -1113,6 +1208,25 @@ function WorkspaceContent() {
               ? 'bg-purple-500/20 border-l-4 border-purple-500 font-bold shadow-sm translate-x-1'
               : 'hover:bg-muted/40 border-l-4 border-transparent'
           }`;
+
+          // PROCEDURE definition
+          if (rawLine.startsWith('def ') || rawLine.startsWith('function ')) {
+            stepCounter++;
+            currentBlock = { type: 'procedure', baseIndent: indent !== -1 ? indent : 0 };
+            const procSig = rawLine.replace(/^(def|function)\s+/, '').replace(/[:{]\s*$/, '').trim();
+            return (
+              <div
+                key={lineIdx}
+                onMouseEnter={() => setHoveredStepKey(stepKey)}
+                onMouseLeave={() => setHoveredStepKey(null)}
+                className={hoverClass}
+              >
+                <p className="font-bold text-purple-600 dark:text-purple-400">
+                  {stepCounter}. Definisikan prosedur {procSig}:
+                </p>
+              </div>
+            );
+          }
 
           // IF statement
           if (rawLine.startsWith('if ') || rawLine.startsWith('if(')) {
@@ -1305,6 +1419,22 @@ function WorkspaceContent() {
             );
           }
 
+          // Standalone Procedure Call
+          if (/^[a-zA-Z_][a-zA-Z0-9_]*\(\)$/.test(normalizedLine)) {
+            return (
+              <div
+                key={lineIdx}
+                onMouseEnter={() => setHoveredStepKey(stepKey)}
+                onMouseLeave={() => setHoveredStepKey(null)}
+                className={containerClass}
+              >
+                <p className="font-semibold text-indigo-600 dark:text-indigo-400">
+                  {prefix}Panggil prosedur <code className="font-mono font-bold">{normalizedLine}</code>.
+                </p>
+              </div>
+            );
+          }
+
           return null;
         })}
       </div>
@@ -1340,7 +1470,7 @@ function WorkspaceContent() {
           <span className="text-slate-700">|</span>
           <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
-            Pertemuan {selectedChapter}: {selectedChapter === 5 ? 'Operator & Ekspresi' : selectedChapter === 6 ? 'Percabangan Statemen Tunggal & Ganda' : selectedChapter === 7 ? 'Percabangan Majemuk & Bersarang' : selectedChapter === 9 ? 'Dasar Perulangan (FOR & WHILE Loop)' : selectedChapter === 10 ? 'Perulangan Bersarang (Nested Loop)' : selectedChapter === 11 ? 'Struktur Data Berurutan (List & Tuple)' : 'Struktur Data Asosiatif (Dictionary & Set)'} Studio
+            Pertemuan {selectedChapter}: {selectedChapter === 5 ? 'Operator & Ekspresi' : selectedChapter === 6 ? 'Percabangan Statemen Tunggal & Ganda' : selectedChapter === 7 ? 'Percabangan Majemuk & Bersarang' : selectedChapter === 9 ? 'Dasar Perulangan (FOR & WHILE Loop)' : selectedChapter === 10 ? 'Perulangan Bersarang (Nested Loop)' : selectedChapter === 11 ? 'Struktur Data Berurutan (List & Tuple)' : selectedChapter === 12 ? 'Struktur Data Asosiatif (Dictionary & Set)' : 'Fungsi Dasar & Top-Down Design'} Studio
           </span>
         </div>
 
@@ -1404,6 +1534,14 @@ function WorkspaceContent() {
             >
               <span>🗂️</span> Bab 12
             </button>
+            <button
+              onClick={() => handleSwitchChapter(13)}
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                selectedChapter === 13 ? 'bg-fuchsia-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <span>🧩</span> Bab 13
+            </button>
           </div>
 
           {/* Mission Selector Tabs for Active Chapter */}
@@ -1428,7 +1566,9 @@ function WorkspaceContent() {
                         ? 'bg-purple-600 text-white shadow-md'
                         : selectedChapter === 11
                         ? 'bg-cyan-600 text-white shadow-md'
-                        : 'bg-indigo-600 text-white shadow-md'
+                        : selectedChapter === 12
+                        ? 'bg-indigo-600 text-white shadow-md'
+                        : 'bg-fuchsia-600 text-white shadow-md'
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -1470,7 +1610,9 @@ function WorkspaceContent() {
                       ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
                       : selectedChapter === 11
                       ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
-                      : 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
+                      : selectedChapter === 12
+                      ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
+                      : 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40'
                   }`}>
                     {currentMission.category}
                   </span>

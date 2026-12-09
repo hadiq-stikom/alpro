@@ -238,8 +238,8 @@ const chaptersData: {
         title: "Fungsi Dasar & Top-Down Design",
         subtitle: "Dekomposisi modular tanpa parameter/return, dan simbol Predefined Process.",
         type: "code",
-        labs: ["Top-Down Problem Decomposer", "Call-and-Return Flow Stepper", "Predefined Process Flowchart Lab"],
-        status: "upcoming",
+        labs: ["Modularity vs Monolith Curtain", "Top-Down Problem Decomposer", "Call-and-Return Flow Stepper", "Predefined Process 4-Rep Matrix"],
+        status: "ready",
         description: "Memecah program monolitik besar menjadi sub-program modular yang mandiri dan terstruktur.",
         badgeColor: "bg-purple-50 dark:bg-purple-950/70 text-purple-950 dark:text-purple-100 border-purple-300 dark:border-purple-700/80"
       },

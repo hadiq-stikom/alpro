@@ -33,7 +33,10 @@ import {
   Tag,
   Lightbulb,
   Filter,
-  Cpu
+  Cpu,
+  Code2,
+  Table2,
+  Crosshair
 } from "lucide-react";
 import {
   PRAKTIKUM_MODULES,
@@ -44,6 +47,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import PraktikumWorkbench from "@/components/praktikum/PraktikumWorkbench";
 import PraktikumWarmupCard from "@/components/praktikum/PraktikumWarmupCard";
+import AutoGrowTextarea from "@/components/praktikum/AutoGrowTextarea";
 
 export interface AiEvaluationResult {
   score: number;
@@ -2032,128 +2036,213 @@ export default function PraktikumWorksheetPage({
         />
 
         {/* Tabel Pengamatan & Pengukuran Utama */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between text-sm text-slate-700 dark:text-slate-200 font-bold px-1">
-            <span>Tabel Pengamatan &amp; Pengukuran Empiris (Wajib Diisi):</span>
-            <span className="text-xs italic text-cyan-500 font-medium">*Sel tabel dapat diedit secara langsung</span>
+        <div className="space-y-4">
+          {/* Header & Ringkasan Status Pengamatan */}
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-cyan-500/10 via-sky-500/5 to-emerald-500/10 border border-cyan-500/25 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex items-start sm:items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-cyan-600/15 border border-cyan-500/30 flex items-center justify-center text-cyan-700 dark:text-cyan-400 shrink-0">
+                <Table2 className="w-4.5 h-4.5" />
+              </div>
+              <div>
+                <h4 className="text-sm md:text-base font-extrabold text-slate-900 dark:text-white leading-tight">
+                  Tabel Pengamatan &amp; Pengukuran Empiris (Wajib Diisi)
+                </h4>
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                  Seluruh teks tampil penuh secara otomatis dan setiap kolom dapat diedit langsung.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap text-[11px] font-bold">
+              <span className="px-2.5 py-1 rounded-full bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 border border-border/80 shadow-xs">
+                {observations.length} Kasus Uji
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
+                ✓ {observations.filter((r) => r.validationStatus === "Sesuai").length}/{observations.length} Sesuai
+              </span>
+              {observations.some((r) => r.validationStatus === "Tidak Sesuai") && (
+                <span className="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-500/30">
+                  ✗ {observations.filter((r) => r.validationStatus === "Tidak Sesuai").length} Tidak Sesuai
+                </span>
+              )}
+              <span className="px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 flex items-center gap-1 font-mono">
+                <Crosshair className="w-3 h-3" />
+                Target Salin: #{activeTargetRow}
+              </span>
+            </div>
           </div>
-          <div className="overflow-x-auto rounded-xl border border-border/90 shadow-sm">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="bg-secondary/80 border-b border-border text-foreground font-bold text-xs md:text-sm uppercase tracking-wider">
-                  <th className="p-3.5 text-center w-12">No</th>
-                  <th className="p-3.5 min-w-[170px]">Skenario Uji</th>
-                  <th className="p-3.5 min-w-[150px]">Kode / Masukan Uji</th>
-                  <th className="p-3.5 min-w-[170px]">Prediksi Teori</th>
-                  <th className="p-3.5 min-w-[180px]">Hasil Aktual Komputer</th>
-                  <th className="p-3.5 min-w-[160px]">Metrik Terukur</th>
-                  <th className="p-3.5 text-center w-36">Status Validasi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/70 text-slate-700 dark:text-slate-200">
-                {observations.map((row, idx) => (
-                  <tr
-                    key={idx}
-                    className={`hover:bg-secondary/30 transition-colors ${
-                      row.no === activeTargetRow ? "bg-cyan-500/5 dark:bg-cyan-950/20" : ""
-                    }`}
-                  >
-                    <td
-                      onClick={() => setActiveTargetRow(row.no)}
-                      className="p-3 text-center align-top pt-3 font-mono font-bold text-cyan-500 text-sm cursor-pointer"
-                      title={`Klik untuk menetapkan Baris #${row.no} sebagai target salin Workbench`}
-                    >
-                      <div className="flex flex-col items-center gap-1">
-                        <span>{row.no}</span>
-                        {row.no === activeTargetRow && (
-                          <span className="text-[9px] px-1 py-0.2 rounded bg-cyan-500 text-slate-950 font-sans font-extrabold uppercase tracking-tight shadow-sm">
+
+          {/* Daftar Baris Uji Terstruktur & Responsif */}
+          <div className="space-y-4">
+            {observations.map((row, idx) => {
+              const isTarget = row.no === activeTargetRow;
+              const codeLineCount = (row.testInput || "").split("\n").length;
+
+              return (
+                <div
+                  key={row.no ?? idx}
+                  className={`p-4 md:p-5 rounded-2xl border-2 transition-all ${
+                    isTarget
+                      ? "border-cyan-500/75 bg-gradient-to-br from-cyan-50/75 via-white to-sky-50/40 dark:from-cyan-950/35 dark:via-slate-900/95 dark:to-slate-950 shadow-md shadow-cyan-500/10 ring-1 ring-cyan-500/20"
+                      : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:border-cyan-500/40 shadow-sm"
+                  }`}
+                >
+                  {/* Header Baris Kasus Uji */}
+                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 pb-3.5 mb-4 border-b border-slate-200/80 dark:border-slate-800/80">
+                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTargetRow(row.no)}
+                        title={`Klik untuk menetapkan Baris #${row.no} sebagai target salin Workbench`}
+                        className={`shrink-0 px-2.5 py-1.5 rounded-xl font-mono text-xs font-black transition-all cursor-pointer flex flex-col items-center gap-0.5 border ${
+                          isTarget
+                            ? "bg-cyan-600 text-white border-cyan-500 shadow-sm shadow-cyan-500/25"
+                            : "bg-slate-100 hover:bg-cyan-500/15 dark:bg-slate-800 dark:hover:bg-cyan-500/20 text-slate-700 dark:text-slate-200 border-slate-300/80 dark:border-slate-700"
+                        }`}
+                      >
+                        <span>#{String(row.no).padStart(2, "0")}</span>
+                        {isTarget && (
+                          <span className="text-[9px] font-sans font-extrabold uppercase tracking-wider text-cyan-100">
                             Target
                           </span>
                         )}
+                      </button>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                          <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Skenario Uji #{row.no}
+                          </span>
+                          {!isTarget && (
+                            <button
+                              type="button"
+                              onClick={() => setActiveTargetRow(row.no)}
+                              className="text-[10.5px] font-bold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer"
+                            >
+                              Jadikan Target Salin
+                            </button>
+                          )}
+                        </div>
+                        <AutoGrowTextarea
+                          value={row.scenario}
+                          onChange={(e) => handleObservationChange(idx, "scenario", e.target.value)}
+                          onPaste={handlePreventPaste}
+                          className="w-full px-2.5 py-1 -mx-2.5 rounded-lg bg-transparent hover:bg-slate-100/70 dark:hover:bg-slate-800/60 focus:bg-white dark:focus:bg-slate-950 border border-transparent focus:border-cyan-500/60 text-slate-900 dark:text-white font-bold text-sm md:text-[15px] focus:outline-none leading-snug transition-colors"
+                          placeholder="Skenario uji..."
+                        />
                       </div>
-                    </td>
-                    <td className="p-2 align-top">
-                      <textarea
-                        rows={2}
-                        value={row.scenario}
-                        onChange={(e) => handleObservationChange(idx, "scenario", e.target.value)}
-                        onPaste={handlePreventPaste}
-                        className="w-full px-2.5 py-2 rounded-lg bg-background border border-border/70 text-foreground font-medium text-sm focus:outline-none focus:border-cyan-500 leading-snug resize-y min-h-[58px]"
-                        placeholder="Skenario uji..."
-                      />
-                    </td>
-                    <td className="p-2 align-top">
-                      <textarea
-                        rows={Math.min(6, Math.max(2, (row.testInput || "").split("\n").length))}
-                        value={row.testInput}
-                        onChange={(e) => handleObservationChange(idx, "testInput", e.target.value)}
-                        onPaste={handlePreventPaste}
-                        className="w-full px-2.5 py-2 rounded-lg bg-background border border-border/70 font-mono font-semibold text-emerald-600 dark:text-emerald-400 text-sm focus:outline-none focus:border-cyan-500 leading-snug resize-y min-h-[58px]"
-                        placeholder="Masukan uji..."
-                      />
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
                       {row.testInput && (
                         <button
                           type="button"
                           onClick={() => handleSendToWorkbench(row.testInput, row.no)}
-                          className="mt-1 text-[11px] text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 font-mono font-bold flex items-center gap-1 hover:underline cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-500 hover:to-sky-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-cyan-500/20 active:scale-95 transition-all cursor-pointer"
                           title={`Kirim kode masukan baris #${row.no} ke Workbench`}
                         >
                           <Play className="w-3 h-3 fill-current" />
                           <span>Uji di Workbench</span>
                         </button>
                       )}
-                    </td>
-                    <td className="p-2 align-top">
-                      <textarea
-                        rows={2}
-                        value={row.expectedTheory}
-                        onChange={(e) => handleObservationChange(idx, "expectedTheory", e.target.value)}
-                        onPaste={handlePreventPaste}
-                        className="w-full px-2.5 py-2 rounded-lg bg-background border border-border/70 text-foreground font-medium text-sm focus:outline-none focus:border-cyan-500 leading-snug resize-y min-h-[58px]"
-                        placeholder="Prediksi teori..."
-                      />
-                    </td>
-                    <td className="p-2 align-top">
-                      <textarea
-                        rows={2}
-                        value={row.actualOutput}
-                        onChange={(e) => handleObservationChange(idx, "actualOutput", e.target.value)}
-                        onPaste={handlePreventPaste}
-                        className="w-full px-2.5 py-2 rounded-lg bg-background border border-border/70 text-foreground font-bold text-sm focus:outline-none focus:border-cyan-500 leading-snug resize-y min-h-[58px]"
-                        placeholder="Hasil aktual mesin..."
-                      />
-                    </td>
-                    <td className="p-2 align-top">
-                      <textarea
-                        rows={2}
-                        value={row.measuredMetric}
-                        onChange={(e) => handleObservationChange(idx, "measuredMetric", e.target.value)}
-                        onPaste={handlePreventPaste}
-                        className="w-full px-2.5 py-2 rounded-lg bg-background border border-border/70 text-foreground font-medium text-sm focus:outline-none focus:border-cyan-500 leading-snug resize-y min-h-[58px]"
-                        placeholder="Metrik terukur..."
-                      />
-                    </td>
-                    <td className="p-2 text-center align-top pt-3.5">
+
                       <select
                         value={row.validationStatus}
                         onChange={(e) => handleObservationChange(idx, "validationStatus", e.target.value)}
-                        className={`w-full px-2 py-2 rounded-lg text-xs md:text-sm font-bold border focus:outline-none cursor-pointer ${
+                        aria-label={`Status Validasi Baris ${row.no}`}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border focus:outline-none cursor-pointer transition-colors ${
                           row.validationStatus === "Sesuai"
-                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40"
+                            ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/40"
                             : row.validationStatus === "Tidak Sesuai"
-                            ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/40"
-                            : "bg-secondary text-slate-600 dark:text-slate-300 border-border"
+                            ? "bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/40"
+                            : "bg-secondary text-slate-700 dark:text-slate-300 border-border"
                         }`}
                       >
-                        <option value="Sesuai">Sesuai</option>
-                        <option value="Tidak Sesuai">Tidak Sesuai</option>
-                        <option value="Belum Diuji">Belum Diuji</option>
+                        <option value="Sesuai">✓ Sesuai</option>
+                        <option value="Tidak Sesuai">✗ Tidak Sesuai</option>
+                        <option value="Belum Diuji">○ Belum Diuji</option>
                       </select>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                  </div>
+
+                  {/* Grid Konten Uji 12-Kolom (Bebas Scroll Horizontal & Penuh Teks) */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+                    {/* Kiri: Kode / Masukan Uji (5 Kolom) */}
+                    <div className="lg:col-span-5 rounded-xl border border-emerald-600/25 dark:border-emerald-500/30 bg-slate-50/90 dark:bg-[#0b111e] flex flex-col overflow-hidden">
+                      <div className="px-3 py-1.5 bg-emerald-500/10 dark:bg-emerald-950/50 border-b border-emerald-500/20 flex items-center justify-between gap-2">
+                        <span className="text-[10.5px] font-mono font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                          <Code2 className="w-3.5 h-3.5" />
+                          Kode / Masukan Uji (Python)
+                        </span>
+                        <span className="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-400">
+                          {codeLineCount} baris
+                        </span>
+                      </div>
+                      <div className="p-2.5 flex-1">
+                        <AutoGrowTextarea
+                          value={row.testInput}
+                          onChange={(e) => handleObservationChange(idx, "testInput", e.target.value)}
+                          onPaste={handlePreventPaste}
+                          spellCheck={false}
+                          className="w-full font-mono font-semibold text-[12.5px] leading-[1.6] text-emerald-800 dark:text-emerald-300 bg-transparent border border-transparent focus:border-emerald-500/40 rounded-lg px-2 py-1 focus:outline-none"
+                          placeholder="# Tulis kode uji Python di sini..."
+                        />
+                      </div>
+                    </div>
+
+                    {/* Kanan: Prediksi Teori, Hasil Aktual Komputer, Metrik Terukur (7 Kolom) */}
+                    <div className="lg:col-span-7 flex flex-col gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+                        {/* Prediksi Teori */}
+                        <div className="rounded-xl border border-indigo-500/25 bg-indigo-50/50 dark:bg-indigo-950/20 p-3 flex flex-col">
+                          <label className="text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-800 dark:text-indigo-300 mb-1.5 flex items-center gap-1.5">
+                            <Lightbulb className="w-3.5 h-3.5" />
+                            <span>Prediksi Teori</span>
+                          </label>
+                          <AutoGrowTextarea
+                            value={row.expectedTheory}
+                            onChange={(e) => handleObservationChange(idx, "expectedTheory", e.target.value)}
+                            onPaste={handlePreventPaste}
+                            className="w-full px-2.5 py-2 rounded-lg bg-white/85 dark:bg-slate-950/60 border border-indigo-500/20 text-slate-800 dark:text-slate-100 font-medium text-xs sm:text-[13px] focus:outline-none focus:border-indigo-500 leading-relaxed flex-1"
+                            placeholder="Prediksi teori..."
+                          />
+                        </div>
+
+                        {/* Hasil Aktual Komputer */}
+                        <div className="rounded-xl border border-cyan-500/30 bg-cyan-50/50 dark:bg-cyan-950/20 p-3 flex flex-col">
+                          <label className="text-[10.5px] font-extrabold uppercase tracking-wider text-cyan-800 dark:text-cyan-300 mb-1.5 flex items-center gap-1.5">
+                            <Cpu className="w-3.5 h-3.5" />
+                            <span>Hasil Aktual Komputer</span>
+                          </label>
+                          <AutoGrowTextarea
+                            value={row.actualOutput}
+                            onChange={(e) => handleObservationChange(idx, "actualOutput", e.target.value)}
+                            onPaste={handlePreventPaste}
+                            className="w-full px-2.5 py-2 rounded-lg bg-white/85 dark:bg-slate-950/60 border border-cyan-500/25 text-slate-900 dark:text-cyan-100 font-mono font-bold text-xs sm:text-[13px] focus:outline-none focus:border-cyan-500 leading-relaxed flex-1"
+                            placeholder="Hasil aktual mesin..."
+                          />
+                        </div>
+                      </div>
+
+                      {/* Metrik Terukur */}
+                      <div className="rounded-xl border border-amber-500/25 bg-amber-50/50 dark:bg-amber-950/20 p-3">
+                        <label className="text-[10.5px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1.5 flex items-center gap-1.5">
+                          <Activity className="w-3.5 h-3.5" />
+                          <span>Metrik Terukur (RAM / Waktu / Status)</span>
+                        </label>
+                        <AutoGrowTextarea
+                          value={row.measuredMetric}
+                          onChange={(e) => handleObservationChange(idx, "measuredMetric", e.target.value)}
+                          onPaste={handlePreventPaste}
+                          className="w-full px-2.5 py-2 rounded-lg bg-white/85 dark:bg-slate-950/60 border border-amber-500/20 text-slate-800 dark:text-amber-100/95 font-medium text-xs sm:text-[13px] focus:outline-none focus:border-amber-500 leading-relaxed"
+                          placeholder="Metrik terukur..."
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

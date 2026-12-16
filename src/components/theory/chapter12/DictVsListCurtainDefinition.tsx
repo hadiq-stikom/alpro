@@ -307,7 +307,7 @@ export default function DictVsListCurtainDefinition() {
                 </div>
                 <div className="space-y-1">
                   <div className="font-black text-emerald-900 dark:text-emerald-200">
-                    Set &#123;a, b&#125; (25%)
+                    Set &#123;a, b&#125;
                   </div>
                   <p className="text-slate-700 dark:text-slate-300 font-medium leading-relaxed">
                     <strong>Himpunan Unik Tanpa Indeks.</strong> Anti-duplikat otomatis &amp; mendukung Diagram Venn.
@@ -321,7 +321,7 @@ export default function DictVsListCurtainDefinition() {
                 </div>
                 <div className="space-y-1">
                   <div className="font-black text-indigo-900 dark:text-indigo-200">
-                    Dictionary &#123;k: v&#125; (75%)
+                    Dictionary &#123;k: v&#125;
                   </div>
                   <p className="text-slate-700 dark:text-slate-300 font-medium leading-relaxed">
                     <strong>Akses via Label Key Bermakna.</strong> Pasangan Key-Value unik, cepat <code className="font-mono">O(1)</code>, &amp; siap JSON.
@@ -484,7 +484,7 @@ export default function DictVsListCurtainDefinition() {
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                         }`}
                       >
-                        Dictionary (75%)
+                        Dictionary
                       </button>
                       <button
                         type="button"
@@ -498,7 +498,7 @@ export default function DictVsListCurtainDefinition() {
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                         }`}
                       >
-                        Set Unik (25%)
+                        Set Unik
                       </button>
                     </div>
                   </div>

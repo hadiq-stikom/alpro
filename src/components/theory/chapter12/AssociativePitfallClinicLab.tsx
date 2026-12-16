@@ -221,7 +221,7 @@ export default function AssociativePitfallClinicLab() {
               <>
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" />
                 <span>
-                  Tuple bersifat <strong>immutable (stabil)</strong> sehingga nilai <em>hash</em>-nya tetap! Itulah salah satu kegunaan strategis Tuple (25% Bab 11) sebagai kunci Dictionary/Set.
+                  Tuple bersifat <strong>immutable (stabil)</strong> sehingga nilai <em>hash</em>-nya tetap! Itulah salah satu kegunaan strategis Tuple sebagai kunci Dictionary/Set.
                 </span>
               </>
             )}

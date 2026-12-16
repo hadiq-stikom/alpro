@@ -20,6 +20,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import DictVsListCurtainDefinition from './chapter12/DictVsListCurtainDefinition';
 import AnimatedAssociativeDefinition from './chapter12/AnimatedAssociativeDefinition';
 import SetVennDeduplicatorLab from './chapter12/SetVennDeduplicatorLab';
+import DictAndObjectAnatomyVisual from './chapter12/DictAndObjectAnatomyVisual';
 import DictCrudAndSafeGetLab from './chapter12/DictCrudAndSafeGetLab';
 import ListOfDictsDatabaseLab from './chapter12/ListOfDictsDatabaseLab';
 import AssocSearchRepresentationMatrix from './chapter12/AssocSearchRepresentationMatrix';
@@ -44,10 +45,10 @@ export default function Pertemuan12() {
           Struktur Data Asosiatif (Dictionary &amp; Set)
         </h1>
         <p className="text-lg md:text-xl text-slate-700 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed">
-          Berpindah dari nomor indeks kaku menuju pengalamatan kata kunci semantik yang cepat <code className="font-mono font-bold">O(1)</code>. Kuasai porsi khusus{' '}
-          <code className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono font-bold text-emerald-700 dark:text-emerald-300">Set (25%)</code>{' '}
-          untuk deduplikasi &amp; Diagram Venn, serta dominasi{' '}
-          <code className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono font-bold text-indigo-700 dark:text-indigo-300">Dictionary (75%)</code>{' '}
+          Berpindah dari nomor indeks kaku menuju pengalamatan kata kunci semantik yang cepat <code className="font-mono font-bold">O(1)</code>. Kuasai{' '}
+          <code className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono font-bold text-emerald-700 dark:text-emerald-300">Set</code>{' '}
+          untuk deduplikasi &amp; Diagram Venn, serta{' '}
+          <code className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono font-bold text-indigo-700 dark:text-indigo-300">Dictionary</code>{' '}
           hingga klimaks tabel <strong>List of Dictionaries</strong> siap JSON.
         </p>
 
@@ -79,7 +80,7 @@ export default function Pertemuan12() {
       </header>
 
       {/* ═══════════════════════════════════════════════════════════════════════ */}
-      {/* SUB-BAB 1: HAKIKAT ASOSIATIF (DICTIONARY 75% VS SET 25%)                */}
+      {/* SUB-BAB 1: HAKIKAT ASOSIATIF (DICTIONARY VS SET)                       */}
       {/* ═══════════════════════════════════════════════════════════════════════ */}
       <div className={`border border-border/60 rounded-2xl bg-secondary/5 shadow-xs transition-all hover:border-indigo-500/40 ${isOpen1 ? 'overflow-visible' : 'overflow-hidden'}`}>
         <button
@@ -96,7 +97,7 @@ export default function Pertemuan12() {
             </h2>
             <div className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 font-semibold">
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>Capaian: Memahami pasangan Key-Value, mekanisme Hash Table O(1), serta pembeda List, Set (25%), dan Dictionary (75%).</span>
+              <span>Capaian: Memahami pasangan Key-Value, mekanisme Hash Table O(1), serta pembeda List, Set, dan Dictionary.</span>
             </div>
           </div>
           <div className={`p-2 rounded-full bg-secondary/80 text-muted-foreground transition-transform duration-300 shrink-0 ${isOpen1 ? 'rotate-180 bg-indigo-500/20 text-indigo-700 dark:text-indigo-300' : 'group-hover:bg-secondary'}`}>
@@ -119,11 +120,11 @@ export default function Pertemuan12() {
               {/* 4 Kartu Flip 2D Zoom 1.2x & Hash Mapping Visualizer */}
               <AnimatedAssociativeDefinition />
 
-              {/* Peta Pembagian Porsi Materi Bab 12 */}
+              {/* Peta Konsep Set & Dictionary Bab 12 */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium">
                 <div className="p-4 rounded-xl bg-card border border-emerald-500/30 space-y-1.5">
                   <div className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center justify-between">
-                    <span>Porsi Khusus (25%): Set Himpunan Unik</span>
+                    <span>Set: Himpunan Elemen Unik</span>
                     <span className="font-mono px-2 py-0.5 rounded bg-emerald-500/15">&#123; a, b, c &#125;</span>
                   </div>
                   <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -133,7 +134,7 @@ export default function Pertemuan12() {
 
                 <div className="p-4 rounded-xl bg-card border border-indigo-500/30 space-y-1.5">
                   <div className="font-bold text-indigo-700 dark:text-indigo-400 flex items-center justify-between">
-                    <span>Porsi Dominan (75%): Dictionary / Object</span>
+                    <span>Dictionary / Object: Pemetaan Key-Value</span>
                     <span className="font-mono px-2 py-0.5 rounded bg-indigo-500/15">&#123; key: val &#125;</span>
                   </div>
                   <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -147,7 +148,7 @@ export default function Pertemuan12() {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════════ */}
-      {/* SUB-BAB 2: HIMPUNAN UNIK SET (25%) — DEDUPLIKASI & DIAGRAM VENN         */}
+      {/* SUB-BAB 2: HIMPUNAN UNIK SET — DEDUPLIKASI & DIAGRAM VENN               */}
       {/* ═══════════════════════════════════════════════════════════════════════ */}
       <div className={`border border-border/60 rounded-2xl bg-secondary/5 shadow-xs transition-all hover:border-emerald-500/40 ${isOpen2 ? 'overflow-visible' : 'overflow-hidden'}`}>
         <button
@@ -160,7 +161,7 @@ export default function Pertemuan12() {
               <span className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
                 <Fingerprint className="w-6 h-6 md:w-7 md:h-7" />
               </span>
-              <span>2. Himpunan Unik Set (25%): Deduplikasi Instan &amp; Operasi Diagram Venn</span>
+              <span>2. Himpunan Unik Set: Deduplikasi Instan &amp; Operasi Diagram Venn</span>
             </h2>
             <div className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 font-semibold">
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -179,7 +180,7 @@ export default function Pertemuan12() {
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="p-6 md:p-8 border-t border-border/60 space-y-6 text-base leading-relaxed text-slate-700 dark:text-slate-300"
+              className="p-6 md:p-8 border-t border-border/60 space-y-6 text-base leading-relaxed text-slate-700 dark:text-slate-300 overflow-visible"
             >
               <p>
                 Dalam pengolahan data nyata (misalnya log pengunjung, daftar email pendaftar, atau tag artikel), data duplikat sering muncul. Daripada memeriksa satu per satu dengan perulangan bersarang (<code className="font-mono font-bold">O(n&sup2;)</code>), struktur data <strong>Set</strong> menyaring nilai kembar secara otomatis di tingkat mesin!
@@ -239,7 +240,7 @@ export default function Pertemuan12() {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════════ */}
-      {/* SUB-BAB 3: DOMINASI DICTIONARY (75%) — CRUD, .get(), & TRAVERSAL       */}
+      {/* SUB-BAB 3: DICTIONARY (KAMUS DATA) — CRUD, .get(), & TRAVERSAL         */}
       {/* ═══════════════════════════════════════════════════════════════════════ */}
       <div className={`border border-border/60 rounded-2xl bg-secondary/5 shadow-xs transition-all hover:border-indigo-500/40 ${isOpen3 ? 'overflow-visible' : 'overflow-hidden'}`}>
         <button
@@ -252,7 +253,7 @@ export default function Pertemuan12() {
               <span className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
                 <KeyRound className="w-6 h-6 md:w-7 md:h-7" />
               </span>
-              <span>3. Dominasi Dictionary (75%): Manipulasi Key-Value, Safe .get(), &amp; Traversal</span>
+              <span>3. Dictionary (Kamus Data): Manipulasi Key-Value, Safe .get(), &amp; Traversal</span>
             </h2>
             <div className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 font-semibold">
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -271,11 +272,14 @@ export default function Pertemuan12() {
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="p-6 md:p-8 border-t border-border/60 space-y-6 text-base leading-relaxed text-slate-700 dark:text-slate-300"
+              className="p-6 md:p-8 border-t border-border/60 space-y-6 text-base leading-relaxed text-slate-700 dark:text-slate-300 overflow-visible"
             >
               <p>
-                Setiap kunci pada <strong>Dictionary</strong> memetakan tepat satu nilai. Seperti halnya pada List, perhatikan dengan cermat <strong>posisi kamus di kiri atau kanan tanda <code className="font-mono font-bold">=</code></strong> agar operasi Baca tidak tertukar dengan Tambah/Ubah!
+                Setiap kunci pada <strong>Dictionary</strong> (Python) atau <strong>Object</strong> (JavaScript) memetakan tepat satu nilai. Perhatikan bentuk penulisan keduanya beserta pembedaan mana <strong>Key (Kunci)</strong> dan mana <strong>Value (Nilai)</strong> berikut, lalu cermati <strong>posisi kamus di kiri atau kanan tanda <code className="font-mono font-bold">=</code></strong> agar operasi Baca tidak tertukar dengan Tambah/Ubah!
               </p>
+
+              {/* Representasi Visual Gamblang Dictionary (Python) vs Object (JS): Key vs Value */}
+              <DictAndObjectAnatomyVisual />
 
               {/* Tabel Ringkas Operasi CRUD Dictionary (Terpisah Tegas Baca vs Ubah!) */}
               <div className="overflow-x-auto rounded-2xl border border-border bg-card">
@@ -407,7 +411,7 @@ export default function Pertemuan12() {
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="p-6 md:p-8 border-t border-border/60 space-y-6 text-base leading-relaxed text-slate-700 dark:text-slate-300"
+              className="p-6 md:p-8 border-t border-border/60 space-y-6 text-base leading-relaxed text-slate-700 dark:text-slate-300 overflow-visible"
             >
               <p>
                 Dalam aplikasi dunia nyata (e-commerce, SIAKAD kampus, atau REST API JSON), data tidak pernah berdiri sebagai satu record saja melainkan <strong>daftar dari banyak record</strong>. Di sinilah kekuatan <strong>Bab 11 (List)</strong> dan <strong>Bab 12 (Dictionary)</strong> bersatu membentuk <strong>List of Dictionaries</strong>: List menyusun baris-baris rekaman secara berurutan (<code className="font-mono font-bold">[0], [1], ...</code>), sedangkan tiap Dictionary memberi nama kolom bermakna (<code className="font-mono font-bold">&quot;nim&quot;, &quot;nama&quot;, &quot;ipk&quot;</code>).
@@ -456,7 +460,7 @@ export default function Pertemuan12() {
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="p-6 md:p-8 border-t border-border/60 space-y-6 text-base leading-relaxed text-slate-700 dark:text-slate-300"
+              className="p-6 md:p-8 border-t border-border/60 space-y-6 text-base leading-relaxed text-slate-700 dark:text-slate-300 overflow-visible"
             >
               <p>
                 Meskipun praktis, penggunaan Dictionary dan Set menyimpan tiga jebakan klasik: <strong>kunci yang belum terdaftar (<code className="font-mono">KeyError</code> / <code className="font-mono">undefined</code>)</strong>, pemakaian tipe <em>mutable</em> seperti List sebagai kunci (<code className="font-mono">TypeError: unhashable type</code>), serta efek <strong>Shallow Copy</strong> saat kamus menyimpan List bersarang di dalamnya.

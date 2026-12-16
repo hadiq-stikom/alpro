@@ -813,7 +813,7 @@ export const ESSAY_BANK: EssayQuestion[] = [
   {
     id: 'm12-essay-2',
     meetingId: 12,
-    text: 'Selain Dictionary, kita mengenal struktur data himpunan Set (25% materi) untuk menyaring data kembar dan menganalisis irisan kelompok data.\n\n(A) Diberikan daftar kehadiran dengan data ganda: hadir = ["Andi", "Budi", "Andi", "Citra", "Budi"]. Bagaimana cara membuang seluruh duplikat secara instan di Python atau JavaScript menggunakan Set? Apa yang terjadi jika programmer mencoba mengakses elemen pertama dengan sintaks set_hadir[0], dan mengapa demikian?\n(B) Diketahui himpunan kelas_a = {"Andi", "Budi", "Citra", "Dina"} dan kelas_b = {"Citra", "Dina", "Eka"}. Sebutkan anggota hasil dari operasi (1) kelas_a & kelas_b (Intersection), (2) kelas_a - kelas_b (Difference), dan (3) kelas_a | kelas_b (Union)!',
+    text: 'Selain Dictionary, kita mengenal struktur data himpunan Set untuk menyaring data kembar dan menganalisis irisan kelompok data.\n\n(A) Diberikan daftar kehadiran dengan data ganda: hadir = ["Andi", "Budi", "Andi", "Citra", "Budi"]. Bagaimana cara membuang seluruh duplikat secara instan di Python atau JavaScript menggunakan Set? Apa yang terjadi jika programmer mencoba mengakses elemen pertama dengan sintaks set_hadir[0], dan mengapa demikian?\n(B) Diketahui himpunan kelas_a = {"Andi", "Budi", "Citra", "Dina"} dan kelas_b = {"Citra", "Dina", "Eka"}. Sebutkan anggota hasil dari operasi (1) kelas_a & kelas_b (Intersection), (2) kelas_a - kelas_b (Difference), dan (3) kelas_a | kelas_b (Union)!',
     timeLimit: 300,
     rubric: `
       Kriteria Penilaian (0-100):

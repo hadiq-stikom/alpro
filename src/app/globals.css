@@ -116,12 +116,15 @@ code, pre, kbd, samp, .font-mono, [class*="font-mono"] {
   word-wrap: normal !important;
 }
 
-/* Anti-blur rendering: pastikan teks dan elemen vector tetap tajam (crisp vector font hinting) saat di-zoom 1.2x */
+/* Anti-blur rendering: pastikan teks dan elemen vector tetap tajam (crisp vector font hinting) saat di-zoom */
 [class*="hover:scale-"],
 [class*="group-hover:scale-"] {
   -webkit-font-smoothing: antialiased !important;
   -moz-osx-font-smoothing: grayscale !important;
   text-rendering: optimizeLegibility !important;
+}
+
+:where([class*="hover:scale-"], [class*="group-hover:scale-"]) {
   transform-origin: center center;
 }
 

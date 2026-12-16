@@ -160,8 +160,8 @@ Berdasarkan telaah empiris pedagogis dan keselarasan teknologi rekayasa perangka
   - Porsi Dominan **75% List**: Manipulasi CRUD (*append, insert, pop, remove, update*), *slicing*, algoritma agregasi & *Linear Search*.
   - Porsi Khusus **25% Tuple**: Integritas data (*immutability vault*), koordinat/rekaman paten, dan *tuple unpacking*.
 - **Pertemuan 12**: Struktur Data Asosiatif & Himpunan (Dictionary & Set) —
-  - Porsi Khusus **25% Set**: Deduplikasi instan (`list(set(data))`), pencarian cepat $O(1)$, operasi diagram Venn.
-  - Porsi Dominan **75% Dictionary**: Pasangan *Key-Value*, aturan kunci unik, metode `.get()`, `.items()`.
+  - **Set**: Deduplikasi instan (`list(set(data))`), pencarian cepat $O(1)$, operasi diagram Venn.
+  - **Dictionary**: Pasangan *Key-Value*, aturan kunci unik, metode `.get()`, `.items()`.
   - **Puncak Pembelajaran: List of Dictionaries**: Representasi tabel mini-database (rekaman data dunia nyata/JSON ready), penelusuran display dan filtering dengan `if`.
 - **Pertemuan 13**: Fungsi Dasar & Top-Down Design —
   - *Aturan Mutlak*: **Belum ada parameter dan belum ada return value**.

@@ -89,7 +89,7 @@ const ALL_MEETINGS: MeetingInfo[] = [
   { id: 9, title: "Dasar Perulangan (FOR & WHILE Loop)", subtitle: "Iterasi terhitung (range), iterasi terkondisi, dan akumulator data", status: 'ready' },
   { id: 10, title: "Perulangan Bersarang (Nested Loop)", subtitle: "Iterasi multi-dimensi, pemetaan baris-kolom, dan pembangkit pola visual", status: 'ready' },
   { id: 11, title: "Struktur Data Berurutan (List & Tuple)", subtitle: "Urutan terindeks, mutabilitas dinamis (75%), dan proteksi immutabilitas tuple (25%)", status: 'ready' },
-  { id: 12, title: "Struktur Data Asosiatif (Dictionary & Set)", subtitle: "Pasangan Key-Value (75%), himpunan unik Set (25%), dan tabel List of Dictionaries", status: 'ready' },
+  { id: 12, title: "Struktur Data Asosiatif (Dictionary & Set)", subtitle: "Pasangan Key-Value Dictionary, himpunan unik Set, dan tabel List of Dictionaries", status: 'ready' },
   { id: 13, title: "Fungsi Dasar & Top-Down Design", subtitle: "Dekomposisi modular tanpa parameter/return, dan simbol Predefined Process", status: 'ready' },
   { id: 14, title: "Fungsi Lanjutan (Parameter & Return Value)", subtitle: "Parameter passing (posisi, keyword, default), scope lokal vs global, dan nilai balik", status: 'upcoming' },
   { id: 15, title: "Penanganan Galat & Teknik Debugging", subtitle: "Taksonomi Syntax, Runtime & Logic error, try-except defensif, dan tracing bug", status: 'upcoming' },

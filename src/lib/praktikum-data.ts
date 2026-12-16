@@ -670,8 +670,8 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
           relatedScenarios: "Skenario Uji #5 & #6",
           keyTerms: ["Variable Swapping", "Temporary Variable", "Atomic Unpack", "Data Overwrite"],
           syntaxExample: "a, b = b, a  # Pythonic Swap  vs  temp = a; a = b; b = temp  # Classic Swap",
-          leadSentence: "Menukar nilai dua variabel membutuhkan perantara variabel sementara (temp) atau mekanisme atomic unpacking tuple (a, b = b, a) untuk mencegah penimpaan destruktif nilai awal di RAM.",
-          desc: "Menukar nilai dua variabel a dan b tidak dapat dilakukan dengan baris sekuensial ceroboh a = b; b = a. Pada baris pertama, nilai asli a langsung tertimpa oleh nilai b di RAM, sehingga pada baris kedua nilai b diisi oleh salinan dirinya sendiri (nilai asli a musnah). Cara klasik adalah menggunakan variabel sementara temp = a; a = b; b = temp. Pada bahasa modern seperti Python, mekanisme atomic tuple unpacking a, b = b, a mengevaluasi sisi kanan ke dalam memori sementara sebelum menugaskannya serentak ke sisi kiri.",
+          leadSentence: "Menukar nilai dua variabel membutuhkan perantara variabel sementara (temp) atau mekanisme penugasan simultan (simultaneous assignment: a, b = b, a) untuk mencegah penimpaan destruktif nilai awal di RAM.",
+          desc: "Menukar nilai dua variabel a dan b tidak dapat dilakukan dengan baris sekuensial ceroboh a = b; b = a. Pada baris pertama, nilai asli a langsung tertimpa oleh nilai b di RAM, sehingga pada baris kedua nilai b diisi oleh salinan dirinya sendiri (nilai asli a musnah). Cara klasik adalah menggunakan variabel sementara temp = a; a = b; b = temp. Pada bahasa modern seperti Python, mekanisme penugasan simultan (simultaneous assignment) a, b = b, a mengevaluasi sisi kanan ke dalam register sementara sebelum menugaskannya serentak ke sisi kiri.",
           keyPoints: [
             {
               label: "Jebakan Destructive Overwrite",
@@ -684,13 +684,13 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
               code: "temp = a; a = b; b = temp"
             },
             {
-              label: "Atomic Tuple Unpacking",
-              detail: "Mekanisme canggih Python mengevaluasi tuple (b, a) di memori internal sebelum assign simultan.",
+              label: "Penugasan Simultan (Simultaneous Swap)",
+              detail: "Python mengevaluasi nilai sisi kanan (b, a) di memori internal terlebih dahulu sebelum memperbarui kedua variabel serentak.",
               code: "a, b = b, a"
             },
             {
               label: "Efisiensi Siklus Instruksi",
-              detail: "Atomic unpacking lebih ringkas dan menghilangkan kebutuhan alokasi variabel sementara manual.",
+              detail: "Penugasan simultan lebih ringkas dan menghilangkan kebutuhan alokasi variabel sementara manual.",
               badge: "Pythonic"
             }
           ],
@@ -775,9 +775,9 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       {
         no: 5,
         phase: "Eksperimen",
-        title: "Uji Kasus 4: Penukaran Nilai Destruktif vs Atomic Swapping",
-        instruction: "Buktikan kerusakan data pada algoritma swap naif (a = b; b = a) dan bandingkan dengan atomic tuple unpack (a, b = b, a).",
-        codeSnippet: "# Penukaran nilai menggunakan tuple unpacking\na = 5\nb = 9\na, b = b, a\nprint(a, b)",
+        title: "Uji Kasus 4: Penukaran Nilai Destruktif vs Penugasan Simultan",
+        instruction: "Buktikan kerusakan data pada algoritma swap naif (a = b; b = a) dan bandingkan dengan penugasan simultan (a, b = b, a).",
+        codeSnippet: "# Penukaran nilai menggunakan penugasan simultan\na = 5\nb = 9\na, b = b, a\nprint(a, b)",
         scenarioRef: "Skenario #5 & #6"
       },
       {
@@ -851,11 +851,11 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
       },
       {
         no: 6,
-        scenario: "Penukaran Nilai Atomic (Pythonic Tuple Swap)",
-        testInput: "# Atomic tuple swap menukar nilai tanpa kehilangan data\na = 5\nb = 9\na, b = b, a\nprint('a =', a, 'b =', b)",
+        scenario: "Penukaran Nilai Atomic (Simultaneous Swap)",
+        testInput: "# Simultaneous swap menukar nilai tanpa kehilangan data\na = 5\nb = 9\na, b = b, a\nprint('a =', a, 'b =', b)",
         expectedTheory: "Nilai bertukar sempurna (a = 9, b = 5)",
         actualOutput: "a = 9, b = 5",
-        measuredMetric: "Atomic unpacking tanpa temporary variable",
+        measuredMetric: "Penugasan simultan tanpa temporary variable",
         validationStatus: "Sesuai"
       },
       {
@@ -871,7 +871,7 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
     analisisPrompts: [
       "Berdasarkan hasil pengujian pada skenario 2, jelaskan secara arsitektural mengapa komputer tidak dapat memproses baris luas = p * l meskipun variabel p dan l dideklarasikan pada baris tepat di bawahnya!",
       "Analisis mengapa formula a + b / 2 menghasilkan nilai 20.0 dan bukan 15.0 pada skenario 3! Apa implikasinya terhadap kebenaran program keuangan jika programmer mengabaikan tanda kurung?",
-      "Jelaskan mengapa skenario 5 mengalami kegagalan penukaran nilai dan bagaimana mekanisme internal tuple unpacking pada skenario 6 mampu menukar nilai tanpa merusak data memori!"
+      "Jelaskan mengapa skenario 5 mengalami kegagalan penukaran nilai dan bagaimana mekanisme penugasan simultan pada skenario 6 mampu menukar nilai tanpa merusak data memori!"
     ],
     kesimpulanPrompts: [
       "Rumuskan kesimpulan ilmiah mengenai sifat deterministik eksekusi sekuensial dan pentingnya kepatuhan rantai dependensi data dalam rekayasa perangkat lunak!",
@@ -1588,6 +1588,730 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
   },
   {
     id: 5,
+    title: "Array / List (Struktur Data Sekuensial)",
+    subtitle: "Validasi Batas Indeks, Manipulasi CRUD & Slicing, Mutabilitas Memori, serta Linear Search Terstruktur",
+    focusValidation: "Validasi batas indeks (IndexError), manipulasi CRUD (append, insert, pop, remove), slicing sub-list, dan pencegahan aliasing bug.",
+    focusMeasurement: "Pengukuran pertumbuhan buffer RAM (sys.getsizeof), biaya shifting append O(1) vs insert(0) O(N), dan akses indeks O(1) vs Linear Search O(N).",
+    capaian: [
+      "Mampu memvalidasi pengalamatan indeks List (Zero-based & Negative indexing), memotong sub-list dengan teknik Slicing, serta mencegah crash IndexError.",
+      "Mampu melakukan manipulasi CRUD dinamis (append, insert, ubah elemen, pop, remove) dan mengukur perbedaan biaya pergeseran memori O(1) vs O(N).",
+      "Mampu membuktikan bahaya penugasan pointer (Aliasing Bug b = a) vs kloning mandiri (.copy() / [:]), serta menguji akses indeks O(1) terhadap Linear Search terstruktur SESE O(N)."
+    ],
+    dasarTeori: {
+      overview: "List (Array Dinamis) adalah struktur data berurutan yang menyimpan sekumpulan elemen secara terindeks dalam memori. Sesuai materi struktur data berurutan, pengelolaan List mencakup pengalamatan indeks (0-based & negatif), manipulasi CRUD dinamis (Create, Read, Update, Delete), teknik Slicing sub-list, pencarian Linear Search terstruktur, serta kewaspadaan terhadap dua jebakan memori RAM: pelanggaran batas indeks (IndexError) dan penugasan referensi pointer bersama (Aliasing Bug).",
+      leadParagraph: "Struktur data List (Array Dinamis) mengelompokkan koleksi nilai bertipe fleksibel dalam satu wadah berindeks kontigu di RAM, memungkinkan akses langsung O(1), manipulasi CRUD, serta pengirisan sub-list (slicing).",
+      fundamentalPillars: [
+        {
+          number: 1,
+          title: "Integritas Indeks Kontigu, CRUD Dinamis & Slicing",
+          desc: "Elemen List diakses lewat offset alamat berbasis nol [0..N-1] atau indeks negatif [-1]. Melewati batas memicu IndexError. Operasi penyisipan atau penghapusan di posisi awal/tengah memaksa pergeseran elemen di memori RAM.",
+          tag: "Indexing, CRUD & Slicing",
+          badge: "Pilar 1"
+        },
+        {
+          number: 2,
+          title: "Mutabilitas Objek, Aliasing Pointer & Efisiensi Akses",
+          desc: "List bersifat mutable (dapat diubah di tempat). Penugasan b = a hanya menyalin alamat pointer RAM sehingga mengubah b ikut merusak a; penyalinan aman wajib memakai .copy() atau slicing a[:].",
+          tag: "Mutability & Aliasing Bug",
+          badge: "Pilar 2"
+        }
+      ],
+      keyConceptsSummary: [
+        "Over-Allocation Buffer & sys.getsizeof()",
+        "Zero-Based, Negative Index & IndexError",
+        "Operasi CRUD (append, insert, pop, remove)",
+        "Teknik Slicing Sub-List (data[start:stop])",
+        "Pointer Aliasing (b = a) vs Clone (.copy())",
+        "Akses O(1) vs Linear Search SESE O(N)"
+      ],
+      points: [
+        {
+          title: "1. Arsitektur List Dinamis & Pertumbuhan Memori RAM (Over-allocation)",
+          category: "Struktur Data & RAM",
+          relatedScenarios: "Skenario Uji #1",
+          keyTerms: ["Dynamic Array", "sys.getsizeof()", "Over-allocation Buffer", "Amortized O(1)"],
+          syntaxExample: "angka = []; angka.append(10)  # Ukuran RAM bertambah dalam lonjakan buffer",
+          leadSentence: "List diimplementasikan sebagai wadah dinamis yang mencadangkan ruang memori ekstra (over-allocation) agar penambahan elemen lewat .append() berjalan cepat tanpa realokasi berulang.",
+          desc: "Di tingkat memori fisik, List menyimpan deretan pointer menuju objek elemennya. Agar interpreter tidak perlu menyalin seluruh data setiap kali .append() dipanggil, Python menerapkan strategi over-allocation: mencadangkan kapasitas ekstra (buffer cadangan) di RAM. Dengan sys.getsizeof(), mahasiswa dapat mengamati bahwa ukuran byte memori list melonjak bertahap (tetap sama selama buffer cadangan masih cukup).",
+          keyPoints: [
+            {
+              label: "Deretan Pointer Kontigu",
+              detail: "List menyimpan deretan penunjuk alamat yang merujuk ke objek data masing-masing di RAM.",
+              code: "PyListObject"
+            },
+            {
+              label: "Strategi Over-allocation",
+              detail: "Interpreter mencadangkan slot cadangan lebih besar daripada jumlah elemen aktif saat ini.",
+              badge: "Buffer Reserve"
+            },
+            {
+              label: "Kinerja Amortized O(1)",
+              detail: "Penambahan elemen di ujung lewat .append() berjalan instan rata-rata O(1).",
+              badge: "Amortized O(1)"
+            },
+            {
+              label: "Pengukuran Byte Fisik",
+              detail: "Gunakan fungsi sys.getsizeof(data) untuk membuktikan pertumbuhan kapasitas di memori.",
+              code: "sys.getsizeof(list)"
+            }
+          ],
+          labInsight: "Strategi over-allocation menjelaskan mengapa memanggil .append() di ujung List jauh lebih efisien daripada menyisipkan elemen di posisi depan."
+        },
+        {
+          title: "2. Pengindeksan Positif/Negatif, IndexError & Teknik Slicing Sub-List",
+          category: "Akses & Pengirisan",
+          relatedScenarios: "Skenario Uji #2 & #3",
+          keyTerms: ["Zero-Based Indexing", "Indeks Negatif", "IndexError", "Slicing [start:stop]"],
+          syntaxExample: "data = ['A', 'B', 'C', 'D', 'E']\nprint(data[-1])    # 'E' (ujung kanan)\nprint(data[1:4])   # ['B', 'C', 'D'] (indeks 4 eksklusif!)",
+          leadSentence: "Indeks dimulai dari 0 dari kiri dan -1 dari kanan (melampaui batas melempar IndexError), sedangkan slicing data[start:stop] menghasilkan salinan potongan list baru tanpa mengubah list asli.",
+          desc: "Elemen pertama List berada pada indeks 0 dan elemen terakhir pada N - 1 (atau -1 lewat indeks negatif Python). Mengakses indeks di luar rentang [0 s.d. N - 1] langsung memicu galat IndexError sebagai pengaman memori. Selain membaca 1 elemen, teknik Slicing data[start:stop:step] mengambil irisan beberapa elemen berurutan (indeks stop bersifat eksklusif / tidak ikut terbawa) sekaligus menciptakan list salinan baru yang independen.",
+          keyPoints: [
+            {
+              label: "Indeks Nol & Negatif",
+              detail: "data[0] mengambil elemen pertama; data[-1] mengambil elemen terakhir dari belakang.",
+              code: "data[0] / data[-1]"
+            },
+            {
+              label: "Pelanggaran Batas IndexError",
+              detail: "Membaca indeks >= len(data) memicu IndexError untuk mencegah pembacaan memori liar.",
+              code: "IndexError"
+            },
+            {
+              label: "Aturan Stop Eksklusif Slicing",
+              detail: "Pada data[1:4], indeks yang diambil adalah 1, 2, dan 3 (indeks 4 tidak disertakan).",
+              code: "data[start:stop]"
+            },
+            {
+              label: "Salinan Baru Independen",
+              detail: "Hasil slicing data[:] menciptakan objek list baru di RAM tanpa memutus atau mengubah list asal.",
+              badge: "Safe Slice Copy"
+            }
+          ],
+          labInsight: "Berbeda dengan akses tunggal data[99] yang memicu IndexError, slicing seperti data[1:99] di Python bersifat aman dan otomatis berhenti di elemen terakhir!"
+        },
+        {
+          title: "3. Manipulasi CRUD Dinamis & Biaya Shifting Memori (append vs insert/pop/remove)",
+          category: "Operasi & Kinerja",
+          relatedScenarios: "Skenario Uji #3 & #4",
+          keyTerms: ["CRUD List", "append() vs insert(0)", "Read vs Update", "pop() & remove()", "Shifting O(N)"],
+          syntaxExample: "val = data[0]       # Read (RHS)\ndata[0] = 99        # Update in-place (LHS)\ndata.insert(0, 50)  # Mahal O(N): seluruh elemen digeser kanan!",
+          leadSentence: "List mendukung manipulasi CRUD penuh: operasi di ujung (.append/.pop) berjalan instan O(1), sedangkan sisip/hapus di indeks awal (.insert(0)/.pop(0)) memaksa pergeseran seluruh elemen O(N).",
+          desc: "Operasi CRUD pada List membedakan arah assignment: membaca data[i] (sisi kanan '=') menyalin nilai tanpa mengubah list, sementara data[i] = val (sisi kiri '=') menimpa isi slot tersebut secara langsung O(1). Untuk menambah/menghapus ukuran list: .append(x) dan .pop() bekerja di ujung belakang dalam waktu O(1). Sebaliknya, .insert(0, x) dan .pop(0) atau .remove(x) memaksa prosesor menggeser seluruh elemen berikutnya di memori RAM satu per satu (Memory Shifting O(N)).",
+          keyPoints: [
+            {
+              label: "Create: append() vs insert()",
+              detail: "append(x) menaruh di ujung O(1); insert(i, x) menggeser elemen kanan sejauh O(N).",
+              code: "append() vs insert()"
+            },
+            {
+              label: "Read vs Update (Arah '=')",
+              detail: "val = data[i] membaca nilai; data[i] = val menimpa elemen pada loker indeks ke-i.",
+              badge: "RHS vs LHS"
+            },
+            {
+              label: "Delete: pop(i) vs remove(x)",
+              detail: "pop(i) menghapus berdasarkan posisi indeks; remove(x) mencari kecocokan nilai pertama lalu menggeser.",
+              code: "pop() / remove()"
+            },
+            {
+              label: "Biaya Shifting Memori O(N)",
+              detail: "Melakukan insert(0, x) ribuan kali jauh lebih lambat dibanding append(x) karena seluruh array terus digeser.",
+              badge: "Memory Shifting"
+            }
+          ],
+          labInsight: "Pada eksperimen Skenario #4, Anda akan mengukur langsung dengan modul time mengapa 10.000 kali insert(0) jauh lebih lambat daripada 10.000 kali append()!"
+        },
+        {
+          title: "4. Mutabilitas Objek & Jebakan Pointer Aliasing vs Kloning Mandiri",
+          category: "Integritas Objek RAM",
+          relatedScenarios: "Skenario Uji #5 & #6",
+          keyTerms: ["Mutable", "Pointer Aliasing", "id() Function", ".copy()", "Slicing Clone a[:]"],
+          syntaxExample: "b = a         # ALIASING BUG! Menunjuk ke alamat RAM yang sama!\nb = a.copy()  # AMAN! Kloning objek baru (atau b = a[:])",
+          leadSentence: "Penugasan b = a hanya menduplikasi pointer alamat RAM (aliasing), sehingga mengubah isi b akan merusak isi a; penyalinan aman wajib memakai .copy() atau slicing a[:].",
+          desc: "Karena List bersifat mutable (dapat diubah di tempat), instruksi b = a TIDAK menciptakan salinan baru di memori, melainkan hanya membuat label baru yang menunjuk ke alamat RAM yang persis sama (id(a) == id(b)). Ketika b[0] = 999 dijalankan, nilai a[0] ikut berubah drastis. Untuk menghasilkan salinan terpisah yang independen, gunakan b = a.copy() atau slicing b = a[:], sehingga id(a) != id(b).",
+          keyPoints: [
+            {
+              label: "Hakikat Aliasing Pointer",
+              detail: "Dua nama variabel merujuk ke satu wadah list fisik yang sama persis di RAM.",
+              code: "id(a) == id(b)"
+            },
+            {
+              label: "Pencemaran Data Silang",
+              detail: "Mutasi pada variabel salinan seketika mengubah isi list asli tanpa pesan error.",
+              badge: "Silent Mutation"
+            },
+            {
+              label: "Kloning Aman (.copy() / [:])",
+              detail: "Metode a.copy() atau irisan penuh a[:] mengalokasikan blok list baru yang terpisah.",
+              code: "b = a.copy()"
+            },
+            {
+              label: "Verifikasi Alamat Memori",
+              detail: "Fungsi built-in id() membuktikan apakah dua variabel berbagi alamat RAM atau terpisah.",
+              code: "id(a) != id(b)"
+            }
+          ],
+          labInsight: "Aliasing bug adalah jebakan klasik di balik layar saat menyalin daftar data sebelum memodifikasi isinya."
+        },
+        {
+          title: "5. Komparasi Akses Indeks O(1) vs Linear Search Terstruktur SESE O(N)",
+          category: "Algoritma Pencarian",
+          relatedScenarios: "Skenario Uji #7",
+          keyTerms: ["Akses Indeks O(1)", "Linear Search O(N)", "Pola SESE", "ditemukan == False"],
+          syntaxExample: "x = data[49999]  # O(1) instan!\nwhile i < len(data) and ditemukan == False: ...  # Linear Search O(N)",
+          leadSentence: "Membaca data via indeks data[k] berjalan konstan O(1), sedangkan mencari letak suatu nilai membutuhkan Linear Search terstruktur dari indeks 0 hingga ditemukan O(N).",
+          desc: "Ekspresi data[k] langsung menghitung alamat offset memori dalam 1 langkah konstan O(1). Sebaliknya, ketika kita belum tahu di indeks ke berapa sebuah nilai berada, algoritma harus melakukan Linear Search (Pencarian Beruntun). Sesuai kaidah pemrograman terstruktur (Single-Entry Single-Exit / SESE), pencarian linear memakai perulangan while dengan penanda boolean ramah kognitif (ditemukan == False) yang berhenti deterministik seketika saat nilai cocok atau akhir list tercapai, dengan biaya waktu linier O(N).",
+          keyPoints: [
+            {
+              label: "Akses Indeks Deterministik O(1)",
+              detail: "Mengambil data[49999] membutuhkan waktu instan yang sama dengan data[0].",
+              code: "data[k] -> O(1)"
+            },
+            {
+              label: "Linear Search Terstruktur (SESE)",
+              detail: "Menelusuri indeks 0, 1, 2... memakai while i < n and ditemukan == False tanpa break.",
+              code: "ditemukan == False"
+            },
+            {
+              label: "Skenario Terburuk (Worst Case O(N))",
+              detail: "Jika target di ujung paling belakang atau tidak ada, seluruh N elemen wajib diperiksa.",
+              badge: "Worst Case O(N)"
+            },
+            {
+              label: "Jembatan ke Pencarian Cepat",
+              detail: "Jika pencarian nilai kunci dilakukan ribuan kali, struktur asosiatif Dictionary (Modul 6) memberi kecepatan O(1).",
+              badge: "Preview Modul 6"
+            }
+          ],
+          labInsight: "Eksperimen ini membuktikan bahwa List unggul untuk akses berbasis urutan posisi indeks, sedangkan pencarian berbasis nilai pada List berskala linier O(N)."
+        }
+      ]
+    },
+    prosedurKerja: [
+      "Buka instrumen Workbench Laboratorium di bagian bawah atau interpreter Python Anda.",
+      "Lakukan Uji Kasus 1: Buat list kosong, tambahkan elemen bertahap memakai .append(), dan amati lonjakan ukuran byte RAM menggunakan sys.getsizeof().",
+      "Lakukan Uji Kasus 2: Uji pengalamatan indeks sah [0] dan [-1], lalu akses indeks di luar panjang list untuk memverifikasi kemunculan IndexError.",
+      "Lakukan Uji Kasus 3: Praktikkan operasi CRUD lengkap (append, insert, ubah data[i] = val, pop, remove) serta pemotongan Slicing data[1:4] dan pastikan data asli tetap utuh.",
+      "Lakukan Uji Kasus 4: Ukur dan bandingkan waktu eksekusi penambahan 10.000 elemen di ujung (.append()) melawan penyisipan di indeks awal (.insert(0, x)).",
+      "Lakukan Uji Kasus 5 & 6: Simulasikan Aliasing Bug (b = a) lalu bandingkan dengan kloning independen (b = a.copy()). Periksa perubahan isi dan nilai id(a) vs id(b).",
+      "Lakukan Uji Kasus 7: Bandingkan waktu akses indeks langsung data[49999] O(1) dengan algoritma Linear Search terstruktur SESE (while i < len(data) and ditemukan == False) pada 50.000 elemen.",
+      "Catat seluruh hasil pengukuran ke Tabel Pengamatan Bagian C, lalu susun Analisis (Bagian D) dan Kesimpulan (Bagian E)."
+    ],
+    prosedurSteps: [
+      {
+        no: 1,
+        phase: "Persiapan",
+        title: "Inisialisasi Lingkungan Uji List Dinamis",
+        instruction: "Siapkan Workbench dan aktifkan modul sys serta time untuk mengukur kapasitas byte RAM dan kecepatan eksekusi operasi List.",
+        target: "Helper Simulator"
+      },
+      {
+        no: 2,
+        phase: "Eksperimen",
+        title: "Uji Kasus 1: Pertumbuhan Memori Over-allocation (sys.getsizeof)",
+        instruction: "Tambahkan elemen berturut-turut dengan .append() dan amati kapasitas byte memori fisiknya.",
+        codeSnippet: "# Mengukur ukuran memori objek list saat elemen bertambah\nimport sys\nlst = []\nprint(f'Len 0: {sys.getsizeof(lst)} bytes')\nfor angka in [10, 20, 30, 40, 50]:\n    lst.append(angka)\n    print(f'Len {len(lst)}: {sys.getsizeof(lst)} bytes')",
+        scenarioRef: "Skenario #1"
+      },
+      {
+        no: 3,
+        phase: "Eksperimen",
+        title: "Uji Kasus 2: Batas Indeks Positif/Negatif & IndexError",
+        instruction: "Baca elemen depan huruf[0], belakang huruf[-1], lalu uji indeks di luar batas huruf[3].",
+        codeSnippet: "# Uji batas indeks depan, belakang, dan di luar rentang\nhuruf = ['A', 'B', 'C']\nprint('Depan [0]:', huruf[0])\nprint('Belakang [-1]:', huruf[-1])\ntry:\n    print(huruf[3])\nexcept IndexError as err:\n    print('IndexError tertangkap -', err)",
+        scenarioRef: "Skenario #2"
+      },
+      {
+        no: 4,
+        phase: "Eksperimen",
+        title: "Uji Kasus 3: Operasi CRUD Lengkap & Slicing Sub-List",
+        instruction: "Praktikkan append, insert, update data[i] = val, pop, remove, dan pemotongan irisan data[1:4].",
+        codeSnippet: "# Operasi CRUD dan Slicing pada List\ndata = [10, 20, 30, 40]\ndata.append(50)        # Create di ujung -> [10, 20, 30, 40, 50]\ndata.insert(1, 15)     # Create sisip indeks 1 -> [10, 15, 20, 30, 40, 50]\ndata[2] = 99           # Update indeks 2 -> [10, 15, 99, 30, 40, 50]\npopped = data.pop()    # Delete ujung\ndata.remove(15)        # Delete via nilai\npotongan = data[1:3]   # Slicing indeks 1 s.d sebelum 3\nprint('List Akhir:', data)\nprint('Hasil Slice [1:3]:', potongan, '| Dihapus:', popped)",
+        scenarioRef: "Skenario #3"
+      },
+      {
+        no: 5,
+        phase: "Eksperimen",
+        title: "Uji Kasus 4: Benchmark Biaya Shifting append() vs insert(0)",
+        instruction: "Bandingkan kecepatan pengisian 10.000 data dengan append() di ujung vs insert(0, i) di depan.",
+        codeSnippet: "# Komparasi biaya shifting append O(1) vs insert(0) O(N)\nimport time\nN = 10000\nt0 = time.time()\na = []\nfor i in range(N):\n    a.append(i)\nt_append = (time.time() - t0) * 1000\n\nt0 = time.time()\nb = []\nfor i in range(N):\n    b.insert(0, i)\nt_insert = (time.time() - t0) * 1000\nprint(f'append(): {t_append:.2f}ms | insert(0): {t_insert:.2f}ms')",
+        scenarioRef: "Skenario #4"
+      },
+      {
+        no: 6,
+        phase: "Eksperimen",
+        title: "Uji Kasus 5: Investigasi Bahaya Pointer Aliasing Bug (b = a)",
+        instruction: "Tugaskan b = a, mutasikan b[0] = 999, dan buktikan nilai a ikut berubah karena id() identik.",
+        codeSnippet: "# Pointer aliasing: b menunjuk ke alamat memori yang sama dengan a\na = [10, 20, 30]\nb = a\nb[0] = 999\nprint('Nilai a ikut rusak:', a)\nprint('id(a) == id(b):', id(a) == id(b))",
+        scenarioRef: "Skenario #5"
+      },
+      {
+        no: 7,
+        phase: "Eksperimen",
+        title: "Uji Kasus 6: Perbaikan Kloning Mandiri (.copy() & Slicing [:])",
+        instruction: "Salin list secara aman memakai b = a.copy() lalu buktikan a tetap utuh saat b diubah.",
+        codeSnippet: "# Kloning dengan .copy() membuat salinan list terpisah di RAM\na = [10, 20, 30]\nb = a.copy()\nb[0] = 999\nprint('Nilai a aman:', a, '| Nilai b:', b)\nprint('id berbeda:', id(a) != id(b))",
+        scenarioRef: "Skenario #6"
+      },
+      {
+        no: 8,
+        phase: "Eksperimen",
+        title: "Uji Kasus 7: Akses Indeks O(1) vs Linear Search Terstruktur SESE",
+        instruction: "Bandingkan waktu akses langsung data[49999] terhadap pencarian linear while terstruktur pada 50.000 elemen.",
+        codeSnippet: "# Komparasi akses indeks O(1) vs Linear Search SESE O(N)\nimport time\ndata = list(range(50000))\ntarget = 49999\nt0 = time.time()\nhasil = data[target]\nt_akses = (time.time() - t0) * 1000\n\nt0 = time.time()\ni = 0\nditemukan = False\nposisi = -1\nwhile i < len(data) and ditemukan == False:\n    if data[i] == target:\n        ditemukan = True\n        posisi = i\n    i += 1\nt_search = (time.time() - t0) * 1000\nprint(f'Akses O(1): {t_akses:.4f}ms | Linear Search SESE: {t_search:.3f}ms (idx={posisi})')",
+        scenarioRef: "Skenario #7"
+      },
+      {
+        no: 9,
+        phase: "Pencatatan",
+        title: "Pencatatan Metrik Memori, CRUD & Kecepatan Pencarian",
+        instruction: "Catat seluruh hasil byte kapasitas, waktu shifting, identitas pointer id(), dan waktu pencarian ke Tabel Bagian C.",
+        target: "Tabel Bagian C"
+      },
+      {
+        no: 10,
+        phase: "Sintesis",
+        title: "Analisis Pembahasan & Formulasi Kesimpulan",
+        instruction: "Susun uraian analisis struktur List pada Bagian D dan rumuskan kesimpulan pada Bagian E.",
+        target: "Bagian D & E"
+      }
+    ],
+    defaultObservations: [
+      {
+        no: 1,
+        scenario: "Pertumbuhan Memori Dynamic List (Over-allocation Buffer)",
+        testInput: "# Ukur lonjakan kapasitas RAM saat append berulang\nimport sys\nlst = []\nprint('Len 0:', sys.getsizeof(lst), 'byte')\nfor x in [10, 20, 30, 40, 50]:\n    lst.append(x)\n    print(f'Len {len(lst)}: {sys.getsizeof(lst)} byte')",
+        expectedTheory: "Ukuran byte tidak naik setiap elemen karena ada buffer cadangan",
+        actualOutput: "Ukuran bertahan di slot yang sama beberapa iterasi lalu melonjak bertahap",
+        measuredMetric: "Strategi over-allocation teramati",
+        validationStatus: "Sesuai"
+      },
+      {
+        no: 2,
+        scenario: "Pengujian Batas Indeks Positif/Negatif & IndexError",
+        testInput: "# Akses indeks 0, -1, dan pelanggaran indeks 3\ndata = ['A', 'B', 'C']\nprint('Depan:', data[0], '| Belakang:', data[-1])\ntry:\n    print(data[3])\nexcept IndexError as err:\n    print('IndexError tertangkap -', err)",
+        expectedTheory: "Indeks 0 -> 'A', -1 -> 'C', indeks 3 -> IndexError",
+        actualOutput: "Depan: A | Belakang: C \n IndexError tertangkap - list index out of range",
+        measuredMetric: "Proteksi batas memori 0..N-1 aktif",
+        validationStatus: "Sesuai"
+      },
+      {
+        no: 3,
+        scenario: "Operasi CRUD Lengkap (append, insert, pop, remove) & Slicing",
+        testInput: "# Uji CRUD dan pemotongan Slicing data[1:3]\ndata = [10, 20, 30, 40]\ndata.append(50)\ndata.insert(1, 15)\ndata[2] = 99\npopped = data.pop()\ndata.remove(15)\nslice_sub = data[1:3]\nprint('Akhir:', data, '| Slice [1:3]:', slice_sub)",
+        expectedTheory: "List akhir [10, 99, 30, 40], slice [99, 30] tanpa ubah data asli",
+        actualOutput: "Akhir: [10, 99, 30, 40] | Slice [1:3]: [99, 30]",
+        measuredMetric: "Operasi CRUD & Slicing (stop eksklusif) valid",
+        validationStatus: "Sesuai"
+      },
+      {
+        no: 4,
+        scenario: "Benchmark Biaya Shifting: append() O(1) vs insert(0) O(N)",
+        testInput: "# Bandingkan waktu append() vs insert(0) untuk 10.000 elemen\nimport time\nN = 10000\nt0 = time.time()\na = []\nfor i in range(N):\n    a.append(i)\nt_app = (time.time() - t0) * 1000\nt0 = time.time()\nb = []\nfor i in range(N):\n    b.insert(0, i)\nt_ins = (time.time() - t0) * 1000\nprint(f'append(): {t_app:.2f}ms | insert(0): {t_ins:.2f}ms')",
+        expectedTheory: "insert(0) jauh lebih lambat karena menggeser seluruh elemen",
+        actualOutput: "append(): ~1.5ms | insert(0): ~35ms (Puluhan kali lebih lambat)",
+        measuredMetric: "Dampak memory shifting O(N) terbukti",
+        validationStatus: "Sesuai"
+      },
+      {
+        no: 5,
+        scenario: "Eksperimen Pointer Aliasing Bug (b = a)",
+        testInput: "# b = a menyalin referensi alamat memori\na = [10, 20, 30]\nb = a\nb[0] = 999\nprint('a[0] =', a[0], '| id sama:', id(a) == id(b))",
+        expectedTheory: "Nilai a ikut berubah jadi 999 karena berbagi alamat RAM",
+        actualOutput: "a[0] = 999 | id sama: True",
+        measuredMetric: "Shared reference aliasing bug terdeteksi",
+        validationStatus: "Sesuai"
+      },
+      {
+        no: 6,
+        scenario: "Perbaikan Kloning Mandiri (b = a.copy())",
+        testInput: "# a.copy() membuat objek list baru di RAM\na = [10, 20, 30]\nb = a.copy()\nb[0] = 999\nprint('a =', a, '| b =', b, '| id beda:', id(a) != id(b))",
+        expectedTheory: "Nilai a tetap aman [10, 20, 30] pada blok RAM terpisah",
+        actualOutput: "a = [10, 20, 30] | b = [999, 20, 30] | id beda: True",
+        measuredMetric: "Isolasi salinan independen terverifikasi",
+        validationStatus: "Sesuai"
+      },
+      {
+        no: 7,
+        scenario: "Akses Indeks O(1) vs Linear Search Terstruktur SESE O(N)",
+        testInput: "# Bandingkan data[49999] vs while Linear Search pada 50.000 data\nimport time\ndata = list(range(50000))\ntarget = 49999\nt0 = time.time()\nhasil = data[target]\nt_akses = (time.time() - t0) * 1000\nt0 = time.time()\ni = 0\nditemukan = False\nwhile i < len(data) and ditemukan == False:\n    if data[i] == target:\n        ditemukan = True\n    i += 1\nt_search = (time.time() - t0) * 1000\nprint(f'Akses O(1): {t_akses:.4f}ms | Linear Search: {t_search:.3f}ms')",
+        expectedTheory: "Akses indeks instan O(1), Linear Search menelusuri 50.000 elemen",
+        actualOutput: "Akses O(1): ~0.0010ms | Linear Search: ~5-15ms",
+        measuredMetric: "Kesenjangan O(1) akses vs O(N) Linear Search",
+        validationStatus: "Sesuai"
+      }
+    ],
+    analisisPrompts: [
+      "Berdasarkan pengujian skenario 1, 3, dan 4, jelaskan mengapa alokasi byte memori List tidak bertambah setiap kali .append() dipanggil serta mengapa operasi .insert(0, i) jauh lebih lambat dibanding .append(i)!",
+      "Jelaskan secara mendalam penyebab terjadinya Aliasing Bug pada skenario 5 (b = a)! Mengapa mengubah b[0] merusak a[0], dan bagaimana metode .copy() atau slicing a[:] pada skenario 6 mengisolasi memori keduanya?",
+      "Analisis perbandingan hasil skenario 7 antara akses indeks langsung data[k] O(1) dan algoritma Linear Search terstruktur SESE O(N)! Mengapa struktur List tidak efisien jika sering dipakai untuk mencari posisi nilai pada ratusan ribu data?"
+    ],
+    kesimpulanPrompts: [
+      "Rumuskan kesimpulan ilmiah mengenai peran List sebagai struktur data berurutan yang mutable, aturan batas indeks & slicing, serta manajemen referensi objek di RAM!",
+      "Bagaimana pemahaman biaya operasi CRUD (O(1) vs shifting O(N)) dan kompleksitas Linear Search memandu pemilihan struktur data yang tepat dalam rekayasa perangkat lunak?"
+    ]
+  },
+  {
+    id: 6,
+    title: "Dictionary / Object (Struktur Asosiatif)",
+    subtitle: "Validasi Integritas Key-Value, Penanganan KeyError, dan Pembuktian Kecepatan Akses Hash O(1)",
+    focusValidation: "Validasi keunikan kunci (key uniqueness), aturan hashability (unhashable TypeError), dan mitigasi crash KeyError via .get().",
+    focusMeasurement: "Benchmarking empiris kecepatan pencarian langsung Hash Table O(1) Dictionary vs penelusuran O(N) List pada volume 100.000 record.",
+    capaian: [
+      "Mampu menguji dan memvalidasi integritas pemetaan pasangan kunci-nilai (Key-Value Integrity) dan aturan mutabilitas nilai versus immutability kunci (Hashability).",
+      "Mampu mengeliminasi risiko kegagalan sistem akibat KeyError menggunakan teknik akses defensif (Defensive Access via .get() dan in operator).",
+      "Mampu membuktikan secara empiris keunggulan efisiensi algoritma Hash Table berwaktu konstan O(1) pada Dictionary dibandingkan pencarian sekuensial O(N) pada List saat mengolah volume data masif."
+    ],
+    dasarTeori: {
+      overview: "Dictionary (Struktur Data Asosiatif / Hash Map) adalah struktur data tingkat lanjut yang mengorganisasikan data dalam pasangan Kunci-Nilai (Key-Value Pairs). Berbeda dengan array/list yang menggunakan nomor urut indeks angka (0, 1, 2...), dictionary menggunakan label kunci semantik bermakna. Pengelolaan dictionary dikendalikan oleh dua pilar fundamental: (1) mekanisme arsitektur Hash Table dan determinisme akses O(1) (Hash Table & O(1) Lookup) yang memungkinkan pencarian secepat kilat, serta (2) integritas kunci dan keamanan akses defensif (Key Integrity & Type Safety) untuk mencegah program tumbang akibat kunci tak ditemukan.",
+      leadParagraph: "Struktur data asosiatif (Dictionary / Hash Map) adalah puncak representasi data terstruktur dalam pemrograman modern. Menggunakan fungsi matematis Hash Function, kunci semantik diubah menjadi indeks numerik keranjang memori (bucket), memberikan kecepatan baca-tulis konstan O(1).",
+      fundamentalPillars: [
+        {
+          number: 1,
+          title: "Mekanisme Hash Table & Akses Deterministik O(1)",
+          desc: "Kunci dilewatkan ke fungsi hash untuk menghitung slot alamat memori secara instan. Menemukan data di antara 1.000.000 entri membutuhkan waktu yang sama persis seperti mencari di antara 10 entri, tanpa perlu menelusuri data satu demi satu.",
+          tag: "Hash Table & O(1) Lookup",
+          badge: "Pilar 1"
+        },
+        {
+          number: 2,
+          title: "Integritas Pemetaan Semantik & Defensive Key Access",
+          desc: "Kunci wajib bersifat unik dan tidak dapat diubah (immutable/hashable). Mengakses kunci yang tidak terdaftar lewat kurung siku dict[key] membangkitkan KeyError fatal; kode produksi wajib dilindungi metode defensif dict.get(key, default).",
+          tag: "Key Integrity & Type Safety",
+          badge: "Pilar 2"
+        }
+      ],
+      keyConceptsSummary: [
+        "Arsitektur Hash Map (Key-Value Bucket)",
+        "Key Uniqueness & Mutabilitas Nilai",
+        "Hashability Rule (Unhashable TypeError)",
+        "Crash KeyError vs Defensive .get()",
+        "Manipulasi CRUD Asosiatif di RAM",
+        "Empirical Speedup: O(1) Dict vs O(N) List"
+      ],
+      points: [
+        {
+          title: "1. Arsitektur Hash Table & Pemetaan Pasangan Kunci-Nilai (Key-Value)",
+          category: "Arsitektur Hash Map",
+          relatedScenarios: "Skenario Uji #1",
+          keyTerms: ["Hash Table", "Hash Function", "Key-Value Pair", "Hash Bucket", "Amortized O(1)"],
+          syntaxExample: "mahasiswa = {'nim': '1126102268', 'nama': 'Ahmad', 'ipk': 3.85}\nprint(mahasiswa['nama'])",
+          leadSentence: "Dictionary menyimpan data dalam pasangan kunci-nilai (key-value), di mana fungsi hash internal mengubah kunci menjadi indeks ember memori (bucket) untuk akses instan.",
+          desc: "Dalam kehidupan nyata, informasi diidentifikasi melalui label pengenal: nomor induk mahasiswa (NIM), nomor KTP, atau kode produk. Dictionary merepresentasikan relasi semantik ini. Saat sebuah pasangan key: value disimpan, interpreter melewatkan key ke fungsi matematis hash() untuk menghasilkan integer digest. Nilai digest ini dimodulo dengan kapasitas tabel untuk menentukan nomor keranjang memori (bucket) tempat nilai disimpan. Seluruh mekanisme ini berlangsung di balik layar, memberikan antarmuka semantik yang sangat ramah manusia.",
+          keyPoints: [
+            {
+              label: "Pemetaan Berlabel Semantik",
+              detail: "Data diakses lewat label bermakna kontekstual ('nama', 'harga'), bukan nomor indeks angka statis.",
+              code: "{key: value}"
+            },
+            {
+              label: "Fungsi Hash (Hash Function)",
+              detail: "Fungsi matematika deterministik yang memetakan objek kunci menjadi angka integer digest.",
+              code: "hash(key)"
+            },
+            {
+              label: "Ember Memori (Hash Bucket)",
+              detail: "Slot memori tempat pointer nilai disimpan berdasarkan kalkulasi digest kunci.",
+              badge: "Hash Bucket"
+            },
+            {
+              label: "Akses Super Cepat O(1)",
+              detail: "Pengambilan nilai berjalan dalam waktu konstan terlepas dari seberapa besar jumlah data.",
+              badge: "O(1) Lookup"
+            }
+          ],
+          labInsight: "Dictionary adalah fondasi format pertukaran data standar internet (JSON). Memahami dictionary berarti memahami bagaimana API web modern bertukar data antar server."
+        },
+        {
+          title: "2. Keunikan Kunci (Key Uniqueness) & Aturan Hashability (Immutable Keys)",
+          category: "Integritas Kunci",
+          relatedScenarios: "Skenario Uji #2 & #3",
+          keyTerms: ["Key Uniqueness", "Hashability", "Immutable Types", "TypeError: unhashable type"],
+          syntaxExample: "d = {'a': 1, 'a': 2}  # Key 'a' tertimpa jadi 2!\n# d[[1, 2]] = 'data'  -> TypeError: unhashable type: 'list'",
+          leadSentence: "Kunci dictionary wajib unik (duplikasi akan menimpa nilai lama) dan wajib bertipe data immutable (string, integer, float), sehingga list dilarang menjadi kunci.",
+          desc: "Dua aturan mutlak mengendalikan kunci dictionary: (1) Keunikan Kunci: Sebuah dictionary tidak boleh memiliki dua kunci yang sama. Jika programmer menugaskan nilai baru pada kunci yang sudah ada, nilai lama di memori akan ditimpa (overwritten) secara permanen. (2) Aturan Hashability: Hanya tipe data yang tidak dapat diubah (immutable) seperti integer, float, boolean, dan string yang diizinkan menjadi kunci. Tipe data mutable seperti List atau Dictionary dilarang keras menjadi kunci karena perubahannya akan merusak konsistensi nilai hash, memicu TypeError: unhashable type: 'list'.",
+          keyPoints: [
+            {
+              label: "Keunikan Kunci Mutlak",
+              detail: "Satu kunci hanya boleh merujuk ke tepat satu nilai; kunci duplikat menimpa nilai sebelumnya.",
+              badge: "Unique Key"
+            },
+            {
+              label: "Syarat Immutability Kunci",
+              detail: "Kunci wajib tidak dapat berubah selama siklus hidup program agar nilai hash-nya konsisten.",
+              code: "str, int, float"
+            },
+            {
+              label: "Jebakan Unhashable Type",
+              detail: "Mencoba memakai list [] sebagai kunci memicu TypeError: unhashable type: 'list'.",
+              code: "TypeError"
+            },
+            {
+              label: "Kebebasan Tipe Nilai (Values)",
+              detail: "Nilai (value) bebas bertipe data apapun: angka, string, list, bahkan dictionary bersarang lainnya.",
+              badge: "Flexible Value"
+            }
+          ],
+          labInsight: "Jika Anda membutuhkan kunci gabungan (misal koordinat X dan Y), gabungkan menjadi kunci bertipe string seperti f\"{x},{y}\" karena string bersifat immutable dan sah sebagai kunci hash!"
+        },
+        {
+          title: "3. Penanganan Akses Kunci: Crash KeyError vs Defensive Method .get()",
+          category: "Keamanan Runtime",
+          relatedScenarios: "Skenario Uji #4 & #5",
+          keyTerms: ["KeyError", "Subscript Operator []", ".get() Method", "Fallback Default Value", "Defensive Coding"],
+          syntaxExample: "email = user['email']  # BAHAYA! KeyError jika tidak ada!\nemail = user.get('email', 'Tidak Ada')  # AMAN! Mengembalikan fallback",
+          leadSentence: "Mengakses kunci tak terdaftar menggunakan kurung siku dict[key] melempar KeyError fatal dan mematikan program, sedangkan metode dict.get() mengembalikan nilai fallback yang aman.",
+          desc: "Dalam arsitektur perangkat lunak yang tangguh (robust software), penanganan ketiadaan data adalah keharusan. Operator subskrip dict['kunci'] mengasumsikan kunci pasti ada; jika kunci tersebut ternyata tidak terdaftar, interpreter melempar eksepsi KeyError dan mematikan proses runtime seketika. Untuk mencegah crash tak terduga, praktik industri mewajibkan penggunaan metode defensif dict.get(kunci, nilai_default). Jika kunci tidak ditemukan, metode .get() mengembalikan nilai bawaan yang aman (misalnya None atau string penjelas) tanpa menimbulkan crash.",
+          keyPoints: [
+            {
+              label: "Bahaya Crash KeyError",
+              detail: "Penggunaan tanda kurung siku [] tanpa verifikasi rentan mematikan aplikasi saat input pengguna tidak lengkap.",
+              code: "KeyError Trap"
+            },
+            {
+              label: "Metode Aman .get()",
+              detail: "Mengambil nilai jika ada; jika tidak ada, mengembalikan nilai cadangan tanpa melempar exception.",
+              code: "dict.get(key, default)"
+            },
+            {
+              label: "Pemeriksaan dengan Operator in",
+              detail: "Klausa if 'kunci' in dict memverifikasi keberadaan kunci dalam waktu konstan O(1) sebelum akses.",
+              code: "if key in dict:"
+            },
+            {
+              label: "Ketahanan Sistem Produksi",
+              detail: "Melindungi integrasi data eksternal (seperti respons REST API JSON) dari perubahan skema mendadak.",
+              badge: "Robustness"
+            }
+          ],
+          labInsight: "Di sistem backend perbankan dan e-commerce, kegagalan menangani KeyError adalah salah satu penyebab utama insiden aplikasi down saat menerima payload JSON yang tidak lengkap."
+        },
+        {
+          title: "4. Siklus Hidup CRUD Struktur Data Asosiatif di Memori RAM",
+          category: "Manipulasi Memori",
+          relatedScenarios: "Skenario Uji #6",
+          keyTerms: ["CRUD Operations", "dict[k] = v", "del dict[k]", "dict.pop()", "dict.update()"],
+          syntaxExample: "mhs['status'] = 'Aktif'  # Create/Update\ndel mhs['status']          # Delete dari RAM",
+          leadSentence: "Operasi CRUD (Create, Read, Update, Delete) pada dictionary memanipulasi pasangan kunci-nilai secara dinamis di memori RAM dengan efisiensi waktu konstan O(1).",
+          desc: "Dictionary adalah struktur data yang sepenuhnya dapat dimutasi (mutable). Operasi penambahan data (Create) dan pengubahan nilai (Update) menggunakan sintaks penugasan yang sama: dict[kunci] = nilai_baru. Jika kunci belum ada, slot baru dialokasikan; jika sudah ada, nilainya diperbarui. Operasi penghapusan (Delete) menggunakan pernyataan del dict[kunci] atau metode dict.pop(kunci, default), yang membebaskan slot keranjang memori kembali ke heap allocator.",
+          keyPoints: [
+            {
+              label: "Create / Insert Dinamis",
+              detail: "Menambahkan atribut data baru semudah menetapkan nilai pada label kunci baru.",
+              code: "dict[key] = val"
+            },
+            {
+              label: "In-Place Value Update",
+              detail: "Memperbarui nilai yang sudah ada di RAM tanpa perlu membuat dictionary baru.",
+              badge: "In-Place Update"
+            },
+            {
+              label: "Penghapusan Bersih (del & pop)",
+              detail: "del membuang kunci dari tabel; pop mengembalikan nilainya sembari menghapusnya.",
+              code: "del & pop()"
+            },
+            {
+              label: "Metode Iterasi Kunci-Nilai",
+              detail: "Gunakan .keys(), .values(), dan .items() untuk melintasi seluruh pasangan secara elegan.",
+              code: "for k, v in d.items():"
+            }
+          ],
+          labInsight: "Metode dict.pop(key, default) lebih disukai daripada del karena dapat menangkap nilai yang dihapus sekaligus menyediakan fallback jika kunci tidak ditemukan."
+        },
+        {
+          title: "5. Pembuktian Empiris: Kecepatan Hash Table O(1) Dictionary vs Pencarian O(N) List",
+          category: "Analisis Algoritma",
+          relatedScenarios: "Skenario Uji #7",
+          keyTerms: ["Hash Table O(1)", "Linear Search O(N)", "Big-O Empirical", "Benchmark Skalabilitas"],
+          syntaxExample: "ada = target in hash_dict  # O(1) < 0.001 ms!  vs  target in data_list  # O(N) lambat!",
+          leadSentence: "Pencarian pada Dictionary berjalan dalam waktu konstan O(1) berapapun ukuran data, sedangkan pada List waktu pencarian melonjak linier O(N), terbukti 1.000x lebih lambat pada 100.000 data.",
+          desc: "Inilah puncak alasan mengapa struktur data Dictionary diciptakan. Untuk mencari apakah suatu elemen ada di dalam List berisi 100.000 item, prosesor terpaksa menelusuri dari indeks ke-0 hingga indeks ke-99.999 satu per satu (Linear Search O(N)). Sebaliknya, pada Dictionary (Hash Table), kunci langsung dimasukkan ke fungsi hash matematis yang langsung menunjuk ke alamat ember memori tempat data berada, tanpa peduli apakah data berjumlah 10 atau 1.000.000 entri (O(1)). Uji laboratorium membuktikan pencarian Dictionary hingga 1.000–5.000 kali lebih cepat daripada List.",
+          keyPoints: [
+            {
+              label: "Waktu Konstan Hash O(1)",
+              detail: "Kecepatan pencarian tidak terpengaruh oleh penambahan volume data (grafik horizontal datar).",
+              code: "O(1) Constant"
+            },
+            {
+              label: "Waktu Linier List O(N)",
+              detail: "Waktu pencarian membengkak sebanding dengan jumlah data yang harus dilintasi.",
+              code: "O(N) Linear"
+            },
+            {
+              label: "Trade-off Memori vs Waktu",
+              detail: "Dictionary membutuhkan alokasi RAM lebih besar untuk tabel hash demi mendapatkan kecepatan pencarian instan.",
+              badge: "Space-Time Tradeoff"
+            },
+            {
+              label: "Pilar Sistem Skala Besar",
+              detail: "Algoritma pencarian database, routing web, dan caching memori semuanya berbasis hash map.",
+              badge: "Industry Standard"
+            }
+          ],
+          labInsight: "Eksperimen benchmarking ini adalah bukti konkret sains komputasi: pemilihan struktur data yang tepat dapat meningkatkan performa program ribuan kali lipat tanpa perlu mengganti prosesor komputer!"
+        }
+      ]
+    },
+    prosedurKerja: [
+      "Buka instrumen editor uji coba di layar praktikum atau gunakan interpreter Python.",
+      "Lakukan Uji Kasus 1: Buat dictionary data profil mahasiswa dengan atribut nim, nama, prodi, dan ipk. Akses setiap elemen via label kunci semantik.",
+      "Lakukan Uji Kasus 2: Uji aturan keunikan kunci: masukkan dua kunci identik 'status' dengan nilai berbeda. Amati penimpaan nilai lama di memori.",
+      "Lakukan Uji Kasus 3: Uji aturan Hashability: coba gunakan tipe data List [1, 2] sebagai kunci dictionary. Amati respons penolakan TypeError: unhashable type.",
+      "Lakukan Uji Kasus 4: Simulasikan crash KeyError dengan mengakses kunci 'alamat' yang tidak terdaftar menggunakan kurung siku [].",
+      "Lakukan Uji Kasus 5: Terapkan teknik defensif menggunakan metode .get('alamat', 'Data Belum Diisi'). Buktikan program tetap berjalan aman tanpa crash.",
+      "Lakukan Uji Kasus 6: Lakukan operasi CRUD lengkap (tambah hobi, ubah ipk, hapus status via .pop()) dan amati perubahan state RAM.",
+      "Lakukan Uji Kasus 7: Lakukan benchmarking pencarian nilai target pada 100.000 entri: ukur waktu pencarian Dictionary O(1) vs List O(N). Catat rasio kecepatannya.",
+      "Catat seluruh hasil pengamatan aktual ke dalam Tabel Pengamatan Bagian C.",
+      "Susun uraian analisis mendalam pada Bagian D dan rumuskan kesimpulan akhir pada Bagian E."
+    ],
+    prosedurSteps: [
+      {
+        no: 1,
+        phase: "Persiapan",
+        title: "Inisialisasi Lingkungan Uji Struktur Asosiatif",
+        instruction: "Siapkan modul pengujian dan aktifkan pengukur waktu eksekusi presisi tinggi (modul time).",
+        target: "Helper Simulator"
+      },
+      {
+        no: 2,
+        phase: "Eksperimen",
+        title: "Uji Kasus 1 & 2: Pemetaan Kunci Semantik & Penimpaan Kunci Duplikat",
+        instruction: "Buat dictionary mahasiswa dan uji penimpaan kunci identik pada atribut 'ipk'.",
+        codeSnippet: "# Pemetaan kunci-nilai dan penimpaan nilai kunci yang sama\nmhs = {'nim': '1126102268', 'nama': 'Ahmad', 'ipk': 3.50}\nmhs['ipk'] = 3.85\nprint(mhs)",
+        scenarioRef: "Skenario #1 & #2"
+      },
+      {
+        no: 3,
+        phase: "Eksperimen",
+        title: "Uji Kasus 3: Pembuktian Aturan Hashability (Penolakan List Sebagai Kunci)",
+        instruction: "Coba deklarasikan dictionary dengan kunci bertipe mutable list. Amati kemunculan TypeError.",
+        codeSnippet: "# List bersifat mutable sehingga ditolak sebagai kunci dictionary\ntry:\n    d = {[1, 2]: 'Koordinat'}\nexcept TypeError as e:\n    print('Ditolak:', e)",
+        scenarioRef: "Skenario #3"
+      },
+      {
+        no: 4,
+        phase: "Eksperimen",
+        title: "Uji Kasus 4: Investigasi Crash Fatal KeyError",
+        instruction: "Akses kunci yang tidak terdaftar menggunakan kurung siku mhs['beasiswa']. Amati terminasi crash akibat KeyError.",
+        codeSnippet: "# Mengakses kunci belum ada dengan [] memicu KeyError\nmhs = {'nama': 'Ahmad'}\ntry:\n    print(mhs['beasiswa'])\nexcept KeyError as e:\n    print('Crash Tertangkap:', e)",
+        scenarioRef: "Skenario #4"
+      },
+      {
+        no: 5,
+        phase: "Eksperimen",
+        title: "Uji Kasus 5: Penerapan Metode Defensif .get() dengan Fallback",
+        instruction: "Ambil data kunci yang sama menggunakan metode .get() dengan nilai cadangan 'Tidak Menerima'.",
+        codeSnippet: "# Akses aman memakai .get() dengan nilai cadangan\nmhs = {'nama': 'Ahmad'}\nstatus = mhs.get('beasiswa', 'Tidak Menerima')\nprint('Akses Aman:', status)",
+        scenarioRef: "Skenario #5"
+      },
+      {
+        no: 6,
+        phase: "Eksperimen",
+        title: "Uji Kasus 6: Manipulasi CRUD Dinamis di Memori RAM",
+        instruction: "Lakukan siklus CRUD lengkap: tambahkan 'semester', perbarui 'ipk', dan hapus 'prodi' menggunakan .pop().",
+        codeSnippet: "# Operasi tambah, ubah, dan hapus (.pop) pada dictionary\nmhs = {'nama': 'Ahmad', 'prodi': 'TI'}\nmhs['semester'] = 2\nmhs['nama'] = 'Ahmad U.'\nprodi_lama = mhs.pop('prodi')\nprint('Dihapus:', prodi_lama)\nprint('State Akhir:', mhs)",
+        scenarioRef: "Skenario #6"
+      },
+      {
+        no: 7,
+        phase: "Eksperimen",
+        title: "Uji Kasus 7: Benchmarking Kecepatan Hash O(1) vs List O(N) (100.000 Data)",
+        instruction: "Bandingkan kecepatan pencarian target kunci pada 100.000 entri Dictionary vs pencarian elemen pada List 100.000.",
+        codeSnippet: "# Bandingkan kecepatan pencarian List O(N) vs Dictionary O(1)\nimport time\nN = 100000\ndata_list = list(range(N))\ndata_dict = {i: True for i in range(N)}\ntarget = N - 1\nt0 = time.time()\nada_l = target in data_list\nt_list = time.time() - t0\nt0 = time.time()\nada_d = target in data_dict\nt_dict = time.time() - t0\nprint(f'List O(N): {t_list*1000:.3f}ms | Dict O(1): {t_dict*1000:.4f}ms | Speedup: {t_list/max(t_dict, 1e-9):.1f}x')",
+        scenarioRef: "Skenario #7"
+      },
+      {
+        no: 8,
+        phase: "Pencatatan",
+        title: "Pencatatan Waktu & Status Keamanan Kunci",
+        instruction: "Catat seluruh hasil perbandingan waktu komputasi, faktor percepatan (speedup), dan status penanganan error ke dalam Tabel Pengamatan Bagian C.",
+        target: "Tabel Bagian C"
+      },
+      {
+        no: 9,
+        phase: "Sintesis",
+        title: "Analisis Pembahasan & Formulasi Kesimpulan",
+        instruction: "Susun uraian analisis keunggulan struktur asosiatif pada Bagian D dan simpulkan hukum trade-off efisiensi pada Bagian E.",
+        target: "Bagian D & E"
+      }
+    ],
+    defaultObservations: [
+      {
+        no: 1,
+        scenario: "Akses Semantik Pasangan Kunci-Nilai",
+        testInput: "# Akses nilai langsung melalui label kunci string\nmhs = {'nim': '1126102268', 'ipk': 3.50}\nprint(mhs['nim'])",
+        expectedTheory: "Akses langsung via label string, mengembalikan '1126102268'",
+        actualOutput: "'1126102268'",
+        measuredMetric: "Akses semantik O(1) via hash table",
+        validationStatus: "Sesuai"
+      },
+      {
+        no: 2,
+        scenario: "Uji Aturan Keunikan Kunci (Penimpaan Nilai)",
+        testInput: "# Kunci yang sama akan menimpa nilai lama\nmhs = {'ipk': 3.50}\nmhs['ipk'] = 3.85\nprint(mhs['ipk'])",
+        expectedTheory: "Nilai lama 3.50 ditimpa nilai baru 3.85 di RAM",
+        actualOutput: "3.85 (Nilai 3.50 terhapus permanen)",
+        measuredMetric: "In-place mutation slot hash yang sama",
+        validationStatus: "Sesuai"
+      },
+      {
+        no: 3,
+        scenario: "Uji Hashability Kunci (List Sebagai Kunci)",
+        testInput: "# List tidak hashable sehingga ditolak menjadi kunci\ntry:\n    d = {[1, 2]: 'koordinat'}\nexcept TypeError as err:\n    print('TypeError tertangkap -', err)",
+        expectedTheory: "Gagal eksekusi (List mutable, tidak memiliki hash tetap)",
+        actualOutput: "TypeError: unhashable type: 'list'",
+        measuredMetric: "Penegakan aturan immutability kunci",
+        validationStatus: "Sesuai"
+      },
+      {
+        no: 4,
+        scenario: "Akses Kunci Tidak Terdaftar via Subscript []",
+        testInput: "# Mengakses kunci asing dengan [] memicu KeyError\nmhs = {'nama': 'Ahmad'}\ntry:\n    print(mhs['beasiswa'])\nexcept KeyError as err:\n    print('KeyError tertangkap -', err)",
+        expectedTheory: "Memicu exception KeyError dan menghentikan program",
+        actualOutput: "KeyError: 'beasiswa'",
+        measuredMetric: "Interupsi runtime fatal terbukti",
+        validationStatus: "Sesuai"
+      },
+      {
+        no: 5,
+        scenario: "Metode Akses Defensif via .get() dengan Fallback",
+        testInput: "# Metode .get() mengembalikan nilai cadangan jika kunci tidak ada\nmhs = {'nama': 'Ahmad'}\nhasil = mhs.get('beasiswa', 'Tidak Menerima')\nprint(hasil)",
+        expectedTheory: "Aman tanpa crash, mengembalikan 'Tidak Menerima'",
+        actualOutput: "'Tidak Menerima'",
+        measuredMetric: "Ketahanan sistem (Defensive Guard)",
+        validationStatus: "Sesuai"
+      },
+      {
+        no: 6,
+        scenario: "Siklus CRUD Lengkap pada Dictionary di RAM",
+        testInput: "# Tambah 'semester', ubah 'nama', dan hapus 'prodi'\nmhs = {'nama': 'Ahmad', 'prodi': 'TI'}\nmhs['semester'] = 2\nmhs['nama'] = 'Ahmad U.'\nmhs.pop('prodi')\nprint(mhs)",
+        expectedTheory: "Operasi mutasi berhasil tanpa memindahkan objek",
+        actualOutput: "{'nama': 'Ahmad U.', 'semester': 2}",
+        measuredMetric: "State transisi asosiatif di RAM bersih",
+        validationStatus: "Sesuai"
+      },
+      {
+        no: 7,
+        scenario: "Benchmarking Pencarian: Dict O(1) vs List O(N) (100.000)",
+        testInput: "# Pencarian elemen ke-99.999 pada List vs Dictionary\nimport time\nN = 100000\ndata_list = list(range(N))\ndata_dict = {i: True for i in range(N)}\ntarget = N - 1\nt0 = time.time()\nada_list = target in data_list\nt_list = (time.time() - t0) * 1000\nt0 = time.time()\nada_dict = target in data_dict\nt_dict = (time.time() - t0) * 1000\nprint(f'List: {t_list:.3f}ms | Dict: {t_dict:.4f}ms')",
+        expectedTheory: "Dict ribuan kali lebih cepat daripada List",
+        actualOutput: "List: ~2.450ms | Dict: ~0.0012ms (Percepatan ~2000x!)",
+        measuredMetric: "Pembuktian empiris kedigdayaan Hash Table O(1)",
+        validationStatus: "Sesuai"
+      }
+    ],
+    analisisPrompts: [
+      "Berdasarkan pengujian skenario 3, jelaskan apa yang dimaksud dengan istilah 'Hashability' dan mengapa tipe data mutable seperti List dilarang keras dijadikan sebagai kunci dictionary di Python!",
+      "Analisis perbandingan antara skenario 4 dan 5! Mengapa penggunaan metode .get() menjadi standar wajib dalam pemrograman pertahanan (defensive programming) saat mengolah payload data JSON dari API publik?",
+      "Jelaskan temuan spektakuler Anda pada skenario 7 di mana Dictionary mampu mencari data 2.000 kali lebih cepat daripada List pada 100.000 data! Jelaskan secara arsitektural bagaimana cara kerja fungsi hash di balik layar sehingga waktu pencariannya konstan O(1)!"
+    ],
+    kesimpulanPrompts: [
+      "Rumuskan kesimpulan ilmiah mengenai trade-off (kompromi) antara efisiensi ruang memori (RAM) dan efisiensi waktu komputasi (CPU) yang diwakili oleh struktur data Dictionary!",
+      "Bagaimana pembuktian di laboratorium ini membuktikan bahwa penguasaan struktur data lanjutan (asosiatif) adalah kunci pembeda utama antara kode amatir yang lambat dan kode rekayasa industri yang skalabel?"
+    ]
+  },
+  {
+    id: 7,
     title: "Function (Fungsi & Modularitas)",
     subtitle: "Validasi Kontrak I/O, Isolasi Scope Variabel, dan Tracing Call Stack",
     focusValidation: "Validasi parameter formal vs aktual, pembedaan return value vs NoneType, dan pembuktian isolasi scope memori lokal vs global.",
@@ -1933,706 +2657,6 @@ export const PRAKTIKUM_MODULES: PraktikumModule[] = [
     kesimpulanPrompts: [
       "Rumuskan kesimpulan ilmiah mengenai prinsip modularitas dan dekomposisi masalah dalam rekayasa perangkat lunak berskala industri!",
       "Bagaimana penerapan Pure Function dan isolasi ruang lingkup (Scope Isolation) melindungi sistem komputasi dari bug efek samping (side effects) yang sulit dilacak?"
-    ]
-  },
-  {
-    id: 6,
-    title: "Array / List (Struktur Data Sekuensial)",
-    subtitle: "Validasi Batas Indeks, Pengukuran Memori Dinamis, dan Komparasi Algoritma Pencarian",
-    focusValidation: "Validasi batas indeks (IndexError), mutabilitas list vs aliasing bug (shallow copy), dan integritas data saat penyisipan.",
-    focusMeasurement: "Pengukuran alokasi over-allocation buffer RAM (sys.getsizeof) dan komparasi waktu akses O(1) vs pencarian O(N).",
-    capaian: [
-      "Mampu menguji dan memvalidasi batas pengindeksan array/list (Zero-based & Negative indexing) serta mencegah crash IndexError.",
-      "Mampu membuktikan secara empiris bahaya penugasan referensi pointer (Aliasing Bug) pada tipe data mutable dan memperbaikinya menggunakan mekanisme kloning independen.",
-      "Mampu mengukur pertumbuhan alokasi memori dinamis (over-allocation buffer) pada operasi append() serta membandingkan kecepatan akses indeks O(1) vs pencarian linear O(N)."
-    ],
-    dasarTeori: {
-      overview: "Array / List adalah struktur data sekuensial yang mengelompokkan sekumpulan elemen data di dalam blok memori terurut. Di balik kemudahan akses berbasis nomor indeks (0-based indexing), pengelolaan list dikendalikan oleh dua pilar fundamental: (1) integritas batas akses memori (Contiguous Memory & Bounds) untuk mencegah pembacaan di luar alokasi fisik, serta (2) karakteristik mutabilitas objek di RAM (Mutability & Aliasing Bug) yang dapat memicu perubahan data tak terduga jika referensi pointer dibagi bersama.",
-      leadParagraph: "Struktur data sekuensial (List / Dynamic Array) adalah fondasi pengolahan himpunan data komputasi. Elemen ditata secara kontigu menggunakan referensi offset memori, memungkinkan akses waktu konstan O(1) berdasarkan nomor indeks.",
-      fundamentalPillars: [
-        {
-          number: 1,
-          title: "Integritas Akses Memori Kontigu & Batas Indeks",
-          desc: "Alamat memori setiap elemen dihitung secara matematis lewat rumus base_address + (indeks * ukuran). Mengakses indeks yang melampaui rentang [0 s.d. N-1] memicu pelanggaran batas memori dan melempar IndexError.",
-          tag: "Contiguous Memory & Bounds",
-          badge: "Pilar 1"
-        },
-        {
-          number: 2,
-          title: "Mutabilitas Objek & Bahaya Referensi Pointer Bersama",
-          desc: "List bersifat mutable (dapat diubah di tempat). Perintah penugasan sederhana list_b = list_a TIDAK menyalin data, melainkan hanya menduplikasi pointer alamat RAM. Memodifikasi list_b akan secara otomatis merusak list_a.",
-          tag: "Mutability & Aliasing Bug",
-          badge: "Pilar 2"
-        }
-      ],
-      keyConceptsSummary: [
-        "Dynamic Array Over-Allocation",
-        "Zero-Based & Negative Indexing",
-        "IndexError Out of Bounds Trap",
-        "Pointer Aliasing Bug (list_b = list_a)",
-        "Kloning Independen (.copy() / slicing)",
-        "Kompleksitas Akses O(1) vs Search O(N)"
-      ],
-      points: [
-        {
-          title: "1. Arsitektur Dynamic Array & Pola Alokasi Memori Dinamis (Over-allocation)",
-          category: "Struktur Data & RAM",
-          relatedScenarios: "Skenario Uji #1 & #2",
-          keyTerms: ["Dynamic Array", "sys.getsizeof()", "Over-allocation Buffer", "Amortized O(1)"],
-          syntaxExample: "angka = []; angka.append(10)  # Ukuran RAM melonjak bertahap",
-          leadSentence: "List Python diimplementasikan sebagai Dynamic Array yang mengalokasikan ruang memori cadangan lebih besar (over-allocation) agar operasi penambahan elemen append() tetap berkinerja cepat O(1).",
-          desc: "Di tingkat memori fisik, List bukanlah rantai terpisah, melainkan array kontinu berisi pointer ke objek-objek data. Untuk mencegah realokasi memori yang lambat setiap kali sebuah elemen baru ditambahkan via .append(), interpreter menggunakan strategi over-allocation: mencadangkan kapasitas ekstra (buffer cadangan) di RAM. Melalui fungsi sys.getsizeof(), mahasiswa dapat membuktikan bahwa ukuran byte memori list tidak bertambah secara linier 1-per-1, melainkan melonjak dalam pola lompatan bertingkat (misal: 56 byte -> 88 byte -> 120 byte).",
-          keyPoints: [
-            {
-              label: "Array Pointer Kontigu",
-              detail: "List menyimpan deretan pointer 64-bit yang merujuk ke lokasi objek elemen di RAM.",
-              code: "PyListObject"
-            },
-            {
-              label: "Strategi Over-allocation",
-              detail: "Sistem mencadangkan loker memori ekstra lebih besar dari jumlah elemen aktif saat ini.",
-              badge: "Buffer Reserve"
-            },
-            {
-              label: "Kinerja Amortized O(1)",
-              detail: "Penambahan elemen .append() berjalan instan rata-rata O(1) tanpa memindahkan seluruh array.",
-              badge: "Amortized O(1)"
-            },
-            {
-              label: "Pelacakan Ukuran Fisik",
-              detail: "Gunakan modul sys.getsizeof(data) untuk membuktikan lonjakan alokasi kapasitas di RAM.",
-              code: "sys.getsizeof(list)"
-            }
-          ],
-          labInsight: "Mengetahui sifat over-allocation membantu mahasiswa memahami mengapa pra-alokasi list berukuran tetap jauh lebih hemat memori dibanding memanggil .append() miliaran kali."
-        },
-        {
-          title: "2. Skema Pengindeksan: Zero-Based Indexing, Indeks Negatif, dan IndexError",
-          category: "Akses & Validasi Batas",
-          relatedScenarios: "Skenario Uji #3",
-          keyTerms: ["Zero-Based Indexing", "Offset Memori", "Indeks Negatif", "IndexError"],
-          syntaxExample: "data = [10, 20, 30]\nprint(data[0])   # Elemen pertama\nprint(data[-1])  # Elemen terakhir\n# data[3] -> IndexError!",
-          leadSentence: "Indeks adalah nilai pergeseran offset dari alamat awal memori, di mana indeks 0 adalah elemen pertama, indeks -1 adalah elemen terakhir, dan indeks >= N memicu IndexError fatal.",
-          desc: "Pengindeksan berbasis nol (Zero-based indexing) berasal dari rumus arsitektur komputer: alamat elemen ke-i = alamat_awal + (i * ukuran_elemen). Elemen pertama berada tepat di alamat awal, sehingga pergeserannya adalah 0. Fitur canggih Python menyediakan Indeks Negatif di mana data[-1] merujuk ke elemen paling belakang (dihitung sebagai len(data) + indeks). Namun, meminta indeks yang melampaui batas ukuran array (misal data[len(data)]) memicu pelanggaran batas memori IndexError.",
-          keyPoints: [
-            {
-              label: "Indeks Nol Sebagai Offset",
-              detail: "Angka indeks 0 berarti '0 langkah pergeseran' dari alamat fisik pertama array di RAM.",
-              code: "Offset: base + 0"
-            },
-            {
-              label: "Fitur Indeks Negatif",
-              detail: "Sintaks data[-1] mengakses elemen ujung kanan tanpa perlu menghitung len(data) - 1 manual.",
-              code: "data[-1]"
-            },
-            {
-              label: "Batas Rentang Sah",
-              detail: "Indeks positif sah berada pada rentang [0 s.d. N - 1], dan indeks negatif pada [-N s.d. -1].",
-              badge: "Safe Interval"
-            },
-            {
-              label: "Pelanggaran Batas IndexError",
-              detail: "Mencoba membaca di luar batas memicu IndexError seketika untuk mencegah korupsi memori liar.",
-              code: "IndexError"
-            }
-          ],
-          labInsight: "IndexError adalah pelindung keamanan memori (memory safety). Pada bahasa tingkat rendah seperti C, mengakses batas di luar array dapat membaca memori liar (buffer overflow) tanpa peringatan error!"
-        },
-        {
-          title: "3. Mutabilitas Objek & Jebakan Referensi Pointer Bersama (Aliasing Bug)",
-          category: "Integritas Objek RAM",
-          relatedScenarios: "Skenario Uji #4 & #5",
-          keyTerms: ["Mutable", "Pointer Aliasing", "Shallow Copy", "id() Function", "Independent Clone"],
-          syntaxExample: "b = a  # ALIASING BUG! Mengarah ke objek RAM yang sama!\nb = a.copy()  # AMAN! Kloning objek baru di memori",
-          leadSentence: "Penugasan b = a hanya menduplikasi pointer alamat RAM (aliasing), sehingga mengubah isi b akan secara destruktif mengubah isi a tanpa peringatan.",
-          desc: "Tipe data List bersifat mutable, artinya nilai elemen di dalamnya dapat diubah langsung di memori tanpa membuat wadah baru. Kesalahan paling umum adalah mengira instruksi b = a menciptakan salinan terpisah. Pada kenyataannya, b = a hanya membuat label baru yang menunjuk ke alamat RAM fisik yang persis sama (id(a) == id(b)). Jika programmer memodifikasi b[0] = 999, data pada a[0] otomatis berubah menjadi 999. Untuk menghasilkan salinan independen, programmer wajib melakukan kloning eksplisit menggunakan metode .copy() atau slicing a[:].",
-          keyPoints: [
-            {
-              label: "Hakikat Aliasing Pointer",
-              detail: "Dua variabel berbeda menunjuk ke lokasi memori RAM yang identik (Shared Identity).",
-              code: "id(a) == id(b)"
-            },
-            {
-              label: "Pencemaran Data Silang",
-              detail: "Modifikasi pada satu label seketika mencemari data pada seluruh label referensi lainnya.",
-              badge: "Silent Mutation"
-            },
-            {
-              label: "Kloning Dangkal (.copy())",
-              detail: "Metode a.copy() atau slicing a[:] mengalokasikan blok memori terpisah dengan isi identik.",
-              code: "b = a.copy()"
-            },
-            {
-              label: "Verifikasi Identitas Memori",
-              detail: "Gunakan fungsi built-in id() atau operator is untuk membuktikan kemandirian objek di RAM.",
-              code: "b is not a"
-            }
-          ],
-          labInsight: "Aliasing bug adalah sumber bug paling membingungkan pemula karena tampak seperti program 'berhantu': variabel a berubah padahal baris kodenya hanya menyentuh variabel b."
-        },
-        {
-          title: "4. Operasi Modifikasi Struktur: append() vs insert() dan Biaya Shifting",
-          category: "Kinerja Operasi",
-          relatedScenarios: "Skenario Uji #6",
-          keyTerms: ["append()", "insert()", "pop()", "Element Shifting", "Biaya O(N)"],
-          syntaxExample: "data.append(99)  # O(1) di ujung  vs  data.insert(0, 99)  # O(N) geser semua!",
-          leadSentence: "Menambahkan elemen di ujung list (append) berjalan instan O(1), sedangkan menyisipkan di awal (insert(0)) memaksa pergeseran seluruh elemen di RAM dengan biaya lambat O(N).",
-          desc: "Tidak semua operasi manipulasi list memiliki efisiensi yang sama. Menambahkan elemen di akhir list via .append() tidak mengganggu posisi elemen lain dan berjalan dalam waktu konstan O(1). Sebaliknya, menyisipkan elemen di posisi paling depan via .insert(0, nilai) memaksa prosesor menggeser seluruh N elemen yang sudah ada satu langkah ke kanan di memori RAM. Pada list berisi 1.000.000 elemen, operasi insert(0) membutuhkan 1.000.000 kali pergeseran memori, mengakibatkan degradasi performa yang parah.",
-          keyPoints: [
-            {
-              label: "Operasi Ujung append()",
-              detail: "Menempatkan elemen baru pada slot kosong terdekat tanpa menggeser elemen yang ada.",
-              code: "append() -> O(1)"
-            },
-            {
-              label: "Operasi Sisip Awal insert(0)",
-              detail: "Wajib memindahkan seluruh N elemen ke alamat memori offset berikutnya satu per satu.",
-              code: "insert(0) -> O(N)"
-            },
-            {
-              label: "Biaya Shifting Memori",
-              detail: "Beban komputasi bertambah sebanding dengan jumlah elemen yang berada di sebelah kanan titik sisip.",
-              badge: "Memory Shifting"
-            },
-            {
-              label: "Alternatif collections.deque",
-              detail: "Jika aplikasi memerlukan manipulasi cepat di kedua ujung, gunakan struktur antrean ganda (deque).",
-              badge: "Best Practice"
-            }
-          ],
-          labInsight: "Pahami perbedaan biaya operasi: hindari menggunakan list.insert(0) di dalam loop data besar karena akan melipatgandakan kompleksitas menjadi kuadratik O(N^2)!"
-        },
-        {
-          title: "5. Karakteristik Kompleksitas Waktu: Akses Indeks O(1) vs Linear Search O(N)",
-          category: "Komparasi Algoritma",
-          relatedScenarios: "Skenario Uji #7",
-          keyTerms: ["Akses Indeks O(1)", "Pencarian Linier O(N)", "Binary Search O(log N)", "Trade-Off"],
-          syntaxExample: "nilai = data[50000]  # O(1) instan!  vs  50000 in data  # O(N) periksa satu per satu",
-          leadSentence: "Mengambil data berdasarkan nomor indeks berjalan instan O(1) lewat perhitungan offset alamat, sedangkan mencari keberadaan suatu nilai membutuhkan penelusuran sekuensial O(N).",
-          desc: "Kelebihan utama struktur List adalah kecepatan akses indeks langsung: ekspresi data[i] membutuhkan tepat 1 kali kalkulasi perkalian offset memori, sehingga waktu aksesnya konstan O(1) terlepas dari apakah list memuat 10 atau 10.000.000 elemen. Namun, jika programmer mencari apakah suatu nilai tertentu ada di dalam list (menggunakan operator in atau Linear Search), komputer terpaksa membandingkan nilai tersebut dari elemen indeks 0 hingga ujung akhir, menghasilkan kompleksitas waktu linier O(N).",
-          keyPoints: [
-            {
-              label: "Akses Deterministik O(1)",
-              detail: "Waktu akses langsung lewat indeks ke-k selalu sama persis (~0.001 mikrodetik).",
-              code: "data[k] -> O(1)"
-            },
-            {
-              label: "Pencarian Sekuensial O(N)",
-              detail: "Operator in atau metode .index() menelusuri elemen satu demi satu hingga ditemukan.",
-              code: "x in data -> O(N)"
-            },
-            {
-              label: "Skenario Terburuk (Worst Case)",
-              detail: "Jika elemen berada di paling akhir atau tidak ada, pencarian wajib memeriksa seluruh N elemen.",
-              badge: "Worst Case O(N)"
-            },
-            {
-              label: "Prasyarat Binary Search",
-              detail: "Jika data telah terurut rapi, pencarian dapat dioptimasi menjadi O(log N) menggunakan Binary Search.",
-              badge: "Binary Search"
-            }
-          ],
-          labInsight: "Eksperimen laboratorium ini mendemonstrasikan mengapa struktur List sangat unggul untuk akses berbasis posisi, namun memerlukan struktur asosiatif (seperti Hash Set/Dictionary) jika aplikasi berfokus pada pencarian keberadaan nilai."
-        }
-      ]
-    },
-    prosedurKerja: [
-      "Buka instrumen editor uji coba di layar praktikum atau gunakan interpreter Python.",
-      "Lakukan Uji Kasus 1: Buat list kosong angka = []. Lakukan penambahan elemen secara bertahap menggunakan .append() dan ukur alokasi byte RAM menggunakan sys.getsizeof().",
-      "Lakukan Uji Kasus 2: Amati pola lonjakan kapasitas over-allocation memori pada panjang list N = 0, 1, 4, 8, dan 16.",
-      "Lakukan Uji Kasus 3: Uji akses elemen sah (indeks 0 dan -1) serta uji pelanggaran batas indeks (indeks len(data)). Amati munculnya IndexError.",
-      "Lakukan Uji Kasus 4: Simulasikan bug Aliasing Pointer: buat b = a, lalu ubah b[0] = 999. Buktikan nilai a[0] ikut berubah dan bandingkan nilai id(a) vs id(b).",
-      "Lakukan Uji Kasus 5: Terapkan perbaikan kloning independen menggunakan b = a.copy(). Buktikan a[0] tetap aman terlindungi saat b dimutasi.",
-      "Lakukan Uji Kasus 6: Bandingkan waktu eksekusi akses langsung data[k] O(1) vs pencarian keberadaan nilai x in data O(N) pada 50.000 elemen.",
-      "Catat seluruh hasil pengamatan aktual ke dalam Tabel Pengamatan Bagian C.",
-      "Susun uraian analisis mendalam pada Bagian D dan rumuskan kesimpulan akhir pada Bagian E."
-    ],
-    prosedurSteps: [
-      {
-        no: 1,
-        phase: "Persiapan",
-        title: "Inisialisasi Lingkungan Uji List & Array",
-        instruction: "Siapkan modul pengujian dan aktifkan modul sys untuk memantau kapasitas byte memori objek list.",
-        target: "Helper Simulator"
-      },
-      {
-        no: 2,
-        phase: "Eksperimen",
-        title: "Uji Kasus 1: Pengukuran Pertumbuhan Byte Memori (sys.getsizeof)",
-        instruction: "Tambahkan elemen angka berturut-turut ke dalam list dan catat ukuran byte memori fisiknya.",
-        codeSnippet: "# Mengukur ukuran memori objek list saat elemen bertambah\nimport sys\nlst = []\nfor i in range(5):\n    print(f'Len: {len(lst)}, Size: {sys.getsizeof(lst)} bytes')\n    lst.append(i)",
-        scenarioRef: "Skenario #1 & #2"
-      },
-      {
-        no: 3,
-        phase: "Eksperimen",
-        title: "Uji Kasus 2: Validasi Batas Indeks & Penanganan IndexError",
-        instruction: "Akses elemen ujung depan data[0], ujung belakang data[-1], dan uji akses batas terlarang data[len(data)].",
-        codeSnippet: "# Uji batas indeks depan, belakang, dan di luar rentang\nhuruf = ['A', 'B', 'C']\nprint('Depan:', huruf[0])\nprint('Belakang:', huruf[-1])\n# Indeks ke-3 berada di luar rentang [0..2]\ntry:\n    print(huruf[3])\nexcept IndexError as err:\n    print('Terjadi IndexError -', err)",
-        scenarioRef: "Skenario #3"
-      },
-      {
-        no: 4,
-        phase: "Eksperimen",
-        title: "Uji Kasus 3: Investigasi Bahaya Pointer Aliasing Bug",
-        instruction: "Tugaskan b = a, mutasikan elemen b[0], dan amati kehancuran data asli pada list a akibat alamat memori yang sama.",
-        codeSnippet: "# Pointer aliasing: b menunjuk ke alamat memori yang sama dengan a\na = [10, 20, 30]\nb = a\nb[0] = 999\nprint('Nilai a ikut rusak:', a)\nprint('id sama:', id(a) == id(b))",
-        scenarioRef: "Skenario #4"
-      },
-      {
-        no: 5,
-        phase: "Eksperimen",
-        title: "Uji Kasus 4: Kloning Mandiri Menggunakan .copy()",
-        instruction: "Gunakan kloning mandiri b = a.copy() untuk memastikan kedua list memiliki loker memori terpisah.",
-        codeSnippet: "# Kloning dengan .copy() membuat salinan list terpisah\na = [10, 20, 30]\nb = a.copy()\nb[0] = 999\nprint('Nilai a aman:', a)\nprint('Nilai b terpisah:', b)\nprint('id berbeda:', id(a) != id(b))",
-        scenarioRef: "Skenario #5"
-      },
-      {
-        no: 6,
-        phase: "Eksperimen",
-        title: "Uji Kasus 5: Benchmarking Akses Indeks O(1) vs Pencarian O(N)",
-        instruction: "Bandingkan kecepatan akses instan via indeks data[49999] vs pencarian nilai 49999 in data pada deret 50.000 elemen.",
-        codeSnippet: "# Bandingkan waktu akses indeks O(1) vs pencarian nilai O(N)\nimport time\ndata = list(range(50000))\nt0 = time.time()\nx = data[49999]\nt_akses = time.time() - t0\nt0 = time.time()\nada = 49999 in data\nt_search = time.time() - t0\nprint(f'Akses O(1): {t_akses*1000:.4f}ms | Search O(N): {t_search*1000:.4f}ms')",
-        scenarioRef: "Skenario #6"
-      },
-      {
-        no: 7,
-        phase: "Pencatatan",
-        title: "Pencatatan Ukuran Memori & Status Aliasing",
-        instruction: "Catat seluruh kapasitas byte, identitas pointer id(), dan waktu komputasi ke dalam Tabel Pengamatan Bagian C.",
-        target: "Tabel Bagian C"
-      },
-      {
-        no: 8,
-        phase: "Sintesis",
-        title: "Analisis Pembahasan & Formulasi Kesimpulan",
-        instruction: "Susun uraian analisis struktur data pada Bagian D dan rumuskan kesimpulan efisiensi list pada Bagian E.",
-        target: "Bagian D & E"
-      }
-    ],
-    defaultObservations: [
-      {
-        no: 1,
-        scenario: "Pengukuran Memori List Kosong vs Terisi 1 Elemen",
-        testInput: "# Ukur ukuran byte list kosong vs berisi 1 elemen\nimport sys\nlst = []\nprint('Len 0:', sys.getsizeof(lst), 'byte')\nlst.append(10)\nprint('Len 1:', sys.getsizeof(lst), 'byte')",
-        expectedTheory: "List kosong ~56 byte, bertambah saat diisi elemen",
-        actualOutput: "Len 0: 56 byte | Len 1: 88 byte",
-        measuredMetric: "Over-allocation cadangan 32 byte pertama",
-        validationStatus: "Sesuai"
-      },
-      {
-        no: 2,
-        scenario: "Pola Lonjakan Kapasitas Over-allocation Buffer",
-        testInput: "# Append elemen ke-1 s.d. ke-4 untuk melihat kapasitas buffer\nimport sys\nlst = []\nfor angka in [10, 20, 30, 40]:\n    lst.append(angka)\n    print(f'Len {len(lst)}: {sys.getsizeof(lst)} byte')",
-        expectedTheory: "Ukuran byte tidak naik tiap baris karena buffer ada",
-        actualOutput: "Len 2, 3, 4: Tetap 88 byte!",
-        measuredMetric: "Amortized constant time allocation",
-        validationStatus: "Sesuai"
-      },
-      {
-        no: 3,
-        scenario: "Pengujian Batas Indeks dan Pelanggaran IndexError",
-        testInput: "# Mengakses indeks ke-3 memicu IndexError\ndata = ['A', 'B', 'C']\ntry:\n    print(data[3])\nexcept IndexError as err:\n    print('IndexError tertangkap -', err)",
-        expectedTheory: "IndexError karena rentang sah hanya [0 s.d. 2]",
-        actualOutput: "IndexError: list index out of range",
-        measuredMetric: "Memory safety boundary interupsi",
-        validationStatus: "Sesuai"
-      },
-      {
-        no: 4,
-        scenario: "Eksperimen Pointer Aliasing Bug (b = a)",
-        testInput: "# b = a menyalin referensi alamat memori\na = [10, 20]\nb = a\nb[0] = 999\nprint('a[0] =', a[0], '(Shared Pointer)')",
-        expectedTheory: "Nilai a ikut terdistorsi menjadi 999 (id sama)",
-        actualOutput: "a[0] = 999 (Shared Pointer)",
-        measuredMetric: "Korupsi data akibat mutabilitas referensi",
-        validationStatus: "Sesuai"
-      },
-      {
-        no: 5,
-        scenario: "Perbaikan Kloning Mandiri (b = a.copy())",
-        testInput: "# a.copy() membuat objek list baru di RAM\na = [10, 20]\nb = a.copy()\nb[0] = 999\nprint('a[0] =', a[0], '| b[0] =', b[0])",
-        expectedTheory: "Nilai a tetap 10, b teralokasi di blok RAM baru",
-        actualOutput: "a[0] = 10 (Aman!), b[0] = 999",
-        measuredMetric: "Alokasi objek baru independen (id beda)",
-        validationStatus: "Sesuai"
-      },
-      {
-        no: 6,
-        scenario: "Benchmarking Akses Indeks O(1) vs Linear Search O(N)",
-        testInput: "# Komparasi data[49999] vs (49999 in data) pada N = 50.000\nimport time\ndata = list(range(50000))\nt0 = time.time()\nx = data[49999]\nt_akses = (time.time() - t0) * 1000\nt0 = time.time()\nada = 49999 in data\nt_search = (time.time() - t0) * 1000\nprint(f'Akses: {t_akses:.4f}ms | Search: {t_search:.4f}ms')",
-        expectedTheory: "Akses indeks instan, pencarian butuh telusur 50.000 data",
-        actualOutput: "Akses: ~0.0010ms | Search: ~1.2500ms",
-        measuredMetric: "Kecepatan akses indeks 1.000x lebih cepat",
-        validationStatus: "Sesuai"
-      }
-    ],
-    analisisPrompts: [
-      "Berdasarkan pengujian skenario 1 dan 2, jelaskan mengapa alokasi memori list di RAM tidak bertambah tepat satu demi satu pada setiap pemanggilan .append()! Apa keuntungan strategi over-allocation ini bagi performa komputasi?",
-      "Jelaskan secara mendalam mengapa skenario 4 memicu 'Aliasing Bug'! Apa yang sebenarnya terjadi di memori fisik saat perintah b = a dieksekusi dan mengapa kloning b = a.copy() pada skenario 5 mampu menyelesaikan masalah tersebut?",
-      "Analisis perbandingan performa pada skenario 6 antara akses indeks O(1) dan pencarian linear O(N)! Kapan seorang perekayasa perangkat lunak harus menggunakan list dan kapan harus beralih ke struktur data lain?"
-    ],
-    kesimpulanPrompts: [
-      "Rumuskan kesimpulan ilmiah mengenai karakteristik mutabilitas list dan aturan pengelolaan referensi memori dalam rekayasa perangkat lunak!",
-      "Bagaimana pemahaman batas indeks dan kompleksitas akses memandu kita dalam mengolah struktur data berskala ribuan hingga jutaan record secara aman dan efisien?"
-    ]
-  },
-  {
-    id: 7,
-    title: "Dictionary / Object (Struktur Asosiatif)",
-    subtitle: "Validasi Integritas Key-Value, Penanganan KeyError, dan Pembuktian Kecepatan Akses Hash O(1)",
-    focusValidation: "Validasi keunikan kunci (key uniqueness), aturan hashability (unhashable TypeError), dan mitigasi crash KeyError via .get().",
-    focusMeasurement: "Benchmarking empiris kecepatan pencarian langsung Hash Table O(1) Dictionary vs penelusuran O(N) List pada volume 100.000 record.",
-    capaian: [
-      "Mampu menguji dan memvalidasi integritas pemetaan pasangan kunci-nilai (Key-Value Integrity) dan aturan mutabilitas nilai versus immutability kunci (Hashability).",
-      "Mampu mengeliminasi risiko kegagalan sistem akibat KeyError menggunakan teknik akses defensif (Defensive Access via .get() dan in operator).",
-      "Mampu membuktikan secara empiris keunggulan efisiensi algoritma Hash Table berwaktu konstan O(1) pada Dictionary dibandingkan pencarian sekuensial O(N) pada List saat mengolah volume data masif."
-    ],
-    dasarTeori: {
-      overview: "Dictionary (Struktur Data Asosiatif / Hash Map) adalah struktur data tingkat lanjut yang mengorganisasikan data dalam pasangan Kunci-Nilai (Key-Value Pairs). Berbeda dengan array/list yang menggunakan nomor urut indeks angka (0, 1, 2...), dictionary menggunakan label kunci semantik bermakna. Pengelolaan dictionary dikendalikan oleh dua pilar fundamental: (1) mekanisme arsitektur Hash Table dan determinisme akses O(1) (Hash Table & O(1) Lookup) yang memungkinkan pencarian secepat kilat, serta (2) integritas kunci dan keamanan akses defensif (Key Integrity & Type Safety) untuk mencegah program tumbang akibat kunci tak ditemukan.",
-      leadParagraph: "Struktur data asosiatif (Dictionary / Hash Map) adalah puncak representasi data terstruktur dalam pemrograman modern. Menggunakan fungsi matematis Hash Function, kunci semantik diubah menjadi indeks numerik keranjang memori (bucket), memberikan kecepatan baca-tulis konstan O(1).",
-      fundamentalPillars: [
-        {
-          number: 1,
-          title: "Mekanisme Hash Table & Akses Deterministik O(1)",
-          desc: "Kunci dilewatkan ke fungsi hash untuk menghitung slot alamat memori secara instan. Menemukan data di antara 1.000.000 entri membutuhkan waktu yang sama persis seperti mencari di antara 10 entri, tanpa perlu menelusuri data satu demi satu.",
-          tag: "Hash Table & O(1) Lookup",
-          badge: "Pilar 1"
-        },
-        {
-          number: 2,
-          title: "Integritas Pemetaan Semantik & Defensive Key Access",
-          desc: "Kunci wajib bersifat unik dan tidak dapat diubah (immutable/hashable). Mengakses kunci yang tidak terdaftar lewat kurung siku dict[key] membangkitkan KeyError fatal; kode produksi wajib dilindungi metode defensif dict.get(key, default).",
-          tag: "Key Integrity & Type Safety",
-          badge: "Pilar 2"
-        }
-      ],
-      keyConceptsSummary: [
-        "Arsitektur Hash Map (Key-Value Bucket)",
-        "Key Uniqueness & Mutabilitas Nilai",
-        "Hashability Rule (Unhashable TypeError)",
-        "Crash KeyError vs Defensive .get()",
-        "Manipulasi CRUD Asosiatif di RAM",
-        "Empirical Speedup: O(1) Dict vs O(N) List"
-      ],
-      points: [
-        {
-          title: "1. Arsitektur Hash Table & Pemetaan Pasangan Kunci-Nilai (Key-Value)",
-          category: "Arsitektur Hash Map",
-          relatedScenarios: "Skenario Uji #1",
-          keyTerms: ["Hash Table", "Hash Function", "Key-Value Pair", "Hash Bucket", "Amortized O(1)"],
-          syntaxExample: "mahasiswa = {'nim': '1126102268', 'nama': 'Ahmad', 'ipk': 3.85}\nprint(mahasiswa['nama'])",
-          leadSentence: "Dictionary menyimpan data dalam pasangan kunci-nilai (key-value), di mana fungsi hash internal mengubah kunci menjadi indeks ember memori (bucket) untuk akses instan.",
-          desc: "Dalam kehidupan nyata, informasi diidentifikasi melalui label pengenal: nomor induk mahasiswa (NIM), nomor KTP, atau kode produk. Dictionary merepresentasikan relasi semantik ini. Saat sebuah pasangan key: value disimpan, interpreter melewatkan key ke fungsi matematis hash() untuk menghasilkan integer digest. Nilai digest ini dimodulo dengan kapasitas tabel untuk menentukan nomor keranjang memori (bucket) tempat nilai disimpan. Seluruh mekanisme ini berlangsung di balik layar, memberikan antarmuka semantik yang sangat ramah manusia.",
-          keyPoints: [
-            {
-              label: "Pemetaan Berlabel Semantik",
-              detail: "Data diakses lewat label bermakna kontekstual ('nama', 'harga'), bukan nomor indeks angka statis.",
-              code: "{key: value}"
-            },
-            {
-              label: "Fungsi Hash (Hash Function)",
-              detail: "Fungsi matematika deterministik yang memetakan objek kunci menjadi angka integer digest.",
-              code: "hash(key)"
-            },
-            {
-              label: "Ember Memori (Hash Bucket)",
-              detail: "Slot memori tempat pointer nilai disimpan berdasarkan kalkulasi digest kunci.",
-              badge: "Hash Bucket"
-            },
-            {
-              label: "Akses Super Cepat O(1)",
-              detail: "Pengambilan nilai berjalan dalam waktu konstan terlepas dari seberapa besar jumlah data.",
-              badge: "O(1) Lookup"
-            }
-          ],
-          labInsight: "Dictionary adalah fondasi format pertukaran data standar internet (JSON). Memahami dictionary berarti memahami bagaimana API web modern bertukar data antar server."
-        },
-        {
-          title: "2. Keunikan Kunci (Key Uniqueness) & Aturan Hashability (Immutable Keys)",
-          category: "Integritas Kunci",
-          relatedScenarios: "Skenario Uji #2 & #3",
-          keyTerms: ["Key Uniqueness", "Hashability", "Immutable Types", "TypeError: unhashable type"],
-          syntaxExample: "d = {'a': 1, 'a': 2}  # Key 'a' tertimpa jadi 2!\n# d[[1, 2]] = 'data'  -> TypeError: unhashable type: 'list'",
-          leadSentence: "Kunci dictionary wajib unik (duplikasi akan menimpa nilai lama) dan wajib bertipe data immutable (string, int, tuple), sehingga list dilarang menjadi kunci.",
-          desc: "Dua aturan mutlak mengendalikan kunci dictionary: (1) Keunikan Kunci: Sebuah dictionary tidak boleh memiliki dua kunci yang sama. Jika programmer menugaskan nilai baru pada kunci yang sudah ada, nilai lama di memori akan ditimpa (overwritten) secara permanen. (2) Aturan Hashability: Hanya tipe data yang tidak dapat diubah (immutable) seperti integer, float, string, dan tuple yang diizinkan menjadi kunci. Tipe data mutable seperti List atau Dictionary dilarang keras menjadi kunci karena perubahannya akan merusak konsistensi nilai hash, memicu TypeError: unhashable type: 'list'.",
-          keyPoints: [
-            {
-              label: "Keunikan Kunci Mutlak",
-              detail: "Satu kunci hanya boleh merujuk ke tepat satu nilai; kunci duplikat menimpa nilai sebelumnya.",
-              badge: "Unique Key"
-            },
-            {
-              label: "Syarat Immutability Kunci",
-              detail: "Kunci wajib tidak dapat berubah selama siklus hidup program agar nilai hash-nya konsisten.",
-              code: "str, int, tuple"
-            },
-            {
-              label: "Jebakan Unhashable Type",
-              detail: "Mencoba memakai list [] sebagai kunci memicu TypeError: unhashable type: 'list'.",
-              code: "TypeError"
-            },
-            {
-              label: "Kebebasan Tipe Nilai (Values)",
-              detail: "Nilai (value) bebas bertipe data apapun: angka, string, list, bahkan dictionary bersarang lainnya.",
-              badge: "Flexible Value"
-            }
-          ],
-          labInsight: "Jika Anda membutuhkan kunci majemuk gabungan (misal koordinat X dan Y), gunakan tipe data Tuple (x, y) karena tuple bersifat immutable dan sah sebagai kunci hash!"
-        },
-        {
-          title: "3. Penanganan Akses Kunci: Crash KeyError vs Defensive Method .get()",
-          category: "Keamanan Runtime",
-          relatedScenarios: "Skenario Uji #4 & #5",
-          keyTerms: ["KeyError", "Subscript Operator []", ".get() Method", "Fallback Default Value", "Defensive Coding"],
-          syntaxExample: "email = user['email']  # BAHAYA! KeyError jika tidak ada!\nemail = user.get('email', 'Tidak Ada')  # AMAN! Mengembalikan fallback",
-          leadSentence: "Mengakses kunci tak terdaftar menggunakan kurung siku dict[key] melempar KeyError fatal dan mematikan program, sedangkan metode dict.get() mengembalikan nilai fallback yang aman.",
-          desc: "Dalam arsitektur perangkat lunak yang tangguh (robust software), penanganan ketiadaan data adalah keharusan. Operator subskrip dict['kunci'] mengasumsikan kunci pasti ada; jika kunci tersebut ternyata tidak terdaftar, interpreter melempar eksepsi KeyError dan mematikan proses runtime seketika. Untuk mencegah crash tak terduga, praktik industri mewajibkan penggunaan metode defensif dict.get(kunci, nilai_default). Jika kunci tidak ditemukan, metode .get() mengembalikan nilai bawaan yang aman (misalnya None atau string penjelas) tanpa menimbulkan crash.",
-          keyPoints: [
-            {
-              label: "Bahaya Crash KeyError",
-              detail: "Penggunaan tanda kurung siku [] tanpa verifikasi rentan mematikan aplikasi saat input pengguna tidak lengkap.",
-              code: "KeyError Trap"
-            },
-            {
-              label: "Metode Aman .get()",
-              detail: "Mengambil nilai jika ada; jika tidak ada, mengembalikan nilai cadangan tanpa melempar exception.",
-              code: "dict.get(key, default)"
-            },
-            {
-              label: "Pemeriksaan dengan Operator in",
-              detail: "Klausa if 'kunci' in dict memverifikasi keberadaan kunci dalam waktu konstan O(1) sebelum akses.",
-              code: "if key in dict:"
-            },
-            {
-              label: "Ketahanan Sistem Produksi",
-              detail: "Melindungi integrasi data eksternal (seperti respons REST API JSON) dari perubahan skema mendadak.",
-              badge: "Robustness"
-            }
-          ],
-          labInsight: "Di sistem backend perbankan dan e-commerce, kegagalan menangani KeyError adalah salah satu penyebab utama insiden aplikasi down saat menerima payload JSON yang tidak lengkap."
-        },
-        {
-          title: "4. Siklus Hidup CRUD Struktur Data Asosiatif di Memori RAM",
-          category: "Manipulasi Memori",
-          relatedScenarios: "Skenario Uji #6",
-          keyTerms: ["CRUD Operations", "dict[k] = v", "del dict[k]", "dict.pop()", "dict.update()"],
-          syntaxExample: "mhs['status'] = 'Aktif'  # Create/Update\ndel mhs['status']          # Delete dari RAM",
-          leadSentence: "Operasi CRUD (Create, Read, Update, Delete) pada dictionary memanipulasi pasangan kunci-nilai secara dinamis di memori RAM dengan efisiensi waktu konstan O(1).",
-          desc: "Dictionary adalah struktur data yang sepenuhnya dapat dimutasi (mutable). Operasi penambahan data (Create) dan pengubahan nilai (Update) menggunakan sintaks penugasan yang sama: dict[kunci] = nilai_baru. Jika kunci belum ada, slot baru dialokasikan; jika sudah ada, nilainya diperbarui. Operasi penghapusan (Delete) menggunakan pernyataan del dict[kunci] atau metode dict.pop(kunci, default), yang membebaskan slot keranjang memori kembali ke heap allocator.",
-          keyPoints: [
-            {
-              label: "Create / Insert Dinamis",
-              detail: "Menambahkan atribut data baru semudah menetapkan nilai pada label kunci baru.",
-              code: "dict[key] = val"
-            },
-            {
-              label: "In-Place Value Update",
-              detail: "Memperbarui nilai yang sudah ada di RAM tanpa perlu membuat dictionary baru.",
-              badge: "In-Place Update"
-            },
-            {
-              label: "Penghapusan Bersih (del & pop)",
-              detail: "del membuang kunci dari tabel; pop mengembalikan nilainya sembari menghapusnya.",
-              code: "del & pop()"
-            },
-            {
-              label: "Metode Iterasi Kunci-Nilai",
-              detail: "Gunakan .keys(), .values(), dan .items() untuk melintasi seluruh pasangan secara elegan.",
-              code: "for k, v in d.items():"
-            }
-          ],
-          labInsight: "Metode dict.pop(key, default) lebih disukai daripada del karena dapat menangkap nilai yang dihapus sekaligus menyediakan fallback jika kunci tidak ditemukan."
-        },
-        {
-          title: "5. Pembuktian Empiris: Kecepatan Hash Table O(1) Dictionary vs Pencarian O(N) List",
-          category: "Analisis Algoritma",
-          relatedScenarios: "Skenario Uji #7",
-          keyTerms: ["Hash Table O(1)", "Linear Search O(N)", "Big-O Empirical", "Benchmark Skalabilitas"],
-          syntaxExample: "ada = target in hash_dict  # O(1) < 0.001 ms!  vs  target in data_list  # O(N) lambat!",
-          leadSentence: "Pencarian pada Dictionary berjalan dalam waktu konstan O(1) berapapun ukuran data, sedangkan pada List waktu pencarian melonjak linier O(N), terbukti 1.000x lebih lambat pada 100.000 data.",
-          desc: "Inilah puncak alasan mengapa struktur data Dictionary diciptakan. Untuk mencari apakah suatu elemen ada di dalam List berisi 100.000 item, prosesor terpaksa menelusuri dari indeks ke-0 hingga indeks ke-99.999 satu per satu (Linear Search O(N)). Sebaliknya, pada Dictionary (Hash Table), kunci langsung dimasukkan ke fungsi hash matematis yang langsung menunjuk ke alamat ember memori tempat data berada, tanpa peduli apakah data berjumlah 10 atau 1.000.000 entri (O(1)). Uji laboratorium membuktikan pencarian Dictionary hingga 1.000–5.000 kali lebih cepat daripada List.",
-          keyPoints: [
-            {
-              label: "Waktu Konstan Hash O(1)",
-              detail: "Kecepatan pencarian tidak terpengaruh oleh penambahan volume data (grafik horizontal datar).",
-              code: "O(1) Constant"
-            },
-            {
-              label: "Waktu Linier List O(N)",
-              detail: "Waktu pencarian membengkak sebanding dengan jumlah data yang harus dilintasi.",
-              code: "O(N) Linear"
-            },
-            {
-              label: "Trade-off Memori vs Waktu",
-              detail: "Dictionary membutuhkan alokasi RAM lebih besar untuk tabel hash demi mendapatkan kecepatan pencarian instan.",
-              badge: "Space-Time Tradeoff"
-            },
-            {
-              label: "Pilar Sistem Skala Besar",
-              detail: "Algoritma pencarian database, routing web, dan caching memori semuanya berbasis hash map.",
-              badge: "Industry Standard"
-            }
-          ],
-          labInsight: "Eksperimen benchmarking ini adalah bukti konkret sains komputasi: pemilihan struktur data yang tepat dapat meningkatkan performa program ribuan kali lipat tanpa perlu mengganti prosesor komputer!"
-        }
-      ]
-    },
-    prosedurKerja: [
-      "Buka instrumen editor uji coba di layar praktikum atau gunakan interpreter Python.",
-      "Lakukan Uji Kasus 1: Buat dictionary data profil mahasiswa dengan atribut nim, nama, prodi, dan ipk. Akses setiap elemen via label kunci semantik.",
-      "Lakukan Uji Kasus 2: Uji aturan keunikan kunci: masukkan dua kunci identik 'status' dengan nilai berbeda. Amati penimpaan nilai lama di memori.",
-      "Lakukan Uji Kasus 3: Uji aturan Hashability: coba gunakan tipe data List [1, 2] sebagai kunci dictionary. Amati respons penolakan TypeError: unhashable type.",
-      "Lakukan Uji Kasus 4: Simulasikan crash KeyError dengan mengakses kunci 'alamat' yang tidak terdaftar menggunakan kurung siku [].",
-      "Lakukan Uji Kasus 5: Terapkan teknik defensif menggunakan metode .get('alamat', 'Data Belum Diisi'). Buktikan program tetap berjalan aman tanpa crash.",
-      "Lakukan Uji Kasus 6: Lakukan operasi CRUD lengkap (tambah hobi, ubah ipk, hapus status via .pop()) dan amati perubahan state RAM.",
-      "Lakukan Uji Kasus 7: Lakukan benchmarking pencarian nilai target pada 100.000 entri: ukur waktu pencarian Dictionary O(1) vs List O(N). Catat rasio kecepatannya.",
-      "Catat seluruh hasil pengamatan aktual ke dalam Tabel Pengamatan Bagian C.",
-      "Susun uraian analisis mendalam pada Bagian D dan rumuskan kesimpulan akhir pada Bagian E."
-    ],
-    prosedurSteps: [
-      {
-        no: 1,
-        phase: "Persiapan",
-        title: "Inisialisasi Lingkungan Uji Struktur Asosiatif",
-        instruction: "Siapkan modul pengujian dan aktifkan pengukur waktu eksekusi presisi tinggi (modul time).",
-        target: "Helper Simulator"
-      },
-      {
-        no: 2,
-        phase: "Eksperimen",
-        title: "Uji Kasus 1 & 2: Pemetaan Kunci Semantik & Penimpaan Kunci Duplikat",
-        instruction: "Buat dictionary mahasiswa dan uji penimpaan kunci identik pada atribut 'ipk'.",
-        codeSnippet: "# Pemetaan kunci-nilai dan penimpaan nilai kunci yang sama\nmhs = {'nim': '1126102268', 'nama': 'Ahmad', 'ipk': 3.50}\nmhs['ipk'] = 3.85\nprint(mhs)",
-        scenarioRef: "Skenario #1 & #2"
-      },
-      {
-        no: 3,
-        phase: "Eksperimen",
-        title: "Uji Kasus 3: Pembuktian Aturan Hashability (Penolakan List Sebagai Kunci)",
-        instruction: "Coba deklarasikan dictionary dengan kunci bertipe mutable list. Amati kemunculan TypeError.",
-        codeSnippet: "# List bersifat mutable sehingga ditolak sebagai kunci dictionary\ntry:\n    d = {[1, 2]: 'Koordinat'}\nexcept TypeError as e:\n    print('Ditolak:', e)",
-        scenarioRef: "Skenario #3"
-      },
-      {
-        no: 4,
-        phase: "Eksperimen",
-        title: "Uji Kasus 4: Investigasi Crash Fatal KeyError",
-        instruction: "Akses kunci yang tidak terdaftar menggunakan kurung siku mhs['beasiswa']. Amati terminasi crash akibat KeyError.",
-        codeSnippet: "# Mengakses kunci belum ada dengan [] memicu KeyError\nmhs = {'nama': 'Ahmad'}\ntry:\n    print(mhs['beasiswa'])\nexcept KeyError as e:\n    print('Crash Tertangkap:', e)",
-        scenarioRef: "Skenario #4"
-      },
-      {
-        no: 5,
-        phase: "Eksperimen",
-        title: "Uji Kasus 5: Penerapan Metode Defensif .get() dengan Fallback",
-        instruction: "Ambil data kunci yang sama menggunakan metode .get() dengan nilai cadangan 'Tidak Menerima'.",
-        codeSnippet: "# Akses aman memakai .get() dengan nilai cadangan\nmhs = {'nama': 'Ahmad'}\nstatus = mhs.get('beasiswa', 'Tidak Menerima')\nprint('Akses Aman:', status)",
-        scenarioRef: "Skenario #5"
-      },
-      {
-        no: 6,
-        phase: "Eksperimen",
-        title: "Uji Kasus 6: Manipulasi CRUD Dinamis di Memori RAM",
-        instruction: "Lakukan siklus CRUD lengkap: tambahkan 'semester', perbarui 'ipk', dan hapus 'prodi' menggunakan .pop().",
-        codeSnippet: "# Operasi tambah, ubah, dan hapus (.pop) pada dictionary\nmhs = {'nama': 'Ahmad', 'prodi': 'TI'}\nmhs['semester'] = 2\nmhs['nama'] = 'Ahmad U.'\nprodi_lama = mhs.pop('prodi')\nprint('Dihapus:', prodi_lama)\nprint('State Akhir:', mhs)",
-        scenarioRef: "Skenario #6"
-      },
-      {
-        no: 7,
-        phase: "Eksperimen",
-        title: "Uji Kasus 7: Benchmarking Kecepatan Hash O(1) vs List O(N) (100.000 Data)",
-        instruction: "Bandingkan kecepatan pencarian target kunci pada 100.000 entri Dictionary vs pencarian elemen pada List 100.000.",
-        codeSnippet: "# Bandingkan kecepatan pencarian List O(N) vs Dictionary O(1)\nimport time\nN = 100000\ndata_list = list(range(N))\ndata_dict = {i: True for i in range(N)}\ntarget = N - 1\nt0 = time.time()\nada_l = target in data_list\nt_list = time.time() - t0\nt0 = time.time()\nada_d = target in data_dict\nt_dict = time.time() - t0\nprint(f'List O(N): {t_list*1000:.3f}ms | Dict O(1): {t_dict*1000:.4f}ms | Speedup: {t_list/max(t_dict, 1e-9):.1f}x')",
-        scenarioRef: "Skenario #7"
-      },
-      {
-        no: 8,
-        phase: "Pencatatan",
-        title: "Pencatatan Waktu & Status Keamanan Kunci",
-        instruction: "Catat seluruh hasil perbandingan waktu komputasi, faktor percepatan (speedup), dan status penanganan error ke dalam Tabel Pengamatan Bagian C.",
-        target: "Tabel Bagian C"
-      },
-      {
-        no: 9,
-        phase: "Sintesis",
-        title: "Analisis Pembahasan & Formulasi Kesimpulan",
-        instruction: "Susun uraian analisis keunggulan struktur asosiatif pada Bagian D dan simpulkan hukum trade-off efisiensi pada Bagian E.",
-        target: "Bagian D & E"
-      }
-    ],
-    defaultObservations: [
-      {
-        no: 1,
-        scenario: "Akses Semantik Pasangan Kunci-Nilai",
-        testInput: "# Akses nilai langsung melalui label kunci string\nmhs = {'nim': '1126102268', 'ipk': 3.50}\nprint(mhs['nim'])",
-        expectedTheory: "Akses langsung via label string, mengembalikan '1126102268'",
-        actualOutput: "'1126102268'",
-        measuredMetric: "Akses semantik O(1) via hash table",
-        validationStatus: "Sesuai"
-      },
-      {
-        no: 2,
-        scenario: "Uji Aturan Keunikan Kunci (Penimpaan Nilai)",
-        testInput: "# Kunci yang sama akan menimpa nilai lama\nmhs = {'ipk': 3.50}\nmhs['ipk'] = 3.85\nprint(mhs['ipk'])",
-        expectedTheory: "Nilai lama 3.50 ditimpa nilai baru 3.85 di RAM",
-        actualOutput: "3.85 (Nilai 3.50 terhapus permanen)",
-        measuredMetric: "In-place mutation slot hash yang sama",
-        validationStatus: "Sesuai"
-      },
-      {
-        no: 3,
-        scenario: "Uji Hashability Kunci (List Sebagai Kunci)",
-        testInput: "# List tidak hashable sehingga ditolak menjadi kunci\ntry:\n    d = {[1, 2]: 'koordinat'}\nexcept TypeError as err:\n    print('TypeError tertangkap -', err)",
-        expectedTheory: "Gagal eksekusi (List mutable, tidak memiliki hash tetap)",
-        actualOutput: "TypeError: unhashable type: 'list'",
-        measuredMetric: "Penegakan aturan immutability kunci",
-        validationStatus: "Sesuai"
-      },
-      {
-        no: 4,
-        scenario: "Akses Kunci Tidak Terdaftar via Subscript []",
-        testInput: "# Mengakses kunci asing dengan [] memicu KeyError\nmhs = {'nama': 'Ahmad'}\ntry:\n    print(mhs['beasiswa'])\nexcept KeyError as err:\n    print('KeyError tertangkap -', err)",
-        expectedTheory: "Memicu exception KeyError dan menghentikan program",
-        actualOutput: "KeyError: 'beasiswa'",
-        measuredMetric: "Interupsi runtime fatal terbukti",
-        validationStatus: "Sesuai"
-      },
-      {
-        no: 5,
-        scenario: "Metode Akses Defensif via .get() dengan Fallback",
-        testInput: "# Metode .get() mengembalikan nilai cadangan jika kunci tidak ada\nmhs = {'nama': 'Ahmad'}\nhasil = mhs.get('beasiswa', 'Tidak Menerima')\nprint(hasil)",
-        expectedTheory: "Aman tanpa crash, mengembalikan 'Tidak Menerima'",
-        actualOutput: "'Tidak Menerima'",
-        measuredMetric: "Ketahanan sistem (Defensive Guard)",
-        validationStatus: "Sesuai"
-      },
-      {
-        no: 6,
-        scenario: "Siklus CRUD Lengkap pada Dictionary di RAM",
-        testInput: "# Tambah 'semester', ubah 'nama', dan hapus 'prodi'\nmhs = {'nama': 'Ahmad', 'prodi': 'TI'}\nmhs['semester'] = 2\nmhs['nama'] = 'Ahmad U.'\nmhs.pop('prodi')\nprint(mhs)",
-        expectedTheory: "Operasi mutasi berhasil tanpa memindahkan objek",
-        actualOutput: "{'nama': 'Ahmad U.', 'semester': 2}",
-        measuredMetric: "State transisi asosiatif di RAM bersih",
-        validationStatus: "Sesuai"
-      },
-      {
-        no: 7,
-        scenario: "Benchmarking Pencarian: Dict O(1) vs List O(N) (100.000)",
-        testInput: "# Pencarian elemen ke-99.999 pada List vs Dictionary\nimport time\nN = 100000\ndata_list = list(range(N))\ndata_dict = {i: True for i in range(N)}\ntarget = N - 1\nt0 = time.time()\nada_list = target in data_list\nt_list = (time.time() - t0) * 1000\nt0 = time.time()\nada_dict = target in data_dict\nt_dict = (time.time() - t0) * 1000\nprint(f'List: {t_list:.3f}ms | Dict: {t_dict:.4f}ms')",
-        expectedTheory: "Dict ribuan kali lebih cepat daripada List",
-        actualOutput: "List: ~2.450ms | Dict: ~0.0012ms (Percepatan ~2000x!)",
-        measuredMetric: "Pembuktian empiris kedigdayaan Hash Table O(1)",
-        validationStatus: "Sesuai"
-      }
-    ],
-    analisisPrompts: [
-      "Berdasarkan pengujian skenario 3, jelaskan apa yang dimaksud dengan istilah 'Hashability' dan mengapa tipe data mutable seperti List dilarang keras dijadikan sebagai kunci dictionary di Python!",
-      "Analisis perbandingan antara skenario 4 dan 5! Mengapa penggunaan metode .get() menjadi standar wajib dalam pemrograman pertahanan (defensive programming) saat mengolah payload data JSON dari API publik?",
-      "Jelaskan temuan spektakuler Anda pada skenario 7 di mana Dictionary mampu mencari data 2.000 kali lebih cepat daripada List pada 100.000 data! Jelaskan secara arsitektural bagaimana cara kerja fungsi hash di balik layar sehingga waktu pencariannya konstan O(1)!"
-    ],
-    kesimpulanPrompts: [
-      "Rumuskan kesimpulan ilmiah mengenai trade-off (kompromi) antara efisiensi ruang memori (RAM) dan efisiensi waktu komputasi (CPU) yang diwakili oleh struktur data Dictionary!",
-      "Bagaimana pembuktian di laboratorium ini membuktikan bahwa penguasaan struktur data lanjutan (asosiatif) adalah kunci pembeda utama antara kode amatir yang lambat dan kode rekayasa industri yang skalabel?"
     ]
   }
 ];

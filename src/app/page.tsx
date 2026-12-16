@@ -215,7 +215,7 @@ const chaptersData: {
         id: 12,
         chapterNum: 12,
         title: "Struktur Data Asosiatif (Dictionary & Set)",
-        subtitle: "Pasangan Key-Value (75%), himpunan unik Set (25%), dan tabel List of Dictionaries.",
+        subtitle: "Pasangan Key-Value Dictionary, himpunan unik Set, dan tabel List of Dictionaries.",
         type: "code",
         labs: ["Dict vs List Curtain & Hash RAM", "Set Venn Deduplicator", "Dict CRUD & Safe .get() Lab", "Mini-DB List of Dicts & SESE Search"],
         status: "ready",

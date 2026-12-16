@@ -102,7 +102,7 @@ export default function SetVennDeduplicatorLab() {
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-mono text-xs font-bold border border-emerald-500/20">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Laboratorium 1: Himpunan Unik Set (25% Materi)</span>
+            <span>Laboratorium 1: Himpunan Unik Set</span>
           </div>
           <h3 className="text-xl md:text-2xl font-black text-slate-900 dark:text-slate-100">
             Deduplikator Instan &amp; Diagram Venn Interaktif

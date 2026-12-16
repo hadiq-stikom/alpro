@@ -186,7 +186,7 @@ export default function DictCrudAndSafeGetLab() {
             <span>Laboratorium 2: Dictionary CRUD, Safe .get(), &amp; Arah Assignment</span>
           </div>
           <h3 className="text-xl md:text-2xl font-black text-slate-900 dark:text-slate-100">
-            Simulator Manipulasi Key-Value (75% Materi Inti)
+            Simulator Manipulasi Key-Value Dictionary
           </h3>
         </div>
 
@@ -223,38 +223,100 @@ export default function DictCrudAndSafeGetLab() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <AnimatePresence mode="popLayout">
-            {fields.map((f) => {
-              const isHighlighted = f.key === highlightedKey;
-              return (
-                <motion.div
-                  layout
-                  key={f.key}
-                  initial={{ scale: 0.85, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.75, opacity: 0 }}
-                  onClick={() => setKeyInput(f.key)}
-                  className={`p-3.5 rounded-xl border-2 font-mono cursor-pointer transition-all ${
-                    isHighlighted
-                      ? 'bg-indigo-600 text-white border-indigo-400 shadow-lg ring-2 ring-indigo-400/40'
-                      : 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-800 hover:border-indigo-400'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-[10px] font-bold mb-1">
-                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded ${
-                      isHighlighted ? 'bg-white/20 text-white' : 'bg-indigo-500/15 text-indigo-800 dark:text-indigo-300'
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          {/* Laci Memori Visual (7 Kolom) */}
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
+            <AnimatePresence mode="popLayout">
+              {fields.map((f) => {
+                const isHighlighted = f.key === highlightedKey;
+                return (
+                  <motion.div
+                    layout
+                    key={f.key}
+                    initial={{ scale: 0.85, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.75, opacity: 0 }}
+                    onClick={() => setKeyInput(f.key)}
+                    className={`p-3.5 rounded-xl border-2 font-mono cursor-pointer transition-all ${
+                      isHighlighted
+                        ? 'bg-indigo-600 text-white border-indigo-400 shadow-lg ring-2 ring-indigo-400/40'
+                        : 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-800 hover:border-indigo-400'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[10px] font-bold mb-1.5">
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded ${
+                        isHighlighted ? 'bg-white/20 text-white' : 'bg-indigo-500/15 text-indigo-800 dark:text-indigo-300'
+                      }`}>
+                        <KeyRound className="w-3 h-3" />
+                        <span>KEY: &quot;{f.key}&quot;</span>
+                      </span>
+                      <span className={isHighlighted ? 'text-indigo-100' : 'text-slate-400'}>Unik</span>
+                    </div>
+                    <div className={`text-xs sm:text-sm font-black truncate flex items-center gap-1.5 ${
+                      isHighlighted ? 'text-emerald-200' : 'text-emerald-700 dark:text-emerald-300'
                     }`}>
-                      <KeyRound className="w-3 h-3" />
-                      &quot;{f.key}&quot;
-                    </span>
-                    <span className={isHighlighted ? 'text-indigo-100' : 'text-slate-400'}>Unik</span>
+                      <span className={`text-[9px] font-sans font-extrabold px-1.5 py-0.5 rounded ${
+                        isHighlighted ? 'bg-emerald-500/30 text-white' : 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                      }`}>
+                        VALUE
+                      </span>
+                      <span className="truncate">&quot;{f.value}&quot;</span>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+
+          {/* Live Kode Representasi Python Dict / JavaScript Object (5 Kolom) */}
+          <div className="lg:col-span-5 rounded-xl border-2 border-indigo-500/25 bg-white dark:bg-slate-950 overflow-hidden flex flex-col">
+            <div className="px-3.5 py-2 bg-indigo-500/10 border-b border-indigo-500/20 flex items-center justify-between text-[11px] font-mono font-bold">
+              <span className="text-indigo-800 dark:text-indigo-300">
+                {langTab === 'python' ? 'Bentuk Python Dict:' : 'Bentuk JS Object:'}
+              </span>
+              <span className="flex items-center gap-2 text-[10px] font-sans">
+                <span className="text-indigo-700 dark:text-indigo-300 font-extrabold">■ Key</span>
+                <span className="text-emerald-700 dark:text-emerald-300 font-extrabold">■ Value</span>
+              </span>
+            </div>
+            <div className="p-3.5 font-mono text-xs leading-relaxed space-y-0.5 flex-1 overflow-x-auto">
+              <div className="text-slate-900 dark:text-slate-100">
+                {langTab === 'javascript' && (
+                  <span className="text-violet-700 dark:text-violet-400 font-bold">let </span>
+                )}
+                <span className="text-sky-800 dark:text-sky-300 font-bold">mhs</span>{' '}
+                <span className="text-rose-600 dark:text-rose-400 font-bold">=</span>{' '}
+                <span className="text-amber-700 dark:text-amber-300 font-black">&#123;</span>
+              </div>
+              {fields.map((f, idx) => {
+                const isHighlighted = f.key === highlightedKey;
+                const isLast = idx === fields.length - 1;
+                const renderedKey =
+                  langTab === 'python'
+                    ? JSON.stringify(f.key)
+                    : /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(f.key)
+                    ? f.key
+                    : JSON.stringify(f.key);
+                return (
+                  <div
+                    key={f.key}
+                    onClick={() => setKeyInput(f.key)}
+                    className={`pl-4 pr-2 py-0.5 rounded cursor-pointer whitespace-nowrap transition-colors ${
+                      isHighlighted ? 'bg-indigo-500/15 ring-1 ring-indigo-500/35' : 'hover:bg-slate-100 dark:hover:bg-slate-900'
+                    }`}
+                  >
+                    <span className="text-indigo-700 dark:text-indigo-300 font-black">{renderedKey}</span>
+                    <span className="text-slate-600 dark:text-slate-400">: </span>
+                    <span className="text-emerald-700 dark:text-emerald-300 font-bold">&quot;{f.value}&quot;</span>
+                    {!isLast && <span className="text-slate-500">,</span>}
                   </div>
-                  <div className="text-sm font-black truncate">&rarr; &quot;{f.value}&quot;</div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
+                );
+              })}
+              <div className="text-amber-700 dark:text-amber-300 font-black">
+                {langTab === 'python' ? '}' : '};'}
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Panel Input & Tombol Terpisah Baca vs Baca Aman vs Tulis/Ubah vs Hapus */}

@@ -16,8 +16,10 @@ import {
   Copy,
   Check,
   ArrowRight,
-  Cpu
+  Cpu,
+  Maximize2
 } from 'lucide-react';
+import DictSyntaxToken from './DictSyntaxToken';
 
 interface AssociativePillar {
   id: number;
@@ -57,7 +59,7 @@ export default function AnimatedAssociativeDefinition() {
     setFlippedPillars((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const pythonRawCode = `# 1. DICTIONARY (75% Dominan): Pasangan Key -> Value
+  const pythonRawCode = `# 1. DICTIONARY: Pasangan Key -> Value
 profil = {
     "nim": "1126001",
     "nama": "Rani Putri",
@@ -66,7 +68,7 @@ profil = {
 nilai_ipk = profil["ipk"]     # Baca (RHS)
 profil["ipk"] = 3.92          # Ubah (LHS)
 
-# 2. SET (25% Khusus): Himpunan Elemen Unik
+# 2. SET: Himpunan Elemen Unik
 tag_unik = {"python", "alpro", "python"}  # -> {"python", "alpro"}`;
 
   const jsRawCode = `// 1. OBJECT (Padanan Dictionary): Pasangan Key -> Value
@@ -78,7 +80,7 @@ let profil = {
 let nilaiIpk = profil["ipk"]; // Baca (RHS)
 profil["ipk"] = 3.92;         // Ubah (LHS)
 
-// 2. SET (25% Khusus): Himpunan Elemen Unik
+// 2. SET: Himpunan Elemen Unik
 let tagUnik = new Set(["python", "alpro", "python"]);`;
 
   const handleCopy = async (lang: 'python' | 'javascript') => {
@@ -246,7 +248,7 @@ let tagUnik = new Set(["python", "alpro", "python"]);`;
       </div>
 
       {/* ─── BAGIAN B: SIMULATOR KAMUS HASH RAM INTERAKTIF & SINTAKS DWIBAHASA ─── */}
-      <div className="rounded-3xl border-2 border-indigo-500/30 dark:border-indigo-500/20 bg-card dark:bg-slate-950 p-5 md:p-7 shadow-xl dark:shadow-[0_20px_50px_rgba(0,0,0,0.85)] space-y-5">
+      <div className="rounded-3xl border-2 border-indigo-500/30 dark:border-indigo-500/20 bg-card dark:bg-slate-950 p-5 md:p-7 shadow-xl dark:shadow-[0_20px_50px_rgba(0,0,0,0.85)] space-y-5 overflow-visible">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border/70">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold border border-indigo-500/20">
@@ -356,46 +358,228 @@ let tagUnik = new Set(["python", "alpro", "python"]);`;
               animate={{ rotateY: 0, opacity: 1 }}
               exit={{ rotateY: -90, opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-4"
+              className="space-y-3 overflow-visible"
             >
-              {/* Python Code */}
-              <div className="rounded-2xl border border-indigo-500/30 bg-slate-50 dark:bg-slate-900/70 overflow-hidden">
-                <div className="px-4 py-2.5 bg-indigo-500/10 border-b border-indigo-500/20 flex items-center justify-between">
-                  <span className="text-xs font-mono font-black text-indigo-800 dark:text-indigo-300">
-                    Python (dict &amp; set)
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy('python')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-950 border border-border text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer hover:bg-secondary"
-                  >
-                    {copiedLang === 'python' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-                    <span>{copiedLang === 'python' ? 'Tersalin!' : 'Salin'}</span>
-                  </button>
-                </div>
-                <pre className="p-4 font-mono text-xs text-slate-900 dark:text-slate-100 overflow-x-auto leading-relaxed">
-                  {pythonRawCode}
-                </pre>
+              {/* Petunjuk Proyektor Zoom 1.5x & Tooltip Token */}
+              <div className="px-3.5 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-indigo-800 dark:text-indigo-200">
+                <span className="inline-flex items-center gap-1.5">
+                  <Maximize2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                  <span>Mode Proyektor: Arahkan kursor ke kotak kode untuk <strong>Zoom 1.5x</strong></span>
+                </span>
+                <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                  Sorot <strong className="text-indigo-700 dark:text-indigo-300">Key</strong>,{' '}
+                  <strong className="text-amber-700 dark:text-amber-300">:</strong>,{' '}
+                  <strong className="text-emerald-700 dark:text-emerald-300">Value</strong>, atau{' '}
+                  <strong className="text-rose-700 dark:text-rose-300">,</strong> untuk info elemen
+                </span>
               </div>
 
-              {/* JavaScript Code */}
-              <div className="rounded-2xl border border-amber-500/30 bg-slate-50 dark:bg-slate-900/70 overflow-hidden">
-                <div className="px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between">
-                  <span className="text-xs font-mono font-black text-amber-800 dark:text-amber-300">
-                    JavaScript (Object &amp; Set)
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy('javascript')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-950 border border-border text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer hover:bg-secondary"
-                  >
-                    {copiedLang === 'javascript' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-                    <span>{copiedLang === 'javascript' ? 'Tersalin!' : 'Salin'}</span>
-                  </button>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-visible">
+                {/* Python Code (Zoom 1.5x dari sisi kiri agar tidak terpotong di layar) */}
+                <div className="relative z-0 hover:z-50 overflow-visible origin-center md:origin-top-left hover:scale-[1.12] md:hover:scale-[1.5] transition-transform duration-300 ease-out rounded-2xl border-2 border-indigo-500/35 bg-slate-50 dark:bg-slate-900 shadow-sm hover:shadow-2xl dark:hover:shadow-[0_25px_65px_rgba(0,0,0,0.9)]">
+                  <div className="rounded-t-[14px] px-4 py-2.5 bg-indigo-500/15 border-b border-indigo-500/25 flex items-center justify-between gap-2">
+                    <span className="text-xs font-mono font-black text-indigo-800 dark:text-indigo-200">
+                      Python (dict &amp; set)
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-600/15 text-indigo-800 dark:text-indigo-200 font-mono text-[10px] font-bold">
+                        Zoom 1.5x
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy('python')}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-950 border border-border text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer hover:bg-secondary"
+                      >
+                        {copiedLang === 'python' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedLang === 'python' ? 'Tersalin!' : 'Salin'}</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div className="p-4 font-mono text-xs text-slate-900 dark:text-slate-100 leading-relaxed space-y-1 overflow-visible">
+                    <div className="text-slate-500 dark:text-slate-400 italic"># 1. DICTIONARY: Pasangan Key -&gt; Value</div>
+                    <div>
+                      <span className="text-sky-800 dark:text-sky-300 font-bold">profil</span>{' '}
+                      <span className="text-rose-600 dark:text-rose-400 font-bold">=</span>{' '}
+                      <span className="text-amber-700 dark:text-amber-300 font-bold">&#123;</span>
+                    </div>
+                    <div className="pl-4 flex flex-wrap items-center gap-y-0.5">
+                      <DictSyntaxToken kind="key" lang="python">&quot;nim&quot;</DictSyntaxToken>
+                      <DictSyntaxToken kind="colon" lang="python">:</DictSyntaxToken>
+                      <DictSyntaxToken kind="value" lang="python">&quot;1126001&quot;</DictSyntaxToken>
+                      <DictSyntaxToken kind="comma" lang="python">,</DictSyntaxToken>
+                      <span className="ml-2 text-slate-500 dark:text-slate-400 italic text-[11px]"># Key &amp; Value</span>
+                    </div>
+                    <div className="pl-4 flex flex-wrap items-center gap-y-0.5">
+                      <DictSyntaxToken kind="key" lang="python">&quot;nama&quot;</DictSyntaxToken>
+                      <DictSyntaxToken kind="colon" lang="python">:</DictSyntaxToken>
+                      <DictSyntaxToken kind="value" lang="python">&quot;Rani Putri&quot;</DictSyntaxToken>
+                      <DictSyntaxToken kind="comma" lang="python">,</DictSyntaxToken>
+                    </div>
+                    <div className="pl-4 flex flex-wrap items-center gap-y-0.5">
+                      <DictSyntaxToken kind="key" lang="python">&quot;ipk&quot;</DictSyntaxToken>
+                      <DictSyntaxToken kind="colon" lang="python">:</DictSyntaxToken>
+                      <DictSyntaxToken kind="value" lang="python">3.85</DictSyntaxToken>
+                    </div>
+                    <div className="text-amber-700 dark:text-amber-300 font-bold">&#125;</div>
+                    <div className="flex flex-wrap items-center gap-x-1 pt-0.5">
+                      <span>nilai_ipk</span>
+                      <span className="text-rose-600 dark:text-rose-400 font-bold">=</span>
+                      <span>
+                        profil[
+                        <DictSyntaxToken
+                          kind="key"
+                          lang="python"
+                          customTitle="KEY Yang Dibaca"
+                          customDesc='Memanggil isi data berdasarkan kunci "ipk" dari Dictionary profil (sisi kanan "=").'
+                        >
+                          &quot;ipk&quot;
+                        </DictSyntaxToken>
+                        ]
+                      </span>
+                      <span className="text-slate-500 dark:text-slate-400 italic text-[11px]"># Baca (RHS)</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-1">
+                      <span>
+                        profil[
+                        <DictSyntaxToken
+                          kind="key"
+                          lang="python"
+                          customTitle="KEY Tujuan Ubah"
+                          customDesc='Menunjuk kunci "ipk" yang nilainya akan diperbarui (di sisi kiri "=").'
+                        >
+                          &quot;ipk&quot;
+                        </DictSyntaxToken>
+                        ]
+                      </span>
+                      <span className="text-rose-600 dark:text-rose-400 font-bold">=</span>
+                      <DictSyntaxToken
+                        kind="value"
+                        lang="python"
+                        customTitle="VALUE Baru"
+                        customDesc='Nilai baru 3.92 yang menggantikan nilai lama pada kunci "ipk".'
+                      >
+                        3.92
+                      </DictSyntaxToken>
+                      <span className="text-slate-500 dark:text-slate-400 italic text-[11px]"># Ubah (LHS)</span>
+                    </div>
+                    <div className="pt-2 text-slate-500 dark:text-slate-400 italic">
+                      # 2. SET: Himpunan Unik -&gt; &#123;&quot;python&quot;, &quot;alpro&quot;&#125;
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-1">
+                      <span className="text-sky-800 dark:text-sky-300 font-bold">tag_unik</span>
+                      <span className="text-rose-600 dark:text-rose-400 font-bold">=</span>
+                      <span>
+                        &#123;<span className="text-emerald-700 dark:text-emerald-300 font-bold">&quot;python&quot;, &quot;alpro&quot;, &quot;python&quot;</span>&#125;
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <pre className="p-4 font-mono text-xs text-slate-900 dark:text-slate-100 overflow-x-auto leading-relaxed">
-                  {jsRawCode}
-                </pre>
+
+                {/* JavaScript Code (Zoom 1.5x dari sisi kanan agar tidak terpotong di layar) */}
+                <div className="relative z-0 hover:z-50 overflow-visible origin-center md:origin-top-right hover:scale-[1.12] md:hover:scale-[1.5] transition-transform duration-300 ease-out rounded-2xl border-2 border-amber-500/35 bg-slate-50 dark:bg-slate-900 shadow-sm hover:shadow-2xl dark:hover:shadow-[0_25px_65px_rgba(0,0,0,0.9)]">
+                  <div className="rounded-t-[14px] px-4 py-2.5 bg-amber-500/15 border-b border-amber-500/25 flex items-center justify-between gap-2">
+                    <span className="text-xs font-mono font-black text-amber-800 dark:text-amber-200">
+                      JavaScript (Object &amp; Set)
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-600/15 text-amber-800 dark:text-amber-200 font-mono text-[10px] font-bold">
+                        Zoom 1.5x
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy('javascript')}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-950 border border-border text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer hover:bg-secondary"
+                      >
+                        {copiedLang === 'javascript' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedLang === 'javascript' ? 'Tersalin!' : 'Salin'}</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div className="p-4 font-mono text-xs text-slate-900 dark:text-slate-100 leading-relaxed space-y-1 overflow-visible">
+                    <div className="text-slate-500 dark:text-slate-400 italic">{'// 1. OBJECT (Padanan Dict): Key -> Value'}</div>
+                    <div>
+                      <span className="text-violet-700 dark:text-violet-400 font-bold">let</span>{' '}
+                      <span className="text-sky-800 dark:text-sky-300 font-bold">profil</span>{' '}
+                      <span className="text-rose-600 dark:text-rose-400 font-bold">=</span>{' '}
+                      <span className="text-amber-700 dark:text-amber-300 font-bold">&#123;</span>
+                    </div>
+                    <div className="pl-4 flex flex-wrap items-center gap-y-0.5">
+                      <DictSyntaxToken kind="key" lang="javascript">nim</DictSyntaxToken>
+                      <DictSyntaxToken kind="colon" lang="javascript">:</DictSyntaxToken>
+                      <DictSyntaxToken kind="value" lang="javascript">&quot;1126001&quot;</DictSyntaxToken>
+                      <DictSyntaxToken kind="comma" lang="javascript">,</DictSyntaxToken>
+                      <span className="ml-2 text-slate-500 dark:text-slate-400 italic text-[11px]">{'// Key & Value'}</span>
+                    </div>
+                    <div className="pl-4 flex flex-wrap items-center gap-y-0.5">
+                      <DictSyntaxToken kind="key" lang="javascript">nama</DictSyntaxToken>
+                      <DictSyntaxToken kind="colon" lang="javascript">:</DictSyntaxToken>
+                      <DictSyntaxToken kind="value" lang="javascript">&quot;Rani Putri&quot;</DictSyntaxToken>
+                      <DictSyntaxToken kind="comma" lang="javascript">,</DictSyntaxToken>
+                    </div>
+                    <div className="pl-4 flex flex-wrap items-center gap-y-0.5">
+                      <DictSyntaxToken kind="key" lang="javascript">ipk</DictSyntaxToken>
+                      <DictSyntaxToken kind="colon" lang="javascript">:</DictSyntaxToken>
+                      <DictSyntaxToken kind="value" lang="javascript">3.85</DictSyntaxToken>
+                    </div>
+                    <div className="text-amber-700 dark:text-amber-300 font-bold">&#125;;</div>
+                    <div className="flex flex-wrap items-center gap-x-1 pt-0.5">
+                      <span className="text-violet-700 dark:text-violet-400 font-bold">let</span>
+                      <span>nilaiIpk</span>
+                      <span className="text-rose-600 dark:text-rose-400 font-bold">=</span>
+                      <span>
+                        profil[
+                        <DictSyntaxToken
+                          kind="key"
+                          lang="javascript"
+                          customTitle="KEY Yang Dibaca"
+                          customDesc='Membaca nilai milik kunci "ipk" dari Object profil (sisi kanan "=").'
+                        >
+                          &quot;ipk&quot;
+                        </DictSyntaxToken>
+                        ];
+                      </span>
+                      <span className="text-slate-500 dark:text-slate-400 italic text-[11px]">{'// Baca'}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-1">
+                      <span>
+                        profil[
+                        <DictSyntaxToken
+                          kind="key"
+                          lang="javascript"
+                          customTitle="KEY Tujuan Ubah"
+                          customDesc='Menunjuk kunci "ipk" yang nilainya akan diperbarui (di sisi kiri "=").'
+                        >
+                          &quot;ipk&quot;
+                        </DictSyntaxToken>
+                        ]
+                      </span>
+                      <span className="text-rose-600 dark:text-rose-400 font-bold">=</span>
+                      <span>
+                        <DictSyntaxToken
+                          kind="value"
+                          lang="javascript"
+                          customTitle="VALUE Baru"
+                          customDesc='Nilai baru 3.92 yang menimpa nilai lama pada properti "ipk".'
+                        >
+                          3.92
+                        </DictSyntaxToken>
+                        ;
+                      </span>
+                      <span className="text-slate-500 dark:text-slate-400 italic text-[11px]">{'// Ubah'}</span>
+                    </div>
+                    <div className="pt-2 text-slate-500 dark:text-slate-400 italic">{'// 2. SET: Himpunan Elemen Unik'}</div>
+                    <div className="flex flex-wrap items-center gap-x-1">
+                      <span className="text-violet-700 dark:text-violet-400 font-bold">let</span>
+                      <span className="text-sky-800 dark:text-sky-300 font-bold">tagUnik</span>
+                      <span className="text-rose-600 dark:text-rose-400 font-bold">=</span>
+                      <span>
+                        <span className="text-violet-700 dark:text-violet-400 font-bold">new</span> Set([
+                        <span className="text-emerald-700 dark:text-emerald-300 font-bold">&quot;python&quot;, &quot;alpro&quot;, &quot;python&quot;</span>
+                        ]);
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </motion.div>
           )}

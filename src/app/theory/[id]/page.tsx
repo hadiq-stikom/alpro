@@ -17,6 +17,7 @@ import Pertemuan10 from '@/components/theory/Pertemuan10';
 import Pertemuan11 from '@/components/theory/Pertemuan11';
 import Pertemuan12 from '@/components/theory/Pertemuan12';
 import Pertemuan13 from '@/components/theory/Pertemuan13';
+import Pertemuan14 from '@/components/theory/Pertemuan14';
 import { TheoryAssessment } from '@/components/assessment/TheoryAssessment';
 
 export default function TheoryPage({ params }: { params: Promise<{ id: string }> }) {
@@ -85,6 +86,7 @@ export default function TheoryPage({ params }: { params: Promise<{ id: string }>
                unwrappedParams.id === '11' ? 'Pertemuan 11: Struktur Data Berurutan (List & Tuple)' :
                unwrappedParams.id === '12' ? 'Pertemuan 12: Struktur Data Asosiatif (Dictionary & Set)' :
                unwrappedParams.id === '13' ? 'Pertemuan 13: Fungsi Dasar & Top-Down Design' :
+               unwrappedParams.id === '14' ? 'Pertemuan 14: Fungsi Lanjutan (Parameter & Return Value)' :
                `Pertemuan ${unwrappedParams.id}`}
             </h1>
           </div>
@@ -93,7 +95,7 @@ export default function TheoryPage({ params }: { params: Promise<{ id: string }>
           </div>
 
           {/* Quick Jump to Assessment Button */}
-          {['1', '2', '3', '4', '5', '6', '7', '9', '10', '11', '12', '13'].includes(unwrappedParams.id) && (
+          {['1', '2', '3', '4', '5', '6', '7', '9', '10', '11', '12', '13', '14'].includes(unwrappedParams.id) && (
             <button
               type="button"
               onClick={() => {
@@ -137,12 +139,13 @@ export default function TheoryPage({ params }: { params: Promise<{ id: string }>
         {unwrappedParams.id === '11' && <Pertemuan11 />}
         {unwrappedParams.id === '12' && <Pertemuan12 />}
         {unwrappedParams.id === '13' && <Pertemuan13 />}
-        {!['1','2','3','4','5','6','7','9','10','11','12','13'].includes(unwrappedParams.id) && (
+        {unwrappedParams.id === '14' && <Pertemuan14 />}
+        {!['1','2','3','4','5','6','7','9','10','11','12','13','14'].includes(unwrappedParams.id) && (
            <div className="p-8 text-center mt-20 text-muted-foreground font-mono">Materi belum tersedia untuk pertemuan ini.</div>
         )}
 
         {/* Asesmen & Uji Pemahaman */}
-        {['1', '2', '3', '4', '5', '6', '7', '9', '10', '11', '12', '13'].includes(unwrappedParams.id) && (
+        {['1', '2', '3', '4', '5', '6', '7', '9', '10', '11', '12', '13', '14'].includes(unwrappedParams.id) && (
           <div id="assessment" className="pt-2 relative">
             <hr className="border-border/50 mb-3" />
             <TheoryAssessment meetingId={Number(unwrappedParams.id)} />

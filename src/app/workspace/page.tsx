@@ -553,16 +553,76 @@ const missions: Mission[] = [
     pyCode: `def cetak_stempel_lulus():\n    print("[✓ TERVERIFIKASI LULUS]")\n\nfor i in range(3):\n    print("Putaran ke-", i + 1)\n    cetak_stempel_lulus()`,
     jsCode: `function cetakStempelLulus() {\n    console.log("[✓ TERVERIFIKASI LULUS]");\n}\n\nfor (let i = 0; i < 3; i++) {\n    console.log("Putaran ke-", i + 1);\n    cetakStempelLulus();\n}`,
     theoryDesc: 'Prosedur dapat dipanggil secara berulang di dalam struktur loop maupun percabangan untuk menjaga blok perulangan tetap ringkas dan terbaca.'
+  },
+  {
+    id: 41,
+    chapter: 14,
+    codeNum: '14.1',
+    title: 'Misi 14.1: Parameter Default Diskon 10% & Keyword Argument',
+    category: 'Parameter Default',
+    description: 'Buat function diskon(harga, persen=10) dengan parameter default 10 persen di sisi kanan, lalu uji pemanggilan tanpa argumen ke-2 maupun dengan menimpa nilainya (Latihan 4).',
+    formula: 'diskon(harga, persen=10) -> harga - (harga * persen / 100)',
+    pyCode: `def diskon(harga, persen=10):\n    potongan = harga * (persen / 100)\n    return harga - potongan\n\n# 1. Pakai nilai default persen=10\nbayar_normal = diskon(100000)\n# 2. Menimpa parameter default via keyword\nbayar_promo = diskon(persen=25, harga=100000)\nprint("Diskon Default 10%:", bayar_normal)\nprint("Diskon Promo 25%:", bayar_promo)`,
+    jsCode: `function diskon(harga, persen = 10) {\n    const potongan = harga * (persen / 100);\n    return harga - potongan;\n}\n\n// 1. Pakai nilai default persen = 10\nconst bayarNormal = diskon(100000);\n// 2. Menimpa nilai default menjadi 25\nconst bayarPromo = diskon(100000, 25);\nconsole.log("Diskon Default 10%:", bayarNormal);\nconsole.log("Diskon Promo 25%:", bayarPromo);`,
+    theoryDesc: 'Parameter wajib diletakkan di sebelah kiri dan parameter default di sebelah kanan; bila argumen tidak diberikan, nilai cadangan otomatis digunakan.'
+  },
+  {
+    id: 42,
+    chapter: 14,
+    codeNum: '14.2',
+    title: 'Misi 14.2: Return Value & Nested Call volume(luas(p, l))',
+    category: 'Return Value',
+    description: 'Bangun function luas(p, l) lalu panggil dari dalam volume(p, l, t) untuk mengembalikan nilai volume balok (Studi Kasus B.5).',
+    formula: 'volume(p, l, t) -> luas(p, l) * t',
+    pyCode: `def luas(p, l):\n    return p * l\n\ndef volume(p, l, t):\n    return luas(p, l) * t\n\nhasil = volume(4, 3, 2)\nprint("Volume Balok:", hasil)`,
+    jsCode: `function luas(p, l) {\n    return p * l;\n}\n\nfunction volume(p, l, t) {\n    return luas(p, l) * t;\n}\n\nconst hasil = volume(4, 3, 2);\nconsole.log("Volume Balok:", hasil);`,
+    theoryDesc: 'Nilai kembalian dari luas(p, l) mengalir langsung ke ekspresi di dalam volume(p, l, t) sebelum dikembalikan ke pemanggil utama.'
+  },
+  {
+    id: 43,
+    chapter: 14,
+    codeNum: '14.3',
+    title: 'Misi 14.3: Variabel Asal (Angka vs List) & Referensi Objek',
+    category: 'Pass by Reference',
+    description: 'Uji pengiriman angka (immutable) vs list/array (mutable) ke dalam function ubah(x, daftar) untuk mengamati perubahan variabel asal di memori.',
+    formula: 'a tetap 1, sedangkan b berubah menjadi [1, 99]',
+    pyCode: `def ubah(x, daftar):\n    x = 99\n    daftar.append(99)\n\na = 1\nb = [1]\nubah(a, b)\nprint("a:", a, "| b:", b)`,
+    jsCode: `function ubah(x, daftar) {\n    x = 99;\n    daftar.push(99);\n}\n\nlet a = 1;\nlet b = [1];\nubah(a, b);\nconsole.log("a:", a, "| b:", b);`,
+    theoryDesc: 'Mengubah x hanya memindah variabel lokal ke nilai baru, sedangkan mutasi daftar.append(99) mengubah objek list asli yang dirujuk variabel asal b.'
+  },
+  {
+    id: 44,
+    chapter: 14,
+    codeNum: '14.4',
+    title: 'Misi 14.4: Function Rata-Rata 3 Parameter & Grade SESE',
+    category: 'Multi-Parameter & SESE',
+    description: 'Rancang function rata_rata(a, b, c) yang mengembalikan rata-rata 3 nilai, lalu tentukan status kelulusannya memakai pola SESE.',
+    formula: '(a + b + c) / 3 -> Lulus jika >= 60',
+    pyCode: `def rata_rata(a, b, c):\n    return (a + b + c) / 3\n\ndef cek_status(nilai):\n    if nilai >= 60:\n        hasil = "Lulus"\n    else:\n        hasil = "Belum lulus"\n    return hasil\n\nnilai_akhir = rata_rata(80, 75, 85)\nprint("Rata-rata:", nilai_akhir, "| Status:", cek_status(nilai_akhir))`,
+    jsCode: `function rataRata(a, b, c) {\n    return (a + b + c) / 3;\n}\n\nfunction cekStatus(nilai) {\n    let hasil = "Belum lulus";\n    if (nilai >= 60) {\n        hasil = "Lulus";\n    }\n    return hasil;\n}\n\nconst nilaiAkhir = rataRata(80, 75, 85);\nconsole.log("Rata-rata:", nilaiAkhir, "| Status:", cekStatus(nilaiAkhir));`,
+    theoryDesc: 'Gabungan function murni berparameter & return (Kuadran 4) dengan pola SESE memudahkan komposisi fungsi yang bersih pada Flowchart ANSI dan CLRS.'
+  },
+  {
+    id: 45,
+    chapter: 14,
+    codeNum: '14.5',
+    title: 'Misi 14.5: Fungsi Pemroses List of Dictionaries (Pencarian SESE)',
+    category: 'List of Dictionaries',
+    description: 'Implementasikan fungsi cari_mhs_by_nim(daftar, target) pada List of Dictionaries dengan disiplin Single-Entry Single-Exit (SESE) menggunakan flag ditemukan == False (tanpa break).',
+    formula: 'while i < len(daftar) and ditemukan == False',
+    pyCode: `def cari_mhs_by_nim(daftar, target_nim):\n    hasil = None\n    ditemukan = False\n    i = 0\n    while i < len(daftar) and ditemukan == False:\n        if daftar[i]["nim"] == target_nim:\n            hasil = daftar[i]\n            ditemukan = True\n        i = i + 1\n    return hasil\n\nkelas = [{"nim": "2401", "nama": "Alya", "ipk": 3.6}, {"nim": "2402", "nama": "Bima", "ipk": 3.9}]\nmhs = cari_mhs_by_nim(kelas, "2402")\nprint("Hasil:", mhs)`,
+    jsCode: `function cariMhsByNim(daftar, targetNim) {\n    let hasil = null;\n    let ditemukan = false;\n    let i = 0;\n    while (i < daftar.length && ditemukan === false) {\n        if (daftar[i].nim === targetNim) {\n            hasil = daftar[i];\n            ditemukan = true;\n        }\n        i = i + 1;\n    }\n    return hasil;\n}\n\nconst kelas = [{ nim: "2401", nama: "Alya", ipk: 3.6 }, { nim: "2402", nama: "Bima", ipk: 3.9 }];\nconst mhs = cariMhsByNim(kelas, "2402");\nconsole.log("Hasil:", mhs);`,
+    theoryDesc: 'Fungsi pengolah List of Dictionaries tetap menjaga pola SESE (satu pintu masuk, satu pintu keluar di return akhir) tanpa menggunakan break.'
   }
 ];
 
 function WorkspaceContent() {
   const searchParams = useSearchParams();
   const chapterParam = searchParams.get('chapter');
-  const initialChapter: 5 | 6 | 7 | 9 | 10 | 11 | 12 | 13 = chapterParam === '13' ? 13 : chapterParam === '12' ? 12 : chapterParam === '11' ? 11 : chapterParam === '10' ? 10 : chapterParam === '9' ? 9 : chapterParam === '7' ? 7 : chapterParam === '6' ? 6 : 5;
-  const initialMissionId = initialChapter === 13 ? 36 : initialChapter === 12 ? 31 : initialChapter === 11 ? 26 : initialChapter === 10 ? 21 : initialChapter === 9 ? 16 : initialChapter === 7 ? 11 : initialChapter === 6 ? 6 : 1;
+  const initialChapter: 5 | 6 | 7 | 9 | 10 | 11 | 12 | 13 | 14 = chapterParam === '14' ? 14 : chapterParam === '13' ? 13 : chapterParam === '12' ? 12 : chapterParam === '11' ? 11 : chapterParam === '10' ? 10 : chapterParam === '9' ? 9 : chapterParam === '7' ? 7 : chapterParam === '6' ? 6 : 5;
+  const initialMissionId = initialChapter === 14 ? 41 : initialChapter === 13 ? 36 : initialChapter === 12 ? 31 : initialChapter === 11 ? 26 : initialChapter === 10 ? 21 : initialChapter === 9 ? 16 : initialChapter === 7 ? 11 : initialChapter === 6 ? 6 : 1;
 
-  const [selectedChapter, setSelectedChapter] = useState<5 | 6 | 7 | 9 | 10 | 11 | 12 | 13>(initialChapter);
+  const [selectedChapter, setSelectedChapter] = useState<5 | 6 | 7 | 9 | 10 | 11 | 12 | 13 | 14>(initialChapter);
   const [selectedMissionId, setSelectedMissionId] = useState(initialMissionId);
   const [activeTab, setActiveTab] = useState<'task' | 'theory'>('task');
   const [normalTab, setNormalTab] = useState<'flowchart' | 'pseudocode' | 'narrative'>('flowchart');
@@ -639,7 +699,7 @@ function WorkspaceContent() {
   const setCode = language === 'python' ? setPythonCode : setJsCode;
 
   // Handle Chapter Switch
-  const handleSwitchChapter = (ch: 5 | 6 | 7 | 9 | 10 | 11 | 12 | 13) => {
+  const handleSwitchChapter = (ch: 5 | 6 | 7 | 9 | 10 | 11 | 12 | 13 | 14) => {
     setSelectedChapter(ch);
     const chapterMissions = missions.filter(m => m.chapter === ch);
     if (chapterMissions.length > 0) {
@@ -764,7 +824,7 @@ function WorkspaceContent() {
           {(() => {
             const lines = code.split('\n');
             const items: {
-              type: 'if' | 'else_if' | 'else' | 'endif' | 'for' | 'endfor' | 'while' | 'endwhile' | 'procedure' | 'endprocedure' | 'call' | 'break' | 'input' | 'output' | 'assign' | 'other';
+              type: 'if' | 'else_if' | 'else' | 'endif' | 'for' | 'endfor' | 'while' | 'endwhile' | 'procedure' | 'endprocedure' | 'function' | 'endfunction' | 'return' | 'call' | 'break' | 'input' | 'output' | 'assign' | 'other';
               text: string;
               level: number;
               lineIdx?: number;
@@ -775,7 +835,7 @@ function WorkspaceContent() {
               left?: string;
               right?: string;
             }[] = [];
-            const blockStack: { kind: 'if' | 'for' | 'while' | 'procedure'; baseIndent: number; level: number; lineIdx: number; stepKey: string }[] = [];
+            const blockStack: { kind: 'if' | 'for' | 'while' | 'procedure' | 'function'; baseIndent: number; level: number; lineIdx: number; stepKey: string }[] = [];
 
             for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
               const rawLineText = lines[lineIdx];
@@ -789,7 +849,7 @@ function WorkspaceContent() {
                 if (rawLine === '}') {
                   if (blockStack.length > 0) {
                     const top = blockStack.pop()!;
-                    const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : top.kind === 'procedure' ? 'endprocedure' : 'endif';
+                    const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : top.kind === 'procedure' ? 'endprocedure' : top.kind === 'function' ? 'endfunction' : 'endif';
                     items.push({
                       type: endText as any,
                       text: endText,
@@ -811,7 +871,7 @@ function WorkspaceContent() {
                   // Pop any inner nested blocks that were deeper than this elif/else
                   while (blockStack.length > 0 && blockStack[blockStack.length - 1].baseIndent > indent) {
                     const top = blockStack.pop()!;
-                    const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : top.kind === 'procedure' ? 'endprocedure' : 'endif';
+                    const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : top.kind === 'procedure' ? 'endprocedure' : top.kind === 'function' ? 'endfunction' : 'endif';
                     items.push({
                       type: endText as any,
                       text: endText,
@@ -824,7 +884,7 @@ function WorkspaceContent() {
                   // Normal statement with smaller indent -> close blocks
                   while (blockStack.length > 0 && blockStack[blockStack.length - 1].baseIndent >= indent) {
                     const top = blockStack.pop()!;
-                    const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : top.kind === 'procedure' ? 'endprocedure' : 'endif';
+                    const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : top.kind === 'procedure' ? 'endprocedure' : top.kind === 'function' ? 'endfunction' : 'endif';
                     items.push({
                       type: endText as any,
                       text: endText,
@@ -840,18 +900,20 @@ function WorkspaceContent() {
               const stepKey = `line-${lineIdx}`;
               const normalizedLine = rawLine.replace(/^(let|const|var)\s+/, '').replace(/;/g, '').trim();
 
-              // 0. PROCEDURE definition (def / function)
+              // 0. PROCEDURE / FUNCTION definition (def / function)
               if (rawLine.startsWith('def ') || rawLine.startsWith('function ')) {
                 const procSig = rawLine
                   .replace(/^(def|function)\s+/, '')
                   .replace(/:\s*$/, '')
                   .replace(/\{\s*$/, '')
                   .trim();
+                const isFunction = !procSig.endsWith('()');
+                const subKind = isFunction ? 'function' : 'procedure';
                 const myLevel = blockStack.length;
-                blockStack.push({ kind: 'procedure', baseIndent: indent !== -1 ? indent : 0, level: myLevel, lineIdx, stepKey });
+                blockStack.push({ kind: subKind, baseIndent: indent !== -1 ? indent : 0, level: myLevel, lineIdx, stepKey });
                 items.push({
-                  type: 'procedure',
-                  text: `procedure ${procSig}`,
+                  type: subKind,
+                  text: `${subKind} ${procSig}`,
                   level: myLevel,
                   lineIdx,
                   stepKey
@@ -1031,8 +1093,22 @@ function WorkspaceContent() {
                 continue;
               }
 
-              // 8b. Standalone Procedure Call
-              if (/^[a-zA-Z_][a-zA-Z0-9_]*\(\)$/.test(normalizedLine)) {
+              // 8b. Return statement
+              if (normalizedLine === 'return' || normalizedLine.startsWith('return ')) {
+                const expr = normalizedLine.replace(/^return\s*/, '').trim();
+                items.push({
+                  type: 'return',
+                  text: expr ? `return ${expr}` : 'return',
+                  args: expr,
+                  level: currentLevel,
+                  lineIdx,
+                  stepKey
+                });
+                continue;
+              }
+
+              // 8c. Standalone Procedure / Function Call
+              if (/^[a-zA-Z_][a-zA-Z0-9_]*\([^;]*\)$/.test(normalizedLine)) {
                 items.push({
                   type: 'call',
                   text: normalizedLine,
@@ -1073,7 +1149,7 @@ function WorkspaceContent() {
             // Close any remaining blocks at end of file
             while (blockStack.length > 0) {
               const top = blockStack.pop()!;
-              const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : 'endif';
+              const endText = top.kind === 'for' ? 'endfor' : top.kind === 'while' ? 'endwhile' : top.kind === 'procedure' ? 'endprocedure' : top.kind === 'function' ? 'endfunction' : 'endif';
               items.push({
                 type: endText as any,
                 text: endText,
@@ -1110,8 +1186,10 @@ function WorkspaceContent() {
                     {item.text}
                   </span>
                 );
-              } else if (item.type === 'endfor' || item.type === 'endwhile' || item.type === 'endprocedure' || item.type === 'procedure') {
+              } else if (item.type === 'endfor' || item.type === 'endwhile' || item.type === 'endprocedure' || item.type === 'procedure' || item.type === 'function' || item.type === 'endfunction') {
                 content = <span className="text-blue-600 dark:text-blue-400 font-bold">{item.text}</span>;
+              } else if (item.type === 'return') {
+                content = <span className="text-emerald-600 dark:text-emerald-400 font-bold">{item.text}</span>;
               } else if (item.type === 'call') {
                 content = <span className="text-indigo-600 dark:text-indigo-400 font-bold">{item.text}</span>;
               } else if (item.type === 'break') {
@@ -1222,7 +1300,7 @@ function WorkspaceContent() {
                 className={hoverClass}
               >
                 <p className="font-bold text-purple-600 dark:text-purple-400">
-                  {stepCounter}. Definisikan prosedur {procSig}:
+                  {stepCounter}. {procSig.endsWith('()') ? `Definisikan prosedur ${procSig}:` : `Definisikan fungsi ${procSig}:`}
                 </p>
               </div>
             );
@@ -1419,8 +1497,25 @@ function WorkspaceContent() {
             );
           }
 
-          // Standalone Procedure Call
-          if (/^[a-zA-Z_][a-zA-Z0-9_]*\(\)$/.test(normalizedLine)) {
+          // Return statement
+          if (normalizedLine === 'return' || normalizedLine.startsWith('return ')) {
+            const expr = normalizedLine.replace(/^return\s*/, '').trim();
+            return (
+              <div
+                key={lineIdx}
+                onMouseEnter={() => setHoveredStepKey(stepKey)}
+                onMouseLeave={() => setHoveredStepKey(null)}
+                className={containerClass}
+              >
+                <p className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  {prefix}Kembalikan nilai <code className="font-mono font-bold">{expr || '(kosong)'}</code> ke pemanggil.
+                </p>
+              </div>
+            );
+          }
+
+          // Standalone Procedure / Function Call
+          if (/^[a-zA-Z_][a-zA-Z0-9_]*\([^;]*\)$/.test(normalizedLine)) {
             return (
               <div
                 key={lineIdx}
@@ -1429,7 +1524,7 @@ function WorkspaceContent() {
                 className={containerClass}
               >
                 <p className="font-semibold text-indigo-600 dark:text-indigo-400">
-                  {prefix}Panggil prosedur <code className="font-mono font-bold">{normalizedLine}</code>.
+                  {prefix}Panggil subprogram <code className="font-mono font-bold">{normalizedLine}</code>.
                 </p>
               </div>
             );
@@ -1470,7 +1565,7 @@ function WorkspaceContent() {
           <span className="text-slate-700">|</span>
           <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
-            Pertemuan {selectedChapter}: {selectedChapter === 5 ? 'Operator & Ekspresi' : selectedChapter === 6 ? 'Percabangan Statemen Tunggal & Ganda' : selectedChapter === 7 ? 'Percabangan Majemuk & Bersarang' : selectedChapter === 9 ? 'Dasar Perulangan (FOR & WHILE Loop)' : selectedChapter === 10 ? 'Perulangan Bersarang (Nested Loop)' : selectedChapter === 11 ? 'Struktur Data Berurutan (List & Tuple)' : selectedChapter === 12 ? 'Struktur Data Asosiatif (Dictionary & Set)' : 'Fungsi Dasar & Top-Down Design'} Studio
+            Pertemuan {selectedChapter}: {selectedChapter === 5 ? 'Operator & Ekspresi' : selectedChapter === 6 ? 'Percabangan Statemen Tunggal & Ganda' : selectedChapter === 7 ? 'Percabangan Majemuk & Bersarang' : selectedChapter === 9 ? 'Dasar Perulangan (FOR & WHILE Loop)' : selectedChapter === 10 ? 'Perulangan Bersarang (Nested Loop)' : selectedChapter === 11 ? 'Struktur Data Berurutan (List & Tuple)' : selectedChapter === 12 ? 'Struktur Data Asosiatif (Dictionary & Set)' : selectedChapter === 13 ? 'Fungsi Dasar & Top-Down Design' : 'Fungsi Lanjutan (Parameter & Return Value)'} Studio
           </span>
         </div>
 
@@ -1542,6 +1637,14 @@ function WorkspaceContent() {
             >
               <span>🧩</span> Bab 13
             </button>
+            <button
+              onClick={() => handleSwitchChapter(14)}
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                selectedChapter === 14 ? 'bg-teal-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <span>⚡</span> Bab 14
+            </button>
           </div>
 
           {/* Mission Selector Tabs for Active Chapter */}
@@ -1568,7 +1671,9 @@ function WorkspaceContent() {
                         ? 'bg-cyan-600 text-white shadow-md'
                         : selectedChapter === 12
                         ? 'bg-indigo-600 text-white shadow-md'
-                        : 'bg-fuchsia-600 text-white shadow-md'
+                        : selectedChapter === 13
+                        ? 'bg-fuchsia-600 text-white shadow-md'
+                        : 'bg-teal-600 text-white shadow-md'
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -1612,7 +1717,9 @@ function WorkspaceContent() {
                       ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
                       : selectedChapter === 12
                       ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
-                      : 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40'
+                      : selectedChapter === 13
+                      ? 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40'
+                      : 'bg-teal-500/20 text-teal-300 border-teal-500/40'
                   }`}>
                     {currentMission.category}
                   </span>

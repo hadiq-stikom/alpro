@@ -948,6 +948,121 @@ export const ESSAY_BANK: EssayQuestion[] = [
       B. Konflik Penamaan Prosedur Ganda (35 poin):
          - Definisi prosedur kedua yang memiliki nama identik akan menimpa (overwrite) definisi pertama di memori, sehingga saat dipanggil hanya versi terbaru/terakhir yang dijalankan (35 poin).
     `
+  },
+  // =========================================================================
+  // PERTEMUAN 14: FUNGSI LANJUTAN (PARAMETER & RETURN VALUE)
+  // =========================================================================
+  {
+    id: 'm14-essay-1',
+    meetingId: 14,
+    timeLimit: 300,
+    text: `Perhatikan definisi fungsi berikut:
+\`def hitung_tagihan(nama_barang, harga, diskon=0):\`
+
+A. Jelaskan perbedaan antara **Parameter Formal** dan **Argumen Aktual** pada fungsi tersebut.
+B. Bandingkan pengiriman argumen secara **Positional** versus **Keyword / Named Argument**, lalu jelaskan mengapa parameter default (\`diskon=0\`) wajib diletakkan di sebelah kanan parameter wajib!`,
+    rubric: `
+      A. Parameter Formal vs Argumen Aktual (40 poin):
+         - Parameter formal adalah variabel penampung pada header definisi fungsi (nama_barang, harga, diskon) (20 poin).
+         - Argumen aktual adalah nilai nyata yang dikirim saat pemanggilan fungsi (20 poin).
+      B. Positional vs Keyword & Aturan Kanan Default (60 poin):
+         - Positional bergantung penuh pada urutan posisi sehingga berisiko tertukar jika urutan argumen keliru (20 poin).
+         - Keyword/Named menyebutkan nama parameter secara eksplisit (misal diskon=5000, harga=20000) sehingga bebas urutan (20 poin).
+         - Parameter default wajib di sebelah kanan parameter non-default agar interpreter tidak bingung mencocokkan argumen positional yang bersifat wajib; menempatkan parameter tanpa default setelah default memicu SyntaxError (20 poin).
+    `
+  },
+  {
+    id: 'm14-essay-2',
+    meetingId: 14,
+    timeLimit: 300,
+    text: `Perhatikan cuplikan kode Python berikut:
+\`\`\`python
+skor = 100
+def proses_bonus():
+    skor = 50
+    bonus = 15
+    return bonus
+
+hasil = proses_bonus()
+print(skor)
+print(bonus)
+\`\`\`
+Jelaskan proses **Isolasi Stack Frame & Scope Lokal vs Global** di RAM:
+A. Berapakah nilai \`skor\` yang tercetak pada \`print(skor)\` dan mengapa fenomena ini disebut *Variable Shadowing*?
+B. Apa yang terjadi saat \`print(bonus)\` dijalankan setelah fungsi selesai?`,
+    rubric: `
+      A. Nilai skor dan Variable Shadowing (50 poin):
+         - print(skor) tetap mencetak 100 karena skor = 50 di dalam fungsi menciptakan variabel lokal baru di stack frame fungsi, tidak mengubah skor global (25 poin).
+         - Fenomena variabel lokal memakai nama identik dengan variabel global sehingga menutupi akses variabel global di dalam fungsi disebut Variable Shadowing (25 poin).
+      B. Siklus hidup Stack Frame & print(bonus) (50 poin):
+         - Saat return selesai dieksekusi, stack frame lokal fungsi proses_bonus() dibersihkan/dihapus dari RAM (25 poin).
+         - Akibatnya variabel lokal bonus sudah musnah saat kode utama mencapai print(bonus), sehingga memicu NameError: name 'bonus' is not defined (25 poin).
+    `
+  },
+  {
+    id: 'm14-essay-3',
+    meetingId: 14,
+    timeLimit: 300,
+    text: `Seorang mahasiswa menulis fungsi berikut lalu mencoba mengolah hasilnya:
+\`\`\`python
+def hitung_persegi(sisi):
+    luas = sisi * sisi
+    print(luas)
+
+total = hitung_persegi(6) + 4
+\`\`\`
+A. Mengapa layar mencetak \`36\`, namun baris \`total = ...\` mengalami error *crash* \`TypeError\`?
+B. Bandingkan fungsi di atas dengan pendekatan **Matriks 4 Kuadran**: Kuadran manakah kode awal tersebut, dan ke Kuadran mana harus diubah agar variabel \`total\` bernilai \`40\`?`,
+    rubric: `
+      A. Void Trap (print vs return) (50 poin):
+         - print(luas) hanya menampilkan angka 36 ke layar konsol (stdout), bukan mengirim nilai keluar fungsi (25 poin).
+         - Karena tidak ada return, fungsi otomatis mengembalikan None (NoneType), sehingga operasi None + 4 gagal dengan TypeError (25 poin).
+      B. Analisis Matriks 4 Kuadran (50 poin):
+         - Kode awal berada di Kuadran 2 (Dengan Parameter, Tanpa Return / Void) (25 poin).
+         - Harus diubah menjadi Kuadran 4 (Dengan Parameter, Dengan Return) dengan mengganti print(luas) menjadi return luas agar hitung_persegi(6) menghasilkan 36 dan total bernilai 40 (25 poin).
+    `
+  },
+  {
+    id: 'm14-essay-4',
+    meetingId: 14,
+    timeLimit: 300,
+    text: `Sebuah data kelas disimpan sebagai *List of Dictionaries*, misalnya:
+\`kelas = [{"nim": "2401", "nama": "Alya", "ipk": 3.6}, {"nim": "2402", "nama": "Bima", "ipk": 3.9}]\`
+
+Rancang fungsi \`cari_mhs_by_nim(daftar, target_nim)\` dalam Python atau Pseudocode CLRS yang mengembalikan dictionary mahasiswa yang cocok (atau \`None\`/\`null\` jika tidak ada) dengan menerapkan disiplin **Single-Entry Single-Exit (SESE)** (tanpa menggunakan \`break\` maupun multiple \`return\` di tengah loop)!`,
+    rubric: `
+      A. Header Fungsi, Parameter & Return Value (30 poin):
+         - Mendefinisikan fungsi dengan 2 parameter (daftar, target_nim) dan 1 pernyataan return hasil di akhir fungsi (30 poin).
+      B. Disiplin Loop SESE Tanpa break (40 poin):
+         - Menginisialisasi variabel flag ditemukan = False, hasil = None, dan indeks i = 0 (15 poin).
+         - Kondisi while i < len(daftar) and ditemukan == False (atau not ditemukan), serta tidak memakai statement break atau early return di dalam loop (25 poin).
+      C. Akses Key Dictionary (30 poin):
+         - Membandingkan daftar[i]["nim"] == target_nim, menyimpan daftar[i] ke hasil, dan mengubah ditemukan = True saat cocok (30 poin).
+    `
+  },
+  {
+    id: 'm14-essay-5',
+    meetingId: 14,
+    timeLimit: 300,
+    text: `Amati jebakan fungsi berikut di Python:
+\`\`\`python
+def catat_log(pesan, riwayat=[]):
+    riwayat.append(pesan)
+    return riwayat
+
+print(catat_log("Login"))
+print(catat_log("Logout"))
+\`\`\`
+A. Mengapa panggilan kedua mencetak \`['Login', 'Logout']\` alih-alih hanya \`['Logout']\`?
+B. Bagaimana cara memperbaiki parameter default tersebut agar aman dari kebocoran data antar-panggilan? Jelaskan pula hubungannya dengan sifat *mutability* (referensi memori) tipe \`list\`!`,
+    rubric: `
+      A. Penyebab Mutable Default Argument (50 poin):
+         - Nilai default riwayat=[] di Python hanya dibuat SATU KALI di memori pada saat def dieksekusi, bukan dibuat ulang setiap kali fungsi dipanggil (30 poin).
+         - Karena list bersifat mutable, append("Login") memodifikasi list yang sama sehingga panggilan kedua ikut membaca isi sisa panggilan pertama (20 poin).
+      B. Solusi Aman (riwayat=None) (50 poin):
+         - Menggunakan nilai default immutable riwayat=None pada header parameter (25 poin).
+         - Menambahkan pengecekan di badan fungsi: if riwayat is None: riwayat = [] sehingga setiap pemanggilan tanpa argumen kedua selalu mendapat objek list baru yang bersih (25 poin).
+    `
   }
 ];
 

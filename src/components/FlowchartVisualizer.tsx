@@ -1269,6 +1269,22 @@ function parseCode(lines: IndexedLine[]): Stmt[] {
       continue;
     }
 
+    // 4b. Return statement
+    if (norm === 'return' || norm.startsWith('return ')) {
+      const expr = norm.replace(/^return\s*/, '').trim();
+      const label = expr ? `return ${expr}` : 'return';
+      stmts.push({ kind: 'io', label: label.slice(0, 48), id: `return-${item.lineIndex}`, stepKey: `line-${item.lineIndex}` });
+      i++;
+      continue;
+    }
+
+    // 4c. Standalone Predefined Process Call
+    if (/^[a-zA-Z_][a-zA-Z0-9_]*\([^;]*\)$/.test(norm)) {
+      stmts.push({ kind: 'assign', label: `| ${norm.slice(0, 44)} |`, id: `call-${item.lineIndex}`, stepKey: `line-${item.lineIndex}` });
+      i++;
+      continue;
+    }
+
     // 5. Assignment / Process
     if (norm.includes('=') && !norm.startsWith('if') && !norm.startsWith('while') && !norm.startsWith('for') && !norm.startsWith('elif') && !norm.startsWith('case')) {
       const varName = norm.split('=')[0].trim();

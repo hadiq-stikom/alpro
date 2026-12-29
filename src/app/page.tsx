@@ -249,8 +249,8 @@ const chaptersData: {
         title: "Fungsi Lanjutan (Parameter & Return Value)",
         subtitle: "Parameter passing (posisi, keyword, default), scope lokal vs global, dan nilai balik.",
         type: "code",
-        labs: ["RAM Scope & Stack Frame Visualizer", "Pass-by-Value vs Reference Lab", "Function 4-Quadrant Builder"],
-        status: "upcoming",
+        labs: ["Diagram Pemetaan Parameter & Return", "Simulasi Referensi Objek & Scope RAM", "Trace Nested Call & List of Dictionaries"],
+        status: "ready",
         description: "Mentransmisikan data masukan dan keluaran fungsi dengan isolasi ruang memori lokal.",
         badgeColor: "bg-fuchsia-50 dark:bg-fuchsia-950/70 text-fuchsia-950 dark:text-fuchsia-100 border-fuchsia-300 dark:border-fuchsia-700/80"
       },

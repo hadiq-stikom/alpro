@@ -18,26 +18,174 @@ import {
 import '@xyflow/react/dist/style.css';
 import { formatOutputArgsForPseudocode } from '@/lib/algorithm-formatters';
 
-// ── 1. Terminator Node (MULAI / SELESAI) ──────────────────────────────────────
-const TerminatorNode = memo(({ data }: { data: { label: string; isStart: boolean } }) => {
+// ── 1. Terminator Node (MULAI / SELESAI / KEMBALIKAN) ─────────────────────────
+const TerminatorNode = memo(({ data }: {
+  data: {
+    label: string;
+    isStart: boolean;
+    isReturn?: boolean;
+    stepKey?: string;
+    isHovered?: boolean;
+    isLinkedHover?: boolean;
+    funcName?: string;
+    targetFunc?: string;
+    onHover?: (key: string | null) => void;
+    onHoverFunc?: (fn: string | null) => void;
+  };
+}) => {
   const isStart = data.isStart;
+  const isReturn = Boolean(data.isReturn);
+  const highlighted = Boolean(data.isHovered || data.isLinkedHover);
+
   return (
     <div
-      className={`px-6 py-2 rounded-full border-2 font-mono text-xs font-black tracking-widest uppercase shadow-lg text-center min-w-[130px] transition-all select-none ${
-        isStart
-          ? 'bg-emerald-950/95 border-emerald-400 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.35)]'
-          : 'bg-rose-950/95 border-rose-400 text-rose-300 shadow-[0_0_15px_rgba(244,63,94,0.35)]'
+      onMouseEnter={() => {
+        if (data.stepKey) data.onHover?.(data.stepKey);
+        if (data.targetFunc) data.onHoverFunc?.(data.targetFunc);
+        else if (data.funcName) data.onHoverFunc?.(data.funcName);
+      }}
+      onMouseLeave={() => {
+        if (data.stepKey) data.onHover?.(null);
+        if (data.targetFunc || data.funcName) data.onHoverFunc?.(null);
+      }}
+      className={`relative px-6 py-2 rounded-full border-2 font-mono text-xs font-black tracking-wider shadow-lg text-center min-w-[140px] max-w-[300px] transition-all select-none ${
+        highlighted
+          ? 'bg-amber-600 !border-amber-300 text-slate-950 scale-105 shadow-[0_0_26px_rgba(251,191,36,0.9)] z-50'
+          : isReturn
+            ? 'bg-teal-950/95 border-teal-400 text-teal-200 shadow-[0_0_15px_rgba(45,212,191,0.35)]'
+            : isStart
+              ? 'bg-emerald-950/95 border-emerald-400 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.35)]'
+              : 'bg-rose-950/95 border-rose-400 text-rose-300 shadow-[0_0_15px_rgba(244,63,94,0.35)] uppercase'
       }`}
     >
       {!isStart && <Handle type="target" position={Position.Top} id="top" className="opacity-0 !w-2 !h-2" />}
       {!isStart && <Handle type="target" position={Position.Left} id="left" className="opacity-0 !w-2 !h-2" style={{ top: '50%', left: 0 }} />}
-      <span>{data.label}</span>
+      <div className="break-words leading-snug">{data.label}</div>
+      {data.targetFunc && (
+        <div className="text-[9px] font-bold mt-0.5 text-teal-300/90 tracking-normal">
+          ↗ panggil: {data.targetFunc}()
+        </div>
+      )}
       {isStart && <Handle type="source" position={Position.Bottom} id="bottom" className="opacity-0 !w-2 !h-2" />}
       {isStart && <Handle type="source" position={Position.Right} id="right" className="opacity-0 !w-2 !h-2" style={{ top: '50%', right: 0 }} />}
+      {isReturn && <Handle type="source" position={Position.Bottom} id="bottom" className="opacity-0 !w-2 !h-2" />}
+      {isReturn && <Handle type="source" position={Position.Right} id="right" className="opacity-0 !w-2 !h-2" style={{ top: '50%', right: 0 }} />}
     </div>
   );
 });
 TerminatorNode.displayName = 'TerminatorNode';
+
+// ── 1b. Predefined Process Node (Persegi Panjang Garis Ganda Standar ANSI/ISO) ─
+const PredefinedProcessNode = memo(({ data }: {
+  data: {
+    label: string;
+    stepKey?: string;
+    targetFunc?: string;
+    isHovered?: boolean;
+    isLinkedHover?: boolean;
+    onHover?: (key: string | null) => void;
+    onHoverFunc?: (fn: string | null) => void;
+    branchStatus?: 'active' | 'bypassed' | 'neutral';
+  };
+}) => {
+  const isBypassed = data.branchStatus === 'bypassed';
+  const isActive = data.branchStatus === 'active';
+  const highlighted = Boolean(data.isHovered || data.isLinkedHover);
+
+  const barColor = highlighted
+    ? 'bg-amber-300'
+    : isBypassed
+      ? 'bg-slate-700'
+      : isActive
+        ? 'bg-emerald-400'
+        : 'bg-cyan-400';
+
+  return (
+    <div
+      onMouseEnter={() => {
+        if (data.stepKey) data.onHover?.(data.stepKey);
+        if (data.targetFunc) data.onHoverFunc?.(data.targetFunc);
+      }}
+      onMouseLeave={() => {
+        if (data.stepKey) data.onHover?.(null);
+        if (data.targetFunc) data.onHoverFunc?.(null);
+      }}
+      className={`relative px-7 py-2.5 rounded-md font-mono text-xs font-bold text-center min-w-[200px] max-w-[300px] select-none transition-all duration-300 cursor-pointer ${
+        highlighted
+          ? 'bg-cyan-700 !border-[3px] !border-amber-400 text-white scale-110 shadow-[0_0_30px_rgba(251,191,36,0.95)] z-50'
+          : isBypassed
+            ? 'bg-slate-900/50 border-2 border-slate-700/60 text-slate-500 opacity-40 grayscale-[60%] hover:opacity-80'
+            : isActive
+              ? 'bg-cyan-950/95 border-2 border-emerald-400 text-emerald-100 shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:scale-[1.02]'
+              : 'bg-cyan-950/95 border-2 border-cyan-400 text-cyan-100 shadow-[0_4px_14px_rgba(6,182,212,0.28)] hover:scale-[1.02]'
+      }`}
+    >
+      {/* Garis vertikal sejajar sisi dalam kiri & kanan (ANSI/ISO 5807) */}
+      <span className={`absolute inset-y-0 left-[11px] w-[2px] pointer-events-none ${barColor}`} />
+      <span className={`absolute inset-y-0 right-[11px] w-[2px] pointer-events-none ${barColor}`} />
+
+      {data.isHovered ? (
+        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-950 font-mono text-[9px] font-black px-2 py-0.5 rounded-full shadow-lg border border-white whitespace-nowrap pointer-events-none animate-bounce z-50">
+          📍 AKTIF
+        </div>
+      ) : data.isLinkedHover ? (
+        <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-950 font-mono text-[8px] font-black px-2 py-0.5 rounded-full shadow border border-white whitespace-nowrap pointer-events-none z-40">
+          🔗 SUBPROGRAM
+        </div>
+      ) : isBypassed ? (
+        <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-slate-800 text-slate-400 font-mono text-[8px] font-bold px-1.5 py-0.5 rounded-full border border-slate-700 whitespace-nowrap pointer-events-none z-30">
+          🚫 DILEWATI
+        </div>
+      ) : isActive ? (
+        <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-emerald-600 text-white font-mono text-[8px] font-bold px-1.5 py-0.5 rounded-full border border-emerald-400 whitespace-nowrap pointer-events-none shadow z-30">
+          ✓ DIJALANKAN
+        </div>
+      ) : null}
+
+      <Handle type="target" position={Position.Top} id="top" className="opacity-0 !w-2 !h-2" />
+      <Handle type="source" position={Position.Top} id="s-top" className="opacity-0 !w-2 !h-2" style={{ top: 0, left: '50%' }} />
+      <Handle type="target" position={Position.Left} id="left" className="opacity-0 !w-2 !h-2" style={{ top: '50%', left: 0 }} />
+      <div className="break-words leading-snug">{data.label}</div>
+      {data.targetFunc && (
+        <div className={`text-[9px] font-sans font-bold mt-0.5 ${highlighted ? 'text-amber-200' : 'text-cyan-300/85'}`}>
+          ↗ Lihat sub-flowchart: {data.targetFunc}
+        </div>
+      )}
+      <Handle type="source" position={Position.Right} id="right" className="opacity-0 !w-2 !h-2" style={{ top: '50%', right: 0 }} />
+      <Handle type="source" position={Position.Bottom} id="bottom" className="opacity-0 !w-2 !h-2" />
+      <Handle type="target" position={Position.Bottom} id="t-bottom" className="opacity-0 !w-2 !h-2" style={{ bottom: 0, left: '50%' }} />
+    </div>
+  );
+});
+PredefinedProcessNode.displayName = 'PredefinedProcessNode';
+
+// ── 1c. Section Header Node (Label Jalur Program Utama / Sub-Flowchart) ──────
+const SectionHeaderNode = memo(({ data }: {
+  data: {
+    label: string;
+    isMain?: boolean;
+    funcName?: string;
+    isLinkedHover?: boolean;
+    onHoverFunc?: (fn: string | null) => void;
+  };
+}) => {
+  return (
+    <div
+      onMouseEnter={() => data.funcName && data.onHoverFunc?.(data.funcName)}
+      onMouseLeave={() => data.funcName && data.onHoverFunc?.(null)}
+      className={`px-4 py-1.5 rounded-xl border font-mono text-[10.5px] font-black tracking-wide uppercase whitespace-nowrap shadow-md transition-all select-none cursor-default ${
+        data.isLinkedHover
+          ? 'bg-amber-400 text-slate-950 border-white scale-105 shadow-[0_0_20px_rgba(251,191,36,0.75)]'
+          : data.isMain
+            ? 'bg-indigo-950/90 text-indigo-200 border-indigo-400/70'
+            : 'bg-cyan-950/90 text-cyan-200 border-cyan-400/70'
+      }`}
+    >
+      {data.label}
+    </div>
+  );
+});
+SectionHeaderNode.displayName = 'SectionHeaderNode';
 
 // ── 2. Process Node (Persegi Panjang Standar ANSI) ───────────────────────────
 const ProcessNode = memo(({ data }: { 
@@ -750,6 +898,8 @@ LoopExitHorizontalEdge.displayName = 'LoopExitHorizontalEdge';
 
 const nodeTypes = {
   terminatorNode: TerminatorNode,
+  predefinedProcessNode: PredefinedProcessNode,
+  sectionHeaderNode: SectionHeaderNode,
   processNode: ProcessNode,
   ioNode: IONode,
   diamondNode: DiamondNode,
@@ -769,7 +919,7 @@ const edgeTypes = {
 
 // ── Parser Struktur Kode ──────────────────────────────────────────────────────
 type Stmt =
-  | { kind: 'assign' | 'io' | 'break'; label: string; varName?: string; id: string; stepKey: string }
+  | { kind: 'assign' | 'io' | 'break' | 'call' | 'return'; label: string; varName?: string; targetFunc?: string; id: string; stepKey: string }
   | { kind: 'if'; cond: string; trueBranch: Stmt[]; falseBranch: Stmt[]; id: string; stepKey: string; elseStepKey?: string }
   | {
       kind: 'multi_branch';
@@ -870,7 +1020,114 @@ function formatForLoopLabel(line: string): { label: string; varName: string } {
   return { label: clean || 'i = 1 TO N', varName: 'i' };
 }
 
-function parseCode(lines: IndexedLine[]): Stmt[] {
+type FunctionDef = {
+  name: string;
+  params: string;
+  bodyLines: IndexedLine[];
+  stepKey: string;
+};
+
+const BUILTIN_CALLS = new Set([
+  'print', 'input', 'len', 'int', 'float', 'str', 'bool', 'list', 'dict', 'set', 'tuple',
+  'range', 'sum', 'min', 'max', 'abs', 'round', 'sorted', 'enumerate', 'type', 'prompt',
+  'parseInt', 'parseFloat', 'Number', 'String', 'Boolean', 'Array', 'Object', 'Math', 'console',
+]);
+
+function countBracesOutsideStrings(line: string): number {
+  let delta = 0;
+  let quote: string | null = null;
+  for (let k = 0; k < line.length; k++) {
+    const ch = line[k];
+    if (quote) {
+      if (ch === '\\') { k++; continue; }
+      if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'" || ch === '`') {
+      quote = ch;
+    } else if (ch === '{') {
+      delta++;
+    } else if (ch === '}') {
+      delta--;
+    }
+  }
+  return delta;
+}
+
+function findCalledDefinedFunc(expr: string, definedFuncs?: Set<string>): string | undefined {
+  if (!definedFuncs || definedFuncs.size === 0) return undefined;
+  for (const fn of definedFuncs) {
+    const re = new RegExp(`\\b${fn}\\s*\\(`);
+    if (re.test(expr)) return fn;
+  }
+  return undefined;
+}
+
+function extractFunctionsAndMain(lines: IndexedLine[]): { functions: FunctionDef[]; mainLines: IndexedLine[] } {
+  const functions: FunctionDef[] = [];
+  const mainLines: IndexedLine[] = [];
+  const stripComment = (l: string) => l.split('#')[0].split('//')[0].trimEnd();
+
+  let i = 0;
+  while (i < lines.length) {
+    const item = lines[i];
+    const raw = stripComment(item.text);
+    const trimmed = raw.trim();
+    const baseIndent = getIndent(raw);
+
+    // Python: def nama(params):
+    const pyDefMatch = trimmed.match(/^def\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(([^)]*)\)\s*:\s*$/);
+    if (pyDefMatch && baseIndent === 0) {
+      const name = pyDefMatch[1];
+      const params = pyDefMatch[2].trim();
+      const bodyLines: IndexedLine[] = [];
+      i++;
+      while (i < lines.length) {
+        const subItem = lines[i];
+        const subRaw = stripComment(subItem.text);
+        const subTrimmed = subRaw.trim();
+        if (!subTrimmed) {
+          i++;
+          continue;
+        }
+        if (getIndent(subRaw) > baseIndent) {
+          bodyLines.push(subItem);
+          i++;
+        } else {
+          break;
+        }
+      }
+      functions.push({ name, params, bodyLines, stepKey: `line-${item.lineIndex}` });
+      continue;
+    }
+
+    // JavaScript: function nama(params) {
+    const jsDefMatch = trimmed.match(/^function\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(([^)]*)\)\s*\{\s*$/);
+    if (jsDefMatch && baseIndent === 0) {
+      const name = jsDefMatch[1];
+      const params = jsDefMatch[2].trim();
+      const bodyLines: IndexedLine[] = [];
+      let braceDepth = 1;
+      i++;
+      while (i < lines.length && braceDepth > 0) {
+        const subItem = lines[i];
+        const subRaw = stripComment(subItem.text);
+        braceDepth += countBracesOutsideStrings(subRaw);
+        if (braceDepth > 0) {
+          bodyLines.push(subItem);
+        }
+        i++;
+      }
+      functions.push({ name, params, bodyLines, stepKey: `line-${item.lineIndex}` });
+      continue;
+    }
+
+    mainLines.push(item);
+    i++;
+  }
+
+  return { functions, mainLines };
+}
+
+function parseCode(lines: IndexedLine[], definedFuncs?: Set<string>): Stmt[] {
   const stmts: Stmt[] = [];
   let i = 0;
 
@@ -936,7 +1193,7 @@ function parseCode(lines: IndexedLine[]): Stmt[] {
 
           caseBranches.push({
             cond: `${targetVar} == ${val}?`,
-            body: parseCode(caseBodyLines),
+            body: parseCode(caseBodyLines, definedFuncs),
             id: `case-${caseLineIdx}`,
             stepKey: `line-${caseLineIdx}`
           });
@@ -958,7 +1215,7 @@ function parseCode(lines: IndexedLine[]): Stmt[] {
           }
 
           defaultBranch = {
-            body: parseCode(defBodyLines),
+            body: parseCode(defBodyLines, definedFuncs),
             id: `default-${defLineIdx}`,
             stepKey: `line-${defLineIdx}`
           };
@@ -1073,7 +1330,7 @@ function parseCode(lines: IndexedLine[]): Stmt[] {
 
           elifBranches.push({
             cond: elifCond,
-            body: parseCode(elifBodyLines),
+            body: parseCode(elifBodyLines, definedFuncs),
             id: `elif-${elifLineIdx}`,
             stepKey: `line-${elifLineIdx}`
           });
@@ -1107,7 +1364,7 @@ function parseCode(lines: IndexedLine[]): Stmt[] {
           }
 
           elseBranch = {
-            body: parseCode(elseBodyLines),
+            body: parseCode(elseBodyLines, definedFuncs),
             id: `else-${elseLineIdx}`,
             stepKey: `line-${elseLineIdx}`
           };
@@ -1123,7 +1380,7 @@ function parseCode(lines: IndexedLine[]): Stmt[] {
           branches: [
             {
               cond: cond1,
-              body: parseCode(trueLines),
+              body: parseCode(trueLines, definedFuncs),
               id: `if-${ifLineIdx}`,
               stepKey: `line-${ifLineIdx}`
             },
@@ -1137,7 +1394,7 @@ function parseCode(lines: IndexedLine[]): Stmt[] {
         stmts.push({
           kind: 'if',
           cond: cond1,
-          trueBranch: parseCode(trueLines),
+          trueBranch: parseCode(trueLines, definedFuncs),
           falseBranch: elseBranch ? elseBranch.body : [],
           id: `if-${ifLineIdx}`,
           stepKey: `line-${ifLineIdx}`,
@@ -1184,7 +1441,7 @@ function parseCode(lines: IndexedLine[]): Stmt[] {
         kind: 'loop_for',
         label: forLabel,
         varName,
-        body: parseCode(bodyLines),
+        body: parseCode(bodyLines, definedFuncs),
         id: `for-${forLineIdx}`,
         stepKey: `line-${forLineIdx}`
       });
@@ -1230,7 +1487,7 @@ function parseCode(lines: IndexedLine[]): Stmt[] {
       stmts.push({
         kind: 'loop_while',
         cond,
-        body: parseCode(bodyLines),
+        body: parseCode(bodyLines, definedFuncs),
         id: `while-${whileLineIdx}`,
         stepKey: `line-${whileLineIdx}`
       });
@@ -1269,25 +1526,55 @@ function parseCode(lines: IndexedLine[]): Stmt[] {
       continue;
     }
 
-    // 4b. Return statement
+    // 4b. Return statement (Terminator keluar sub-flowchart, bukan IO)
     if (norm === 'return' || norm.startsWith('return ')) {
       const expr = norm.replace(/^return\s*/, '').trim();
-      const label = expr ? `return ${expr}` : 'return';
-      stmts.push({ kind: 'io', label: label.slice(0, 48), id: `return-${item.lineIndex}`, stepKey: `line-${item.lineIndex}` });
+      const label = expr ? `KEMBALIKAN ${expr}` : 'KEMBALIKAN';
+      const targetFunc = expr ? findCalledDefinedFunc(expr, definedFuncs) : undefined;
+      stmts.push({
+        kind: 'return',
+        label: label.slice(0, 48),
+        targetFunc,
+        id: `return-${item.lineIndex}`,
+        stepKey: `line-${item.lineIndex}`,
+      });
       i++;
       continue;
     }
 
     // 4c. Standalone Predefined Process Call
-    if (/^[a-zA-Z_][a-zA-Z0-9_]*\([^;]*\)$/.test(norm)) {
-      stmts.push({ kind: 'assign', label: `| ${norm.slice(0, 44)} |`, id: `call-${item.lineIndex}`, stepKey: `line-${item.lineIndex}` });
+    const standaloneCallMatch = norm.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*\([^;]*\)$/);
+    if (standaloneCallMatch && !BUILTIN_CALLS.has(standaloneCallMatch[1])) {
+      const calledFn = standaloneCallMatch[1];
+      stmts.push({
+        kind: 'call',
+        label: norm.slice(0, 44),
+        targetFunc: definedFuncs?.has(calledFn) ? calledFn : undefined,
+        id: `call-${item.lineIndex}`,
+        stepKey: `line-${item.lineIndex}`,
+      });
       i++;
       continue;
     }
 
-    // 5. Assignment / Process
+    // 5. Assignment / Process (deteksi pemanggilan subprogram pada sisi kanan)
     if (norm.includes('=') && !norm.startsWith('if') && !norm.startsWith('while') && !norm.startsWith('for') && !norm.startsWith('elif') && !norm.startsWith('case')) {
-      const varName = norm.split('=')[0].trim();
+      const eqIdx = norm.indexOf('=');
+      const varName = norm.slice(0, eqIdx).trim();
+      const rhs = norm.slice(eqIdx + 1).trim();
+      const rhsCallMatch = rhs.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*\([^;]*\)$/);
+      if (rhsCallMatch && definedFuncs?.has(rhsCallMatch[1])) {
+        stmts.push({
+          kind: 'call',
+          label: norm.slice(0, 46) + (norm.length > 46 ? '…' : ''),
+          varName,
+          targetFunc: rhsCallMatch[1],
+          id: `call-${item.lineIndex}`,
+          stepKey: `line-${item.lineIndex}`,
+        });
+        i++;
+        continue;
+      }
       const label = norm.slice(0, 50) + (norm.length > 50 ? '…' : '');
       stmts.push({ kind: 'assign', label, varName, id: `assign-${item.lineIndex}`, stepKey: `line-${item.lineIndex}` });
       i++;
@@ -1391,26 +1678,46 @@ function buildGraph(
   let maxX = centerX;
 
   for (const stmt of stmts) {
-    if (stmt.kind === 'assign' || stmt.kind === 'io' || stmt.kind === 'break') {
+    if (stmt.kind === 'assign' || stmt.kind === 'io' || stmt.kind === 'break' || stmt.kind === 'call' || stmt.kind === 'return') {
       const nodeId = `${stmt.id}-${counter.n++}`;
       const nodeH = getEstimatedNodeHeight(stmt);
       const isHovered = Boolean(hoveredStepKey && hoveredStepKey === stmt.stepKey);
 
-      minX = Math.min(minX, centerX - 140);
-      maxX = Math.max(maxX, centerX + 140);
+      minX = Math.min(minX, centerX - 155);
+      maxX = Math.max(maxX, centerX + 155);
+
+      const nodeType =
+        stmt.kind === 'io'
+          ? 'ioNode'
+          : stmt.kind === 'call'
+            ? 'predefinedProcessNode'
+            : stmt.kind === 'return'
+              ? 'terminatorNode'
+              : 'processNode';
 
       nodes.push({
         id: nodeId,
         position: { x: centerX, y: yRef.y },
         origin: [0.5, 0],
-        type: stmt.kind === 'io' ? 'ioNode' : 'processNode',
-        data: { 
-          label: stmt.label,
-          stepKey: stmt.stepKey,
-          isHovered,
-          onHover: onHoverStepKey,
-          branchStatus,
-        },
+        type: nodeType,
+        data: stmt.kind === 'return'
+          ? {
+              label: stmt.label,
+              isStart: false,
+              isReturn: true,
+              stepKey: stmt.stepKey,
+              targetFunc: stmt.targetFunc,
+              isHovered,
+              onHover: onHoverStepKey,
+            }
+          : {
+              label: stmt.label,
+              stepKey: stmt.stepKey,
+              targetFunc: stmt.targetFunc,
+              isHovered,
+              onHover: onHoverStepKey,
+              branchStatus,
+            },
       });
 
       edges.push({
@@ -2469,22 +2776,42 @@ function buildHorizontalGraph(
   let currentPrevHandle = prevHandle;
 
   for (const stmt of stmts) {
-    if (stmt.kind === 'assign' || stmt.kind === 'io' || stmt.kind === 'break') {
+    if (stmt.kind === 'assign' || stmt.kind === 'io' || stmt.kind === 'break' || stmt.kind === 'call' || stmt.kind === 'return') {
       const nodeId = `${stmt.id}-${counter.n++}`;
       const isHovered = Boolean(hoveredStepKey && hoveredStepKey === stmt.stepKey);
+
+      const nodeType =
+        stmt.kind === 'io'
+          ? 'ioNode'
+          : stmt.kind === 'call'
+            ? 'predefinedProcessNode'
+            : stmt.kind === 'return'
+              ? 'terminatorNode'
+              : 'processNode';
 
       nodes.push({
         id: nodeId,
         position: { x: xRef.x, y: centerY },
         origin: [0.5, 0.5],
-        type: stmt.kind === 'io' ? 'ioNode' : 'processNode',
-        data: {
-          label: stmt.label,
-          stepKey: stmt.stepKey,
-          isHovered,
-          onHover: onHoverStepKey,
-          branchStatus,
-        },
+        type: nodeType,
+        data: stmt.kind === 'return'
+          ? {
+              label: stmt.label,
+              isStart: false,
+              isReturn: true,
+              stepKey: stmt.stepKey,
+              targetFunc: stmt.targetFunc,
+              isHovered,
+              onHover: onHoverStepKey,
+            }
+          : {
+              label: stmt.label,
+              stepKey: stmt.stepKey,
+              targetFunc: stmt.targetFunc,
+              isHovered,
+              onHover: onHoverStepKey,
+              branchStatus,
+            },
       });
 
       const targetHandle = currentPrevHandle === 'yes-top' ? 't-bottom' : 'left';
@@ -3404,66 +3731,185 @@ export default function FlowchartVisualizer({
 }) {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
+  const [hoveredFuncName, setHoveredFuncName] = useState<string | null>(null);
 
   useEffect(() => {
     const indexedLines: IndexedLine[] = code.split('\n').map((text, lineIndex) => ({ text, lineIndex }));
-    const stmts = parseCode(indexedLines);
+    const { functions, mainLines } = extractFunctionsAndMain(indexedLines);
+    const definedFuncs = new Set<string>(functions.map((f) => f.name));
+    const stmts = parseCode(mainLines, definedFuncs);
     const activeVariables = extractVariablesFromCode(code, variables);
 
+    const isModular = functions.length > 0;
+
     if (orientation === 'horizontal') {
-      const centerY = 240;
-      const newNodes: Node[] = [];
-      const newEdges: Edge[] = [];
-      const xRef = { x: 50 };
-      const counter = { n: 0 };
+      if (!isModular) {
+        const centerY = 240;
+        const newNodes: Node[] = [];
+        const newEdges: Edge[] = [];
+        const xRef = { x: 50 };
+        const counter = { n: 0 };
 
-      const startNodeId = 'node-start';
-      newNodes.push({
-        id: startNodeId,
-        position: { x: xRef.x, y: centerY },
-        origin: [0.5, 0.5],
-        type: 'terminatorNode',
-        data: { label: 'MULAI', isStart: true },
-      });
-      xRef.x += 160;
+        const startNodeId = 'node-start';
+        newNodes.push({
+          id: startNodeId,
+          position: { x: xRef.x, y: centerY },
+          origin: [0.5, 0.5],
+          type: 'terminatorNode',
+          data: { label: 'MULAI', isStart: true },
+        });
+        xRef.x += 160;
 
-      const { lastId, lastHandle } = buildHorizontalGraph(
-        stmts,
-        newNodes,
-        newEdges,
-        startNodeId,
-        'right',
-        centerY,
-        xRef,
-        counter,
-        activeVariables,
-        hoveredStepKey,
-        onHoverStepKey
-      );
+        const { lastId, lastHandle } = buildHorizontalGraph(
+          stmts,
+          newNodes,
+          newEdges,
+          startNodeId,
+          'right',
+          centerY,
+          xRef,
+          counter,
+          activeVariables,
+          hoveredStepKey,
+          onHoverStepKey
+        );
 
-      const endNodeId = 'node-end';
-      newNodes.push({
-        id: endNodeId,
-        position: { x: xRef.x, y: centerY },
-        origin: [0.5, 0.5],
-        type: 'terminatorNode',
-        data: { label: 'SELESAI', isStart: false },
-      });
+        const endNodeId = 'node-end';
+        newNodes.push({
+          id: endNodeId,
+          position: { x: xRef.x, y: centerY },
+          origin: [0.5, 0.5],
+          type: 'terminatorNode',
+          data: { label: 'SELESAI', isStart: false },
+        });
 
-      newEdges.push({
-        id: `e-${lastId}-${endNodeId}`,
-        source: lastId,
-        sourceHandle: lastHandle || 'r-out',
-        target: endNodeId,
-        targetHandle: 'left',
-        type: 'smoothstep',
-        style: { stroke: '#94a3b8', strokeWidth: 2 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: '#94a3b8', width: 14, height: 14 },
-      });
+        newEdges.push({
+          id: `e-${lastId}-${endNodeId}`,
+          source: lastId,
+          sourceHandle: lastHandle || 'r-out',
+          target: endNodeId,
+          targetHandle: 'left',
+          type: 'smoothstep',
+          style: { stroke: '#94a3b8', strokeWidth: 2 },
+          markerEnd: { type: MarkerType.ArrowClosed, color: '#94a3b8', width: 14, height: 14 },
+        });
 
-      setNodes(newNodes);
-      setEdges(newEdges);
-    } else {
+        setNodes(newNodes);
+        setEdges(newEdges);
+      } else {
+        const allNodes: Node[] = [];
+        const allEdges: Edge[] = [];
+        const counter = { n: 0 };
+        let cursorY = 60;
+
+        const appendHorizontalLane = (
+          laneId: string,
+          headerLabel: string,
+          startLabel: string,
+          laneStmts: Stmt[],
+          isMain: boolean,
+          funcName?: string,
+          funcStepKey?: string
+        ) => {
+          const laneNodes: Node[] = [];
+          const laneEdges: Edge[] = [];
+          const xRef = { x: 120 };
+
+          laneNodes.push({
+            id: `${laneId}-header`,
+            position: { x: 0, y: -90 },
+            origin: [0, 0],
+            type: 'sectionHeaderNode',
+            draggable: false,
+            selectable: false,
+            data: { label: headerLabel, isMain, funcName, onHoverFunc: setHoveredFuncName },
+          });
+
+          const startNodeId = `${laneId}-start`;
+          laneNodes.push({
+            id: startNodeId,
+            position: { x: xRef.x, y: 0 },
+            origin: [0.5, 0.5],
+            type: 'terminatorNode',
+            data: {
+              label: startLabel,
+              isStart: true,
+              funcName,
+              stepKey: funcStepKey,
+              onHover: onHoverStepKey,
+              onHoverFunc: setHoveredFuncName,
+            },
+          });
+          xRef.x += Math.max(190, startLabel.length * 7.5 + 80);
+
+          const { lastId, lastHandle } = buildHorizontalGraph(
+            laneStmts,
+            laneNodes,
+            laneEdges,
+            startNodeId,
+            'right',
+            0,
+            xRef,
+            counter,
+            activeVariables,
+            hoveredStepKey,
+            onHoverStepKey
+          );
+
+          const endsWithReturn = laneStmts.length > 0 && laneStmts[laneStmts.length - 1].kind === 'return';
+          if (!endsWithReturn) {
+            const endNodeId = `${laneId}-end`;
+            laneNodes.push({
+              id: endNodeId,
+              position: { x: xRef.x, y: 0 },
+              origin: [0.5, 0.5],
+              type: 'terminatorNode',
+              data: { label: 'SELESAI', isStart: false },
+            });
+            laneEdges.push({
+              id: `e-${lastId}-${endNodeId}`,
+              source: lastId,
+              sourceHandle: lastHandle || 'r-out',
+              target: endNodeId,
+              targetHandle: 'left',
+              type: 'smoothstep',
+              style: { stroke: '#94a3b8', strokeWidth: 2 },
+              markerEnd: { type: MarkerType.ArrowClosed, color: '#94a3b8', width: 14, height: 14 },
+            });
+          }
+
+          let minY = -90;
+          let maxY = 80;
+          for (const n of laneNodes) {
+            minY = Math.min(minY, n.position.y - 60);
+            maxY = Math.max(maxY, n.position.y + 80);
+          }
+
+          const shiftY = cursorY - minY;
+          for (const n of laneNodes) {
+            allNodes.push({
+              ...n,
+              position: { x: n.position.x + 40, y: n.position.y + shiftY },
+              data: n.type === 'predefinedProcessNode' || n.type === 'terminatorNode' || n.type === 'sectionHeaderNode'
+                ? { ...n.data, onHoverFunc: setHoveredFuncName }
+                : n.data,
+            });
+          }
+          allEdges.push(...laneEdges);
+          cursorY += maxY - minY + 90;
+        };
+
+        appendHorizontalLane('main', 'PROGRAM UTAMA', 'MULAI', stmts, true);
+        functions.forEach((fn, idx) => {
+          const fnStmts = parseCode(fn.bodyLines, definedFuncs);
+          const sig = `${fn.name}(${fn.params})`;
+          appendHorizontalLane(`fn-${idx}`, `SUB-FLOWCHART: ${sig}`, `MULAI ${sig}`, fnStmts, false, fn.name, fn.stepKey);
+        });
+
+        setNodes(allNodes);
+        setEdges(allEdges);
+      }
+    } else if (!isModular) {
       const centerX = 380;
       const newNodes: Node[] = [];
       const newEdges: Edge[] = [];
@@ -3516,26 +3962,144 @@ export default function FlowchartVisualizer({
 
       setNodes(newNodes);
       setEdges(newEdges);
+    } else {
+      // Tata Letak Modular ISO 5807: PROGRAM UTAMA di kiri, SUB-FLOWCHART tiap fungsi berdampingan di kanan
+      const allNodes: Node[] = [];
+      const allEdges: Edge[] = [];
+      const counter = { n: 0 };
+      let cursorX = 80;
+
+      const appendVerticalLane = (
+        laneId: string,
+        headerLabel: string,
+        startLabel: string,
+        laneStmts: Stmt[],
+        isMain: boolean,
+        funcName?: string,
+        funcStepKey?: string
+      ) => {
+        const laneNodes: Node[] = [];
+        const laneEdges: Edge[] = [];
+        const yRef = { y: 48 };
+
+        laneNodes.push({
+          id: `${laneId}-header`,
+          position: { x: 0, y: 0 },
+          origin: [0.5, 0],
+          type: 'sectionHeaderNode',
+          draggable: false,
+          selectable: false,
+          data: { label: headerLabel, isMain, funcName, onHoverFunc: setHoveredFuncName },
+        });
+
+        const startNodeId = `${laneId}-start`;
+        laneNodes.push({
+          id: startNodeId,
+          position: { x: 0, y: yRef.y },
+          origin: [0.5, 0],
+          type: 'terminatorNode',
+          data: {
+            label: startLabel,
+            isStart: true,
+            funcName,
+            stepKey: funcStepKey,
+            onHover: onHoverStepKey,
+            onHoverFunc: setHoveredFuncName,
+          },
+        });
+        yRef.y += 42 + 46;
+
+        const { lastId, lastHandle, minX: gMinX, maxX: gMaxX } = buildGraph(
+          laneStmts,
+          laneNodes,
+          laneEdges,
+          startNodeId,
+          'bottom',
+          0,
+          yRef,
+          counter,
+          activeVariables,
+          hoveredStepKey,
+          onHoverStepKey
+        );
+
+        const endsWithReturn = laneStmts.length > 0 && laneStmts[laneStmts.length - 1].kind === 'return';
+        if (!endsWithReturn) {
+          const endNodeId = `${laneId}-end`;
+          laneNodes.push({
+            id: endNodeId,
+            position: { x: 0, y: yRef.y },
+            origin: [0.5, 0],
+            type: 'terminatorNode',
+            data: { label: 'SELESAI', isStart: false },
+          });
+
+          laneEdges.push({
+            id: `e-${lastId}-${endNodeId}`,
+            source: lastId,
+            sourceHandle: lastHandle || 'bottom',
+            target: endNodeId,
+            targetHandle: 'top',
+            type: 'smoothstep',
+            style: { stroke: '#94a3b8', strokeWidth: 2 },
+            markerEnd: { type: MarkerType.ArrowClosed, color: '#94a3b8', width: 14, height: 14 },
+          });
+        }
+
+        const estHeaderHalf = Math.max(155, headerLabel.length * 4 + 28);
+        const laneMinX = Math.min(gMinX, -estHeaderHalf);
+        const laneMaxX = Math.max(gMaxX, estHeaderHalf);
+        const shiftX = cursorX - laneMinX;
+
+        for (const n of laneNodes) {
+          allNodes.push({
+            ...n,
+            position: { x: n.position.x + shiftX, y: n.position.y + 24 },
+            data: n.type === 'predefinedProcessNode' || n.type === 'terminatorNode' || n.type === 'sectionHeaderNode'
+              ? { ...n.data, onHoverFunc: setHoveredFuncName }
+              : n.data,
+          });
+        }
+        allEdges.push(...laneEdges);
+        cursorX += laneMaxX - laneMinX + 120;
+      };
+
+      appendVerticalLane('main', 'PROGRAM UTAMA', 'MULAI', stmts, true);
+      functions.forEach((fn, idx) => {
+        const fnStmts = parseCode(fn.bodyLines, definedFuncs);
+        const sig = `${fn.name}(${fn.params})`;
+        appendVerticalLane(`fn-${idx}`, `SUB-FLOWCHART: ${sig}`, `MULAI ${sig}`, fnStmts, false, fn.name, fn.stepKey);
+      });
+
+      setNodes(allNodes);
+      setEdges(allEdges);
     }
   }, [code, variables, orientation, setNodes, setEdges]);
 
-  // Efek reaktif untuk hover sinkronisasi antar panel (Naratif, Flowchart, Pseudocode, Kode)
+  // Efek reaktif untuk hover sinkronisasi antar panel & relasi Predefined Process -> Sub-Flowchart
   useEffect(() => {
     setNodes((prevNodes) =>
       prevNodes.map((node) => {
-        if (!node.data || typeof (node.data as any).stepKey === 'undefined') return node;
-        const isHovered = Boolean(hoveredStepKey && (node.data as any).stepKey === hoveredStepKey);
-        if ((node.data as any).isHovered === isHovered) return node;
+        const data = (node.data || {}) as Record<string, any>;
+        const nextHovered = typeof data.stepKey !== 'undefined'
+          ? Boolean(hoveredStepKey && data.stepKey === hoveredStepKey)
+          : data.isHovered;
+        const nextLinked = Boolean(
+          hoveredFuncName &&
+            (data.targetFunc === hoveredFuncName || data.funcName === hoveredFuncName)
+        );
+        if (data.isHovered === nextHovered && Boolean(data.isLinkedHover) === nextLinked) return node;
         return {
           ...node,
           data: {
-            ...node.data,
-            isHovered,
+            ...data,
+            isHovered: nextHovered,
+            isLinkedHover: nextLinked,
           },
         };
       })
     );
-  }, [hoveredStepKey, setNodes]);
+  }, [hoveredStepKey, hoveredFuncName, setNodes]);
 
   return (
     <div className="w-full h-full relative select-none overflow-hidden" style={{ minHeight: '100%', height: '100%' }}>
